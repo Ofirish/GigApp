@@ -1,0 +1,4 @@
+# Never commit the plain songs
+songs.json
+private/
+*.songs.json

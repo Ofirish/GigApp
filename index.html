@@ -1,0 +1,4805 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#0b0f19" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Bass Gig Guide" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAAEYUlEQVR4Xu3cPYpkVRzG4Roxa3BMJxhEM8EBFzCxIJMMbsAVuAdXYGIgYmRkNkw2MPEsQFAwU8QNiGA8Ug0Xyuqu+3lO1an3PE/at0+d6v7x59bHvQ9uHj56u4MQ74Q8D7glaKIImiiCJoqgiSJoogiaKIImiqCJImiiCJoogiaKoIkiaKIImiiCJoqgiSJoogiaKIImiqCJImiiCJoogiaKoIkiaKIImiiCJoqgiSJoogiaKIImiqCJImiiCJoogiaKoIkiaKIImiiCJoqgiSJoogiaKIImyrsln82TF3/cWe6XLz4s+RCzPf3s+e2xb16/nP0759Ly3vZa398YE5oogiaKoIkiaKIImiiCJoqgiSJoojy4efjobalndN8HK5+8+rbU8ov89efvt8c//uCjRb93Di3vbe+c+/vph2+K/slNaKJUn9A++r6r9Y+WW9/fGBOaKIImiqCJImiiCJoogiaKoIkiaKIImihFL5LlfO773szgUp/OtkDQV2Ys5MFwTI9hO+W4InNiPrT0+AQm9BXYEmZv09qEJoqgG7dlOvd4+iHohpWK+fjFYjJBE0XQjSo9nXuZ0oImiqCJUv0iWbcxuGvObQJ+/fyraqFN/U/m7K8UtzGAEdUn9KW+T9Dypfhz9lbrReHe1P9kzv5a5RyaKIJu1NQUXavWuq0QNFEE3bDS07T0ei0SdONKRVhqndYJmii+4H8Fhum65q28XibzwIS+IkvjXHp8AhP6ysyZ1j2GPBD0CR+/+frUj3a/PT39s3PpOdoxgj4yFvJgOKaFsPk/59AH5sS85XjqM6F3u8Uh3xe1ad0GE5oo3Qe99DTjlFLrsE3XQZeOsPR6LNd10OTpNuha07TWuszTbdBkqn5N4dQVxrVMXbn885fv1Xro3ac//jO69tTeLu2c+3PVN4xwykGU6qccl/oSzdSl+DVfvE19aji1t0trfX8mNN3o9pRjaoquVWtd5uk2aDJ1HXTpaVp6PZbrOui9UhGWWodtug+aLL7gfzCl17yVZzK3xYQ+sDTOpcdTnwl9ZIi09au+uZ+gTzB9r5OgqeLvlzcn133/+b9VHnNP0BQ1FvJgOKZG2F4UUsycmA8tPX4OE5rNtoRZelqb0EQRNJtsmc41Tj8EzWqlYj5+sbiFoIkiaFYpPZ1LTWlBE6X6RbKt3pfjks5534s15uzvu2ffr1l6li0fuJjQRBE0UQRNlOrn0K3eaOaSWr+Ry5z91XqXY885NGe3JboxW9d1ykEUQbPa1ml6rMR6gmaTEhFuPW8+JGii+II/mw1Tes07H6Um/KDo23awJOrSMe8JmiouddW3oIniRSFRBE0UQRNF0EQRNFEETRRBE0XQRBE0UQRNFEETRdBEETRRBE0UQRNF0EQRNFEETRRBE0XQRBE0UQRNFEETRdBEETRRBE0UQRNF0EQRNFEETRRBE0XQRBE0UQRNFEETRdBEETRRBE0UQRNF0EQRNFEETRRBE+U/C8ocvugZrdsAAAAASUVORK5CYII=" />
+  <link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAAEYUlEQVR4Xu3cPYpkVRzG4Roxa3BMJxhEM8EBFzCxIJMMbsAVuAdXYGIgYmRkNkw2MPEsQFAwU8QNiGA8Ug0Xyuqu+3lO1an3PE/at0+d6v7x59bHvQ9uHj56u4MQ74Q8D7glaKIImiiCJoqgiSJoogiaKIImiqCJImiiCJoogiaKoIkiaKIImiiCJoqgiSJoogiaKIImiqCJImiiCJoogiaKoIkiaKIImiiCJoqgiSJoogiaKIImiqCJImiiCJoogiaKoIkiaKIImiiCJoqgiSJoogiaKIImyrsln82TF3/cWe6XLz4s+RCzPf3s+e2xb16/nP0759Ly3vZa398YE5oogiaKoIkiaKIImiiCJoqgiSJoojy4efjobalndN8HK5+8+rbU8ov89efvt8c//uCjRb93Di3vbe+c+/vph2+K/slNaKJUn9A++r6r9Y+WW9/fGBOaKIImiqCJImiiCJoogiaKoIkiaKIImihFL5LlfO773szgUp/OtkDQV2Ys5MFwTI9hO+W4InNiPrT0+AQm9BXYEmZv09qEJoqgG7dlOvd4+iHohpWK+fjFYjJBE0XQjSo9nXuZ0oImiqCJUv0iWbcxuGvObQJ+/fyraqFN/U/m7K8UtzGAEdUn9KW+T9Dypfhz9lbrReHe1P9kzv5a5RyaKIJu1NQUXavWuq0QNFEE3bDS07T0ei0SdONKRVhqndYJmii+4H8Fhum65q28XibzwIS+IkvjXHp8AhP6ysyZ1j2GPBD0CR+/+frUj3a/PT39s3PpOdoxgj4yFvJgOKaFsPk/59AH5sS85XjqM6F3u8Uh3xe1ad0GE5oo3Qe99DTjlFLrsE3XQZeOsPR6LNd10OTpNuha07TWuszTbdBkqn5N4dQVxrVMXbn885fv1Xro3ac//jO69tTeLu2c+3PVN4xwykGU6qccl/oSzdSl+DVfvE19aji1t0trfX8mNN3o9pRjaoquVWtd5uk2aDJ1HXTpaVp6PZbrOui9UhGWWodtug+aLL7gfzCl17yVZzK3xYQ+sDTOpcdTnwl9ZIi09au+uZ+gTzB9r5OgqeLvlzcn133/+b9VHnNP0BQ1FvJgOKZG2F4UUsycmA8tPX4OE5rNtoRZelqb0EQRNJtsmc41Tj8EzWqlYj5+sbiFoIkiaFYpPZ1LTWlBE6X6RbKt3pfjks5534s15uzvu2ffr1l6li0fuJjQRBE0UQRNlOrn0K3eaOaSWr+Ry5z91XqXY885NGe3JboxW9d1ykEUQbPa1ml6rMR6gmaTEhFuPW8+JGii+II/mw1Tes07H6Um/KDo23awJOrSMe8JmiouddW3oIniRSFRBE0UQRNF0EQRNFEETRRBE0XQRBE0UQRNFEETRdBEETRRBE0UQRNF0EQRNFEETRRBE0XQRBE0UQRNFEETRdBEETRRBE0UQRNF0EQRNFEETRRBE0XQRBE0UQRNFEETRdBEETRRBE0UQRNF0EQRNFEETRRBE+U/C8ocvugZrdsAAAAASUVORK5CYII=" />
+  <title>Bass Setlist & Concert-Pitch Gig Guide (הרכב הופעה 1.7)</title>
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & THEME VARIABLES (Stage Dark Mode & Print/Day Light Mode)
+       ========================================================================== */
+    :root {
+      --bg-app: #0b0f19;
+      --bg-surface: #131a2a;
+      --bg-surface-elevated: #1b2438;
+      --bg-sidebar: #0e1422;
+      --bg-tab: #090d16;
+      --border-subtle: #26324d;
+      --border-strong: #3b4d75;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-primary: #38bdf8;
+      --accent-primary-bg: rgba(56, 189, 248, 0.14);
+      --accent-green: #34d399;
+      --accent-green-bg: rgba(52, 211, 153, 0.14);
+      --accent-amber: #fbbf24;
+      --accent-amber-bg: rgba(251, 191, 36, 0.16);
+      --accent-red: #f87171;
+      --accent-red-bg: rgba(248, 113, 113, 0.16);
+      --fret-wood: #182032;
+      --fret-wire: #475569;
+      --string-wire: #64748b;
+      --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.45);
+      --sidebar-width: 310px;
+      --header-height: 60px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+    }
+
+    [data-theme="light"] {
+      --bg-app: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-surface-elevated: #f8fafc;
+      --bg-sidebar: #ffffff;
+      --bg-tab: #f8fafc;
+      --border-subtle: #cbd5e1;
+      --border-strong: #94a3b8;
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --accent-primary: #0284c7;
+      --accent-primary-bg: #e0f2fe;
+      --accent-green: #059669;
+      --accent-green-bg: #d1fae5;
+      --accent-amber: #b45309;
+      --accent-amber-bg: #fef3c7;
+      --accent-red: #dc2626;
+      --accent-red-bg: #fee2e2;
+      --fret-wood: #f1f5f9;
+      --fret-wire: #94a3b8;
+      --string-wire: #64748b;
+      --shadow-lg: 0 8px 24px rgba(15, 23, 42, 0.12);
+    }
+
+    /* ==========================================================================
+       2. GLOBAL RESET & BASE TYPOGRAPHY
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      line-height: 1.45;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    button, input {
+      font-family: inherit;
+    }
+
+    /* ==========================================================================
+       3. STICKY TOP STAGE HEADER
+       ========================================================================== */
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: var(--header-height);
+      background-color: var(--bg-sidebar);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      gap: 10px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 1rem;
+      font-weight: 800;
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      display: none;
+    }
+
+    @media (min-width: 768px) {
+      .brand-sub {
+        display: inline;
+        margin-left: 6px;
+        font-weight: 500;
+      }
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-surface-elevated);
+      color: var(--text-primary);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn:hover {
+      border-color: var(--accent-primary);
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background-color: var(--accent-primary-bg);
+      border-color: var(--accent-primary);
+      color: var(--accent-primary);
+    }
+
+    .btn-icon {
+      padding: 6px 10px;
+    }
+
+    .btn-label-desktop {
+      display: none;
+    }
+
+    @media (min-width: 640px) {
+      .btn-label-desktop {
+        display: inline;
+      }
+    }
+
+    /* ==========================================================================
+       4. COLLAPSIBLE SIDE NAVIGATION DRAWER & LAYOUT SHELL
+       ========================================================================== */
+    .app-shell {
+      display: flex;
+      min-height: calc(100vh - var(--header-height));
+      position: relative;
+    }
+
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      top: var(--header-height);
+      background: rgba(0, 0, 0, 0.6);
+      z-index: 30;
+      backdrop-filter: blur(2px);
+    }
+
+    .sidebar-backdrop.visible {
+      display: block;
+    }
+
+    .sidebar {
+      position: fixed;
+      top: var(--header-height);
+      left: 0;
+      bottom: 0;
+      width: var(--sidebar-width);
+      max-width: 86vw;
+      background-color: var(--bg-sidebar);
+      border-right: 1px solid var(--border-subtle);
+      z-index: 35;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(-100%);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .sidebar.open {
+      transform: translateX(0);
+    }
+
+    /* Desktop persistent collapsible sidebar */
+    @media (min-width: 1024px) {
+      .sidebar {
+        position: sticky;
+        top: var(--header-height);
+        height: calc(100vh - var(--header-height));
+        transform: translateX(0);
+        box-shadow: none;
+        flex-shrink: 0;
+        transition: margin-left 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      body.sidebar-collapsed .sidebar {
+        margin-left: calc(var(--sidebar-width) * -1);
+      }
+
+      .sidebar-backdrop.visible {
+        display: none;
+      }
+    }
+
+    .sidebar-top {
+      padding: 12px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .search-input {
+      width: 100%;
+      min-height: 40px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      font-size: 0.9rem;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+    }
+
+    .sidebar-quick-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .sidebar-quick-actions .btn {
+      font-size: 0.78rem;
+      padding: 6px 8px;
+      min-height: 36px;
+    }
+
+    .nav-list {
+      list-style: none;
+      margin: 0;
+      padding: 8px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-item-btn {
+      width: 100%;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 10px;
+      min-height: 44px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: background-color 0.12s ease, border-color 0.12s ease;
+    }
+
+    .nav-item-btn:hover {
+      background-color: var(--bg-surface-elevated);
+    }
+
+    .nav-item-btn.active {
+      background-color: var(--accent-primary-bg);
+      border-color: var(--accent-primary);
+    }
+
+    .nav-song-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .nav-num {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      min-width: 20px;
+    }
+
+    .nav-item-btn.active .nav-num {
+      color: var(--accent-primary);
+    }
+
+    .nav-title {
+      font-size: 0.88rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nav-key-pill {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background-color: var(--bg-surface-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    .nav-item-btn.active .nav-key-pill {
+      background-color: var(--accent-primary);
+      color: #0b0f19;
+      border-color: var(--accent-primary);
+    }
+
+    /* ==========================================================================
+       5. MAIN CONTENT AREA & MASTER FRETBOARD REFERENCE
+       ========================================================================== */
+    .main-content {
+      flex: 1;
+      min-width: 0;
+      padding: 16px;
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      padding-bottom: 84px;
+    }
+
+    @media (min-width: 768px) {
+      .main-content {
+        padding: 22px 26px 88px 26px;
+      }
+    }
+
+    .card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      scroll-margin-top: calc(var(--header-height) + 14px);
+    }
+
+    @media (min-width: 768px) {
+      .card {
+        padding: 20px;
+      }
+    }
+
+    .master-neck-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .master-neck-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .root-filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+
+    .root-filter-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-right: 4px;
+    }
+
+    .root-chip {
+      min-width: 36px;
+      min-height: 34px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-surface-elevated);
+      color: var(--text-primary);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .root-chip.selected {
+      background-color: var(--accent-amber);
+      color: #0b0f19;
+      border-color: var(--accent-amber);
+    }
+
+    /* Master Fretboard Table (Frets 0-15) */
+    .neck-scroll-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+    }
+
+    .master-fretboard {
+      width: 100%;
+      min-width: 760px;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    .master-fretboard th,
+    .master-fretboard td {
+      border: 1px solid var(--fret-wire);
+      text-align: center;
+      vertical-align: middle;
+      padding: 0;
+    }
+
+    .master-fretboard thead th {
+      background-color: var(--bg-surface-elevated);
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      font-weight: 700;
+      height: 28px;
+    }
+
+    .master-fretboard td.str-label {
+      background-color: var(--bg-surface-elevated);
+      font-weight: 800;
+      font-size: 0.9rem;
+      width: 54px;
+      border-right: 3px solid var(--border-strong);
+    }
+
+    .master-fretboard td.nut-cell {
+      background-color: var(--accent-primary-bg);
+      color: var(--accent-primary);
+      font-weight: 800;
+      font-size: 0.9rem;
+      border-right: 4px solid var(--accent-primary);
+      height: 40px;
+      cursor: pointer;
+    }
+
+    .master-fretboard td.fret-box {
+      background-color: var(--fret-wood);
+      height: 40px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: background-color 0.12s ease;
+    }
+
+    .master-fretboard td.fret-box.natural {
+      font-weight: 800;
+      font-size: 0.88rem;
+      color: var(--text-primary);
+    }
+
+    .master-fretboard td.fret-box.accidental {
+      color: var(--text-secondary);
+      font-size: 0.72rem;
+      line-height: 1.1;
+    }
+
+    .master-fretboard td.fret-box.octave-12 {
+      background-color: rgba(56, 189, 248, 0.1);
+    }
+
+    .master-fretboard td.highlighted-note {
+      background-color: var(--accent-amber) !important;
+      color: #0b0f19 !important;
+      font-weight: 900 !important;
+      box-shadow: inset 0 0 0 2px #0b0f19;
+    }
+
+    .master-fretboard tr.inlay-row td {
+      height: 22px;
+      background-color: var(--bg-surface-elevated);
+      color: var(--accent-primary);
+      font-size: 0.75rem;
+      font-weight: 800;
+    }
+
+    .capo-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    .capo-pill {
+      padding: 3px 8px;
+      border-radius: 6px;
+      background-color: var(--bg-surface-elevated);
+      border: 1px solid var(--border-subtle);
+      font-weight: 600;
+    }
+
+    /* ==========================================================================
+       6. SONG CARDS & BASS START / NECK MAP / 2-BAR TAB COMPONENTS
+       ========================================================================== */
+    .song-card {
+      border-left: 5px solid var(--accent-primary);
+      transition: border-color 0.15s ease;
+    }
+
+    .song-card.has-tacit {
+      border-left-color: var(--accent-amber);
+    }
+
+    .song-card-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 12px;
+    }
+
+    .song-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .song-heading {
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .song-num-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--accent-primary);
+      color: #0b0f19;
+      font-size: 0.85rem;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 6px;
+    }
+
+    .hebrew-inline {
+      direction: rtl;
+      unicode-bidi: isolate;
+    }
+
+    .key-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge {
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .badge-concert {
+      background-color: var(--accent-primary-bg);
+      border-color: var(--accent-primary);
+      color: var(--accent-primary);
+    }
+
+    .badge-capo {
+      background-color: var(--bg-surface-elevated);
+      color: var(--text-secondary);
+    }
+
+    .badge-mod {
+      background-color: var(--accent-amber-bg);
+      border-color: var(--accent-amber);
+      color: var(--accent-amber);
+    }
+
+    /* BASS START / ENTRY BANNER */
+    .bass-start-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      background-color: var(--accent-green-bg);
+      border: 1px solid var(--accent-green);
+      margin-bottom: 14px;
+    }
+
+    .bass-start-banner.tacit-warning {
+      background-color: var(--accent-amber-bg);
+      border-color: var(--accent-amber);
+    }
+
+    .start-text {
+      font-size: 0.94rem;
+      line-height: 1.4;
+    }
+
+    .start-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background-color: var(--accent-green);
+      color: #0b0f19;
+      margin-right: 6px;
+    }
+
+    .bass-start-banner.tacit-warning .start-tag {
+      background-color: var(--accent-amber);
+    }
+
+    .start-fret-pill {
+      font-family: "SFMono-Regular", Consolas, Menlo, monospace;
+      font-weight: 800;
+      font-size: 0.92rem;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    /* CHORD PROGRESSION SECTIONS */
+    .chords-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background-color: var(--bg-surface-elevated);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .chord-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 0.94rem;
+    }
+
+    .section-label {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--accent-primary);
+      min-width: 96px;
+    }
+
+    .chord-seq {
+      font-family: "SFMono-Regular", Consolas, Menlo, monospace;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: 0.01em;
+    }
+
+    .cue-stop {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background-color: var(--accent-red-bg);
+      border: 1px solid var(--accent-red);
+      color: var(--accent-red);
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    /* RHYTHM & PLUCKING FEEL */
+    .feel-box {
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+      padding-left: 10px;
+      border-left: 3px solid var(--border-strong);
+    }
+
+    .feel-box strong {
+      color: var(--text-primary);
+    }
+
+    /* VISUAL 4-STRING NECK MAP (FRETS 0-9) + 2-BAR TAB LAYOUT */
+    .visuals-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 820px) {
+      .visuals-grid {
+        grid-template-columns: 1fr 1fr;
+        align-items: start;
+      }
+    }
+
+    .panel-box {
+      background-color: var(--bg-tab);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      min-width: 0;
+    }
+
+    .panel-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+      margin: 0 0 8px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Responsive HTML Neck Grid (Frets 0-9) */
+    .song-neck-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    .song-neck-table th,
+    .song-neck-table td {
+      border: 1px solid var(--fret-wire);
+      text-align: center;
+      vertical-align: middle;
+      padding: 0;
+    }
+
+    .song-neck-table th {
+      background-color: var(--bg-surface-elevated);
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: 700;
+      height: 22px;
+    }
+
+    .song-neck-table td.s-name {
+      width: 26px;
+      background-color: var(--bg-surface-elevated);
+      font-weight: 800;
+      font-size: 0.8rem;
+      color: var(--text-primary);
+      border-right: 3px solid var(--border-strong);
+    }
+
+    .song-neck-table td.f-cell {
+      height: 28px;
+      background-color: var(--fret-wood);
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    .song-neck-table td.f-cell.nut {
+      border-right: 3px solid var(--accent-primary);
+    }
+
+    .fret-dot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background-color: var(--accent-primary);
+      color: #0b0f19;
+      font-size: 0.78rem;
+      font-weight: 900;
+    }
+
+    .fret-dot.start-dot {
+      background-color: var(--accent-green);
+      box-shadow: 0 0 0 2px var(--bg-tab), 0 0 0 4px var(--accent-green);
+    }
+
+    .neck-legend-notes {
+      margin-top: 7px;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      line-height: 1.35;
+    }
+
+    /* 2-Bar Wrapped Monospace Bass TAB */
+    .tab-blocks-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .tab-block-item {
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 6px 8px;
+      background-color: var(--bg-surface);
+    }
+
+    .tab-block-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--accent-primary);
+      margin-bottom: 3px;
+    }
+
+    pre.bass-tab {
+      margin: 0;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 0.78rem;
+      line-height: 1.25;
+      color: var(--text-primary);
+      white-space: pre;
+      overflow-x: auto;
+    }
+
+    /* ==========================================================================
+       7. STICKY BOTTOM STAGE NAVIGATION BAR (Prev / Next / Focus Indicator)
+       ========================================================================== */
+    .bottom-stage-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 32;
+      background-color: var(--bg-sidebar);
+      border-top: 1px solid var(--border-subtle);
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    @media (min-width: 1024px) {
+      .bottom-stage-bar {
+        left: var(--sidebar-width);
+        transition: left 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      body.sidebar-collapsed .bottom-stage-bar {
+        left: 0;
+      }
+    }
+
+    .stage-status {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: center;
+    }
+
+    .stage-status span {
+      color: var(--accent-primary);
+    }
+
+    .btn[hidden] {
+      display: none;
+    }
+
+    .songs-input {
+      width: 100%;
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      font-size: 1rem;
+    }
+
+    .songs-status {
+      margin: 8px 0;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background-color: var(--bg-surface);
+      font-weight: 700;
+    }
+
+    .songs-msg {
+      min-height: 1.3em;
+      margin-top: 8px;
+      font-weight: 700;
+      color: var(--accent-amber);
+      white-space: pre-wrap;
+    }
+
+    .songs-remember {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .ai-preview {
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--accent-green);
+      background-color: var(--accent-green-bg);
+      font-size: 0.9rem;
+    }
+
+    .ai-preview[hidden] {
+      display: none;
+    }
+
+    .ai-preview code {
+      display: block;
+      font-family: "SFMono-Regular", Consolas, Menlo, monospace;
+      font-size: 0.8rem;
+      margin: 2px 0 6px;
+      white-space: pre-wrap;
+    }
+
+    .ai-step {
+      margin: 12px 0 4px;
+      font-weight: 800;
+    }
+
+    .modal-card {
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    /* ---------- Setlist editor, notes, backup ---------- */
+    .sl-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 4px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .sl-row.off {
+      opacity: 0.45;
+    }
+
+    .sl-row .btn {
+      min-height: 40px;
+      min-width: 44px;
+      padding: 4px 8px;
+    }
+
+    .sl-num {
+      min-width: 26px;
+      text-align: center;
+      font-weight: 800;
+      color: var(--accent-primary);
+    }
+
+    .sl-title {
+      flex: 1;
+      min-width: 0;
+      font-weight: 700;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .sl-vis {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .sl-vis input {
+      width: 20px;
+      height: 20px;
+    }
+
+    .sl-backup {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      background-color: var(--bg-tab);
+    }
+
+    .sl-backup summary {
+      cursor: pointer;
+      font-weight: 800;
+    }
+
+    .sl-backup textarea,
+    .gig-note-input,
+    .prog-edit-text {
+      width: 100%;
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      font-family: "SFMono-Regular", Consolas, Menlo, monospace;
+      font-size: 0.85rem;
+      resize: vertical;
+    }
+
+    .sl-backup .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .gig-note {
+      margin-bottom: 12px;
+      padding: 8px 12px;
+      border-radius: var(--radius-md);
+      background-color: var(--accent-amber-bg);
+      border: 1px solid var(--accent-amber);
+      font-size: 0.95rem;
+      font-weight: 600;
+      white-space: pre-wrap;
+    }
+
+    #demoBanner {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    #demoBanner[hidden],
+    .gig-note[hidden],
+    .gig-note-edit[hidden] {
+      display: none;
+    }
+
+    .gig-note-edit {
+      margin-bottom: 12px;
+    }
+
+    .gig-note-input {
+      margin-top: 0;
+      font-family: inherit;
+      font-size: 0.95rem;
+    }
+
+    .note-toggle.has-note {
+      border-color: var(--accent-amber);
+      color: var(--accent-amber);
+    }
+
+    @media print {
+      .note-toggle, .gig-note-edit { display: none !important; }
+    }
+
+    /* ---------- Progression player (inside each song card) ---------- */
+    .prog-panel {
+      margin-bottom: 14px;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      background-color: var(--bg-tab);
+      border: 1px solid var(--accent-primary);
+    }
+
+    .prog-panel[hidden] {
+      display: none;
+    }
+
+    .prog-chips,
+    .prog-transport {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .prog-chips .btn,
+    .prog-transport .btn {
+      min-height: 38px;
+    }
+
+    .prog-loop {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      min-height: 38px;
+    }
+
+    .prog-loop input {
+      width: 18px;
+      height: 18px;
+    }
+
+    .prog-bpm-ctl {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .prog-bpm-input {
+      width: 74px;
+      min-height: 38px;
+      padding: 4px 6px;
+      text-align: center;
+      font-size: 1.05rem;
+      font-weight: 800;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+    }
+
+    .prog-bpm-input:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+    }
+
+    .prog-bpm-unit {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--text-secondary);
+      margin-left: 2px;
+    }
+
+    .prog-now-next {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .prog-box {
+      padding: 8px 12px;
+      border-radius: var(--radius-md);
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      min-width: 0;
+    }
+
+    .prog-box.prog-now {
+      border-color: var(--accent-green);
+      background-color: var(--accent-green-bg);
+    }
+
+    .prog-box.prog-next {
+      border-color: var(--accent-amber);
+      border-style: dashed;
+    }
+
+    .prog-box-label {
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+    }
+
+    .prog-chord {
+      font-size: 1.8rem;
+      font-weight: 900;
+      line-height: 1.15;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .prog-pos {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .prog-beat-row {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .pg-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      border: 2px solid var(--border-strong);
+      background: transparent;
+      transition: background-color 0.08s ease;
+    }
+
+    .pg-dot.on {
+      background-color: var(--accent-primary);
+      border-color: var(--accent-primary);
+    }
+
+    .pg-dot.on.down {
+      background-color: var(--accent-green);
+      border-color: var(--accent-green);
+    }
+
+    .prog-neck .master-fretboard {
+      min-width: 640px;
+    }
+
+    .cd.pg-now {
+      background-color: var(--accent-green);
+      width: 40px;
+      height: 40px;
+      font-size: 0.95rem;
+      box-shadow: 0 0 0 3px var(--bg-surface), 0 0 0 6px var(--accent-green);
+      animation: pg-pop 0.22s ease-out;
+    }
+
+    .cd.pg-next {
+      background: transparent;
+      color: var(--accent-amber);
+      border: 3px dashed var(--accent-amber);
+      width: 36px;
+      height: 36px;
+    }
+
+    @keyframes pg-pop {
+      0% { transform: scale(0.6); }
+      70% { transform: scale(1.18); }
+      100% { transform: scale(1); }
+    }
+
+    .prog-bars {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .prog-bar {
+      padding: 4px 6px;
+      border-radius: 6px;
+      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-surface);
+      font-family: "SFMono-Regular", Consolas, Menlo, monospace;
+      font-size: 0.82rem;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .prog-bar small {
+      display: block;
+      font-size: 0.62rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .prog-bar {
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .prog-bar:hover {
+      border-color: var(--accent-primary);
+    }
+
+    .prog-metro-vol {
+      width: 110px;
+      height: 38px;
+      accent-color: var(--accent-primary);
+    }
+
+    .prog-bar.rest {
+      opacity: 0.55;
+      font-style: italic;
+    }
+
+    .prog-bar.active {
+      border-color: var(--accent-green);
+      background-color: var(--accent-green-bg);
+    }
+
+    .prog-bar .pc {
+      display: inline-block;
+      padding: 0 2px;
+      border-radius: 4px;
+    }
+
+    .prog-edit {
+      margin-bottom: 10px;
+      padding: 10px;
+      border-radius: var(--radius-md);
+      border: 1px dashed var(--accent-amber);
+    }
+
+    .prog-edit[hidden],
+    .stage-head[hidden] {
+      display: none;
+    }
+
+    .prog-edit-msg {
+      min-height: 1.2em;
+      margin: 6px 0;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--accent-amber);
+    }
+
+    .prog-panel.editing .prog-bar {
+      cursor: default;
+    }
+
+    .prog-panel.editing .prog-bar .pc {
+      cursor: pointer;
+      border: 1px dashed var(--border-strong);
+    }
+
+    .prog-bar .pc.sel {
+      background-color: var(--accent-amber);
+      color: #000;
+      border-color: var(--accent-amber);
+    }
+
+    .prog-bar .pc.custom::after {
+      content: "•";
+      color: var(--accent-amber);
+    }
+
+    .prog-neck td.cand {
+      outline: 2px dashed var(--accent-amber);
+      outline-offset: -3px;
+      cursor: pointer;
+      background-image: radial-gradient(circle, var(--accent-amber) 5px, transparent 6px);
+    }
+
+    .prog-nextsong {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .prog-nextsong .ns-text {
+      flex: 1;
+      min-width: 160px;
+    }
+
+    .prog-nextsong.alert {
+      border-color: var(--accent-amber);
+      background-color: var(--accent-amber-bg);
+      animation: ns-pulse 0.9s ease-in-out infinite alternate;
+    }
+
+    @keyframes ns-pulse {
+      from { opacity: 0.75; }
+      to { opacity: 1; }
+    }
+
+    .stage-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .stage-title {
+      font-size: 1.1rem;
+      font-weight: 900;
+    }
+
+    body.stage-open {
+      overflow: hidden;
+    }
+
+    .prog-panel.stage {
+      position: fixed;
+      inset: 0;
+      z-index: 900;
+      margin: 0;
+      border-radius: 0;
+      border: none;
+      overflow-y: auto;
+      padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
+      background-color: var(--bg-app);
+    }
+
+    .prog-panel.stage .prog-chips,
+    .prog-panel.stage .prog-edit,
+    .prog-panel.stage .prog-edit-toggle,
+    .prog-panel.stage .prog-stage-btn,
+    .prog-panel.stage .prog-speed-btn {
+      display: none;
+    }
+
+    .prog-panel.stage .prog-now-next {
+      grid-template-columns: 3fr 2fr;
+      gap: 12px;
+    }
+
+    .prog-panel.stage .prog-box {
+      padding: 12px 16px;
+    }
+
+    .prog-panel.stage .prog-chord {
+      font-size: clamp(3rem, 14vw, 9rem);
+    }
+
+    .prog-panel.stage .prog-now .prog-chord {
+      font-size: clamp(4rem, 20vw, 13rem);
+    }
+
+    .prog-panel.stage .prog-pos {
+      font-size: clamp(1.1rem, 3.5vw, 2rem);
+    }
+
+    .prog-panel.stage .prog-box-label {
+      font-size: 1rem;
+    }
+
+    .prog-panel.stage .pg-dot {
+      width: 42px;
+      height: 42px;
+    }
+
+    .prog-panel.stage .pg-status {
+      font-size: 1.1rem;
+    }
+
+    .prog-panel.stage .prog-neck .master-fretboard {
+      min-width: 900px;
+    }
+
+    .prog-panel.stage .cd.pg-now {
+      width: 52px;
+      height: 52px;
+      font-size: 1.2rem;
+    }
+
+    .prog-panel.stage .cd.pg-next {
+      width: 46px;
+      height: 46px;
+    }
+
+    .prog-panel.stage .prog-bar {
+      font-size: 1rem;
+    }
+
+    @media (max-width: 640px) {
+      .prog-panel.stage .prog-now-next {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media print {
+      .prog-toggle, .prog-panel { display: none !important; }
+    }
+
+    /* Tappable chord names + chord finder modal */
+    .chord-link {
+      font: inherit;
+      color: var(--accent-primary);
+      background: none;
+      border: 0;
+      margin: 0;
+      padding: 0;
+      cursor: pointer;
+      text-decoration: underline dotted;
+      text-underline-offset: 3px;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .chord-seq .chord-link {
+      padding: 3px 4px;
+      border-radius: 5px;
+    }
+
+    .chord-link:hover,
+    .chord-link:focus-visible {
+      background-color: var(--accent-primary-bg);
+      outline: none;
+    }
+
+    body.modal-open {
+      overflow: hidden;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(3px);
+    }
+
+    .modal-backdrop[hidden] {
+      display: none;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 980px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      padding: 16px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 1.6rem;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .modal-sub {
+      margin-top: 4px;
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+    }
+
+    .modal-sub strong {
+      color: var(--text-primary);
+    }
+
+    .chord-neck td.fret-box,
+    .chord-neck td.nut-cell {
+      height: 52px;
+    }
+
+    .cd {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 900;
+      line-height: 1;
+      color: #0b0f19;
+    }
+
+    .cd small {
+      font-size: 0.56rem;
+      font-weight: 800;
+      margin-top: 2px;
+      opacity: 0.85;
+    }
+
+    .cd-root {
+      background-color: var(--accent-green);
+      box-shadow: 0 0 0 2px var(--bg-surface), 0 0 0 4px var(--accent-green);
+    }
+
+    .cd-third {
+      background-color: var(--accent-amber);
+    }
+
+    .cd-other {
+      background-color: var(--accent-primary);
+    }
+
+    .chord-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 10px 0;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      align-items: center;
+    }
+
+    .chord-legend .cd {
+      width: 16px;
+      height: 16px;
+      vertical-align: middle;
+      margin-right: 4px;
+      box-shadow: none;
+    }
+
+    .root-spots {
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background-color: var(--accent-green-bg);
+      border: 1px solid var(--accent-green);
+      font-size: 0.95rem;
+    }
+
+    .root-spots code {
+      font-family: "SFMono-Regular", Consolas, Menlo, monospace;
+      font-weight: 800;
+    }
+
+    @media print {
+      .modal-backdrop { display: none !important; }
+      .chord-link { color: inherit !important; text-decoration: none !important; }
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 80px;
+      transform: translateX(-50%);
+      z-index: 60;
+      max-width: 90vw;
+      padding: 10px 16px;
+      border-radius: 10px;
+      background-color: var(--bg-surface-elevated);
+      border: 1px solid var(--accent-amber);
+      color: var(--text-primary);
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-align: center;
+      box-shadow: var(--shadow-lg);
+    }
+
+    /* Single Song Focus Mode */
+    body.focus-mode .song-card {
+      display: none;
+    }
+
+    body.focus-mode .song-card.focused-song {
+      display: block;
+    }
+
+    body.focus-mode #master-neck-section {
+      display: none;
+    }
+
+    /* ==========================================================================
+       8. PRINT STYLESHEET (@media print)
+       ========================================================================== */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 10mm 12mm;
+      }
+
+      html, body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        font-size: 9.5pt;
+      }
+
+      .top-header,
+      .sidebar,
+      .sidebar-backdrop,
+      .bottom-stage-bar,
+      .audio-btn,
+      .root-filter-bar {
+        display: none !important;
+      }
+
+      .app-shell {
+        display: block;
+      }
+
+      .main-content {
+        padding: 0 !important;
+        max-width: 100% !important;
+        gap: 10px !important;
+      }
+
+      .card, .song-card {
+        display: block !important;
+        background: #ffffff !important;
+        border: 1px solid #94a3b8 !important;
+        border-left: 4px solid #1e3a8a !important;
+        border-radius: 6px !important;
+        padding: 10px 12px !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+        box-shadow: none !important;
+      }
+
+      .bass-start-banner {
+        background: #eff6ff !important;
+        border: 1px solid #1e3a8a !important;
+        color: #0f172a !important;
+        padding: 6px 10px !important;
+      }
+
+      .start-tag {
+        background: #1e3a8a !important;
+        color: #ffffff !important;
+      }
+
+      .chords-grid, .panel-box, .tab-block-item {
+        background: #f8fafc !important;
+        border-color: #cbd5e1 !important;
+        color: #0f172a !important;
+      }
+
+      .visuals-grid {
+        grid-template-columns: 1fr 1fr !important;
+        gap: 10px !important;
+      }
+
+      pre.bass-tab {
+        font-size: 7.4pt !important;
+        overflow: visible !important;
+        color: #0f172a !important;
+      }
+
+      .fret-dot {
+        background: #1e3a8a !important;
+        color: #ffffff !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .fret-dot.start-dot {
+        background: #047857 !important;
+        box-shadow: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       STICKY STAGE TOP HEADER
+       ======================================================================== -->
+  <header class="top-header">
+    <div class="header-left">
+      <button id="sidebarToggleBtn" class="btn btn-icon" type="button" aria-label="Toggle Setlist Menu" title="Toggle Setlist Menu (Shortcut: M)">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+        <span class="btn-label-desktop" id="setlistCountLabel">Setlist</span>
+      </button>
+      <h1 class="brand-title">Bass Gig Guide <span class="brand-sub">• Concert Pitch (הרכב הופעה 1.7)</span></h1>
+    </div>
+
+    <div class="header-controls">
+      <button id="focusModeBtn" class="btn" type="button" title="Switch between Full List and Single-Song Stage Focus">
+        <span id="focusModeIcon">🎯</span>
+        <span class="btn-label-desktop" id="focusModeLabel">Single Song</span>
+      </button>
+      <button id="themeToggleBtn" class="btn btn-icon" type="button" title="Switch Dark Stage / Light Day Mode">
+        <span id="themeIcon">☀️</span>
+      </button>
+      <button id="songsBtn" class="btn btn-icon" type="button" title="Songs: unlock the band's songs, import, export, add from a chart" aria-label="Songs library">🔐</button>
+      <button id="awakeBtn" class="btn btn-icon" type="button" title="Keep the screen awake" aria-label="Keep the screen awake">💡</button>
+      <button id="installBtn" class="btn btn-icon" type="button" title="Install as an app" aria-label="Install as an app" hidden>📲</button>
+      <button id="fullscreenBtn" class="btn btn-icon" type="button" title="Full Screen (Shortcut: F)" aria-label="Toggle Full Screen">
+        <span id="fullscreenIcon">⛶</span>
+        <span class="btn-label-desktop" id="fullscreenLabel">Full Screen</span>
+      </button>
+      <button id="printBtn" class="btn btn-icon" type="button" onclick="window.print()" title="Print Gig Sheet">
+        <span>🖨️</span>
+        <span class="btn-label-desktop">Print</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile Drawer Backdrop -->
+  <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+  <div class="app-shell">
+    <!-- ======================================================================
+         COLLAPSIBLE SIDE NAVIGATION DRAWER
+         ====================================================================== -->
+    <aside id="sidebarDrawer" class="sidebar" aria-label="Song Setlist Navigation">
+      <div class="sidebar-top">
+        <input id="songSearchInput" class="search-input" type="search" placeholder="Filter song, Hebrew, or key (e.g. Bb, Am)..." aria-label="Filter songs" />
+        <div class="sidebar-quick-actions">
+          <button id="jumpNeckBtn" class="btn btn-primary" type="button">🎸 Neck Map 0–15</button>
+          <button id="showAllTopBtn" class="btn" type="button">📋 Show All</button>
+          <button id="editSetlistBtn" class="btn" type="button" style="grid-column: 1 / -1;">🗂 Edit setlist order</button>
+        </div>
+      </div>
+      <ul id="navSongList" class="nav-list">
+        <!-- Populated dynamically by JavaScript -->
+      </ul>
+    </aside>
+
+    <!-- ======================================================================
+         MAIN STAGE VIEWPORT
+         ====================================================================== -->
+    <main class="main-content" id="mainContent">
+      <!-- Master Interactive Concert-Pitch Fretboard Reference (Frets 0–15) -->
+      <section id="master-neck-section" class="card">
+        <div class="master-neck-header">
+          <h2 class="master-neck-title">🎸 Master 4-String Fretboard &amp; Chord Root Finder (Frets 0–15)</h2>
+          <button id="clearRootHighlightBtn" class="btn" type="button" style="min-height: 32px; font-size: 0.78rem;">Clear Highlight</button>
+        </div>
+
+        <div class="root-filter-bar" id="rootFilterBar">
+          <span class="root-filter-label">Tap any Chord Root to light up the neck:</span>
+          <!-- Root filter chips injected by JS -->
+        </div>
+
+        <div class="neck-scroll-wrap">
+          <table class="master-fretboard" id="masterFretboardTable">
+            <!-- Fretboard 0-15 grid injected by JS -->
+          </table>
+        </div>
+
+        <div class="capo-strip">
+          <span class="capo-pill">Capo 1 = +1 fret</span>
+          <span class="capo-pill">Capo 2 = +2 frets</span>
+          <span class="capo-pill">Capo 3 = +3 frets</span>
+          <span class="capo-pill">Capo 4 = +4 frets</span>
+          <span class="capo-pill">Capo 5 = +5 frets</span>
+          <span class="capo-pill"><strong>Green Dot</strong> = Song Entry Note</span>
+        </div>
+      </section>
+
+      <div id="demoBanner" class="gig-note" hidden>
+        <span style="flex:1; min-width:200px;">👋 Only the demo song is loaded. Tap 🔐 to unlock or import your band's songs.</span>
+        <button type="button" class="btn btn-primary" id="demoBannerBtn">🔐 Open</button>
+      </div>
+
+      <!-- Song cards container -->
+      <div id="songsContainer" style="display: flex; flex-direction: column; gap: 18px;">
+        <!-- Song cards injected by JS -->
+      </div>
+    </main>
+  </div>
+
+  <!-- ========================================================================
+       STICKY BOTTOM ONE-TAP STAGE NAVIGATION FOOTER
+       ======================================================================== -->
+  <footer class="bottom-stage-bar">
+    <button id="prevSongBtn" class="btn" type="button">◀ Prev Song</button>
+    <div class="stage-status" id="stageStatusText">
+      Song <span id="activeSongNum">1</span> / <span id="activeSongTotal">1</span>: <span id="activeSongName">–</span>
+    </div>
+    <button id="nextSongBtn" class="btn btn-primary" type="button">Next Song ▶</button>
+  </footer>
+
+  <!-- Songs library modal -->
+  <div id="songsModal" class="modal-backdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="songsTitle">
+      <div class="modal-head">
+        <div>
+          <h2 class="modal-title" id="songsTitle">Songs</h2>
+          <div class="modal-sub">The guide itself holds only a demo song. Your band's songs are loaded here and stay on this device.</div>
+        </div>
+        <button id="songsClose" class="btn btn-icon" type="button" aria-label="Close">✕</button>
+      </div>
+      <div class="songs-status" id="songsStatus"></div>
+      <div class="sl-backup" style="margin-top:0;">
+        <strong>Setup checklist</strong>
+        <div id="songsChecklist" class="modal-sub" style="line-height:1.7;"></div>
+      </div>
+
+      <div class="sl-backup">
+        <strong>Unlock the band's songs</strong>
+        <input id="songPass" class="songs-input" type="password" autocomplete="off" placeholder="Band passphrase" />
+        <label class="songs-remember"><input type="checkbox" id="songRemember" checked> Remember on this device (lets the songs update by themselves)</label>
+        <div class="row">
+          <button id="songUnlockBtn" class="btn btn-primary" type="button">🔓 Unlock from songs.enc</button>
+          <button id="songImportBtn" class="btn" type="button">📂 Import a file…</button>
+          <input id="songFile" type="file" accept=".enc,.json,.txt,application/json" hidden />
+        </div>
+        <div class="modal-sub">"Unlock" needs the guide to be opened from its web address. If it was opened as a plain file, use "Import a file" with songs.enc or songs.json.</div>
+      </div>
+
+      <div class="sl-backup">
+        <strong>Add a song from a chart (AI)</strong>
+        <div class="modal-sub">Photo, PDF or text of a chart → copy a prompt into Claude → paste the answer back.</div>
+        <div class="row"><button id="aiOpenBtn" class="btn btn-primary" type="button">➕ Add song from chart</button></div>
+        <div id="localSongsList"></div>
+      </div>
+
+      <div class="sl-backup">
+        <strong>Share with the band</strong>
+        <div class="modal-sub">Uses the passphrase typed above. Upload the encrypted file as <b>songs.enc</b> next to the guide so the band can unlock it.</div>
+        <div class="row">
+          <button id="songMakeEnc" class="btn btn-primary" type="button">🔒 Make encrypted file for the band</button>
+          <button id="songExportPlain" class="btn" type="button">Export plain songs.json (private!)</button>
+        </div>
+      </div>
+
+      <div class="sl-backup">
+        <strong>This device</strong>
+        <div class="row">
+          <button id="songForgetPass" class="btn" type="button">Forget passphrase</button>
+          <button id="songRemoveBand" class="btn" type="button">Remove band songs from this device</button>
+        </div>
+      </div>
+      <details class="sl-backup">
+        <summary>Help: how does this work?</summary>
+        <div class="modal-sub" style="line-height:1.6;">
+          <b>Why only a demo?</b> The guide is public on the internet. Your songs are kept out of it and loaded on each device.<br><br>
+          <b>First time (you):</b><br>
+          1. Tap "Import a file…" and choose your private songs.json.<br>
+          2. Type a long band passphrase in the box (4 random words is good).<br>
+          3. Tap "Make encrypted file for the band". A file called songs.enc downloads.<br>
+          4. Upload songs.enc to the GitHub repo (repo page → Add file → Upload files → Commit). Wait a minute for the site to update.<br><br>
+          <b>Band members:</b> open the guide link, tap 🔐, type the passphrase, tap "Unlock from songs.enc". Tick "Remember" so updates arrive by themselves.<br><br>
+          <b>Problems:</b><br>
+          • "songs.enc wasn't found": step 4 isn't done yet, or the page was opened as a plain file.<br>
+          • "Wrong passphrase": check capitals and spaces; it must match the one used to make the file.<br>
+          • Songs vanished: this browser cleared its data. Unlock or import again.<br>
+          • Installing as an app only works from the https web address.
+        </div>
+      </details>
+      <div class="songs-msg" id="songsMsg"></div>
+    </div>
+  </div>
+
+  <!-- Add song from chart modal -->
+  <div id="aiModal" class="modal-backdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="aiTitle">
+      <div class="modal-head">
+        <div>
+          <h2 class="modal-title" id="aiTitle">Add a song from a chart</h2>
+          <div class="modal-sub">Works with any AI that can read images or text. Nothing is sent from this page.</div>
+        </div>
+        <button id="aiClose" class="btn btn-icon" type="button" aria-label="Close">✕</button>
+      </div>
+      <div class="ai-step">1. Copy this prompt</div>
+      <textarea id="aiPrompt" class="songs-input" rows="5" readonly spellcheck="false" style="font-family: Consolas, Menlo, monospace; font-size: 0.8rem;"></textarea>
+      <div class="row" style="display:flex; gap:6px; margin-top:8px;"><button id="aiCopy" class="btn btn-primary" type="button">Copy prompt</button></div>
+      <div class="ai-step">2. In Claude: paste the prompt, attach the chart (or paste its text), send</div>
+      <div class="ai-step">3. Paste Claude's answer here</div>
+      <textarea id="aiReply" class="songs-input" rows="6" spellcheck="false" placeholder="{ &quot;title&quot;: …"></textarea>
+      <div class="row" style="display:flex; gap:6px; margin-top:8px;"><button id="aiCheck" class="btn btn-primary" type="button">Check</button></div>
+      <div id="aiPreview" class="ai-preview" hidden></div>
+      <div class="row" style="display:flex; gap:6px; margin-top:8px;"><button id="aiAdd" class="btn btn-primary" type="button" hidden>✔ Add to my songs</button></div>
+      <div class="songs-msg" id="aiMsg"></div>
+    </div>
+  </div>
+
+  <!-- Setlist editor modal -->
+  <div id="setlistModal" class="modal-backdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="setlistTitle">
+      <div class="modal-head">
+        <div>
+          <h2 class="modal-title" id="setlistTitle">Tonight's setlist</h2>
+          <div class="modal-sub">Use ▲ ▼ to reorder. Untick a song to hide it from tonight's list.</div>
+        </div>
+        <div style="display:flex; gap:6px; flex-shrink:0;">
+          <button id="setlistReset" class="btn" type="button">Reset order</button>
+          <button id="setlistClose" class="btn btn-icon" type="button" aria-label="Close">✕</button>
+        </div>
+      </div>
+      <div id="setlistRows"></div>
+      <details class="sl-backup">
+        <summary>Backup / restore all my changes</summary>
+        <div class="modal-sub" id="backupInfo">Setlist order, notes, tempos and edited chords are saved in this browser. Copy or download this backup to keep them safe.</div>
+        <textarea id="backupText" rows="5" spellcheck="false"></textarea>
+        <div class="row">
+          <button id="backupCopy" class="btn" type="button">Copy</button>
+          <button id="backupDownload" class="btn" type="button">Download file</button>
+          <button id="backupRestore" class="btn btn-primary" type="button">Restore from the box above</button>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <!-- Chord finder modal -->
+  <div id="chordModal" class="modal-backdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="chordModalTitle">
+      <div class="modal-head">
+        <div>
+          <h2 class="modal-title" id="chordModalTitle"></h2>
+          <div class="modal-sub" id="chordModalSub"></div>
+        </div>
+        <div style="display:flex; gap:6px; flex-shrink:0;">
+          <button id="chordHearBtn" class="btn" type="button">🔊 Hear it</button>
+          <button id="chordModalClose" class="btn btn-icon" type="button" aria-label="Close">✕</button>
+        </div>
+      </div>
+      <div id="chordModalBody"></div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       VANILLA JAVASCRIPT: DATA MODEL, RENDERING, NAVIGATION & WEB AUDIO
+       ======================================================================== -->
+  <script>
+    (function () {
+      "use strict";
+
+      /* ----------------------------------------------------------------------
+         1. MASTER FRETBOARD DATA (Standard E-A-D-G, Frets 0 to 15)
+         ---------------------------------------------------------------------- */
+      const FRETBOARD_STRINGS = [
+        {
+          name: "G (1st)",
+          short: "G",
+          notes: ["G", "G#/Ab", "A", "A#/Bb", "B", "C", "C#/Db", "D", "D#/Eb", "E", "F", "F#/Gb", "G", "G#/Ab", "A", "A#/Bb"]
+        },
+        {
+          name: "D (2nd)",
+          short: "D",
+          notes: ["D", "D#/Eb", "E", "F", "F#/Gb", "G", "G#/Ab", "A", "A#/Bb", "B", "C", "C#/Db", "D", "D#/Eb", "E", "F"]
+        },
+        {
+          name: "A (3rd)",
+          short: "A",
+          notes: ["A", "A#/Bb", "B", "C", "C#/Db", "D", "D#/Eb", "E", "F", "F#/Gb", "G", "G#/Ab", "A", "A#/Bb", "B", "C"]
+        },
+        {
+          name: "E (4th)",
+          short: "E",
+          notes: ["E", "F", "F#/Gb", "G", "G#/Ab", "A", "A#/Bb", "B", "C", "C#/Db", "D", "D#/Eb", "E", "F", "F#/Gb", "G"]
+        }
+      ];
+
+      const ROOT_CHIPS = ["A", "Bb", "B", "C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab"];
+
+      // Normalize note names so enharmonic equivalents (e.g. Bb and A#) highlight together
+      function normalizePitchClass(label) {
+        const clean = label.toUpperCase().trim();
+        const map = {
+          "A": "A",
+          "A#": "A#/Bb", "BB": "A#/Bb", "A#/BB": "A#/Bb",
+          "B": "B",
+          "C": "C",
+          "C#": "C#/Db", "DB": "C#/Db", "C#/DB": "C#/Db",
+          "D": "D",
+          "D#": "D#/Eb", "EB": "D#/Eb", "D#/EB": "D#/Eb",
+          "E": "E",
+          "F": "F",
+          "F#": "F#/Gb", "GB": "F#/Gb", "F#/GB": "F#/Gb",
+          "G": "G",
+          "G#": "G#/Ab", "AB": "G#/Ab", "G#/AB": "G#/Ab"
+        };
+        return map[clean] || clean;
+      }
+
+      /* ----------------------------------------------------------------------
+         2. COMPLETE 20-SONG CONCERT-PITCH DATASET ('אקורדים הרכב הופעה 1.7')
+         ---------------------------------------------------------------------- */
+      // The guide ships with ONE original demo song. The band's songs are loaded
+      // separately (encrypted file or import) and are never part of this file.
+      const SONGS = [];
+      const DEMO_ID = 900;
+      let DEMO_SONG = null;
+      const DEMO_RAW = {
+        id: 900,
+        title: "Demo Groove (original)",
+        hebrew: "",
+        capoLabel: "No Capo",
+        concertKey: "A Minor",
+        bpm: 96,
+        feel: "Relaxed 4/4 pocket. Root on beat 1, the fifth on beat 3, short even notes. Lock with the kick drum.",
+        chords: [
+          { label: "Intro / Verse", seq: "Am | Am | F | G | Am | Am | F | G" },
+          { label: "Chorus", seq: "F | C | G | Am | F | C | G | G" },
+          { label: "Outro", seq: "Am | F | G | Am" }
+        ],
+        tabs: [
+          {
+            label: "Intro / Verse (2-Bar Loop)",
+            code:
+`   Am              F
+G|-----------------|-----------------|
+D|-----------------|-----------------|
+A|-0---0---0---0---|-----------------|
+E|-----------------|-1---1---1---1---|`
+          }
+        ]
+      };
+
+      /* ----------------------------------------------------------------------
+         3. APPLICATION STATE & DOM REFERENCES
+         ---------------------------------------------------------------------- */
+      let activeSongId = 1;
+      let isFocusMode = false;
+      let selectedRootFilter = null;
+      let audioCtx = null;
+
+      const bodyEl = document.body;
+      const htmlEl = document.documentElement;
+      const sidebarDrawer = document.getElementById("sidebarDrawer");
+      const sidebarBackdrop = document.getElementById("sidebarBackdrop");
+      const sidebarToggleBtn = document.getElementById("sidebarToggleBtn");
+      const songSearchInput = document.getElementById("songSearchInput");
+      const navSongList = document.getElementById("navSongList");
+      const songsContainer = document.getElementById("songsContainer");
+      const masterFretboardTable = document.getElementById("masterFretboardTable");
+      const rootFilterBar = document.getElementById("rootFilterBar");
+      const clearRootHighlightBtn = document.getElementById("clearRootHighlightBtn");
+      const focusModeBtn = document.getElementById("focusModeBtn");
+      const focusModeIcon = document.getElementById("focusModeIcon");
+      const focusModeLabel = document.getElementById("focusModeLabel");
+      const themeToggleBtn = document.getElementById("themeToggleBtn");
+      const themeIcon = document.getElementById("themeIcon");
+      const prevSongBtn = document.getElementById("prevSongBtn");
+      const nextSongBtn = document.getElementById("nextSongBtn");
+      const activeSongNumEl = document.getElementById("activeSongNum");
+      const activeSongNameEl = document.getElementById("activeSongName");
+      const jumpNeckBtn = document.getElementById("jumpNeckBtn");
+      const showAllTopBtn = document.getElementById("showAllTopBtn");
+
+      /* ----------------------------------------------------------------------
+         3b. SAVED DATA (setlist order, notes, tempos, edited chords) + SETLIST HELPERS
+         ---------------------------------------------------------------------- */
+      const STORE_KEY = "bassGigGuideData";
+      const store = { order: [], hidden: [], notes: {}, bpm: {}, edits: {}, awake: false };
+      let storageWarned = false;
+
+      function loadStore() {
+        try {
+          const raw = localStorage.getItem(STORE_KEY);
+          if (raw) mergeStore(JSON.parse(raw));
+          const legacy = localStorage.getItem("bassGigGuideBpm");
+          if (legacy && !Object.keys(store.bpm).length) mergeStore({ bpm: JSON.parse(legacy) });
+        } catch (err) {
+          /* storage unavailable or corrupt: start fresh */
+        }
+      }
+
+      function mergeStore(data) {
+        if (!data || typeof data !== "object") return false;
+        if (Array.isArray(data.order)) store.order = data.order.map(Number).filter(Number.isFinite);
+        if (Array.isArray(data.hidden)) store.hidden = data.hidden.map(Number).filter(Number.isFinite);
+        ["notes", "bpm", "edits"].forEach((k) => {
+          if (data[k] && typeof data[k] === "object" && !Array.isArray(data[k])) store[k] = data[k];
+        });
+        if (typeof data.awake === "boolean") store.awake = data.awake;
+        return true;
+      }
+
+      function saveStore() {
+        try {
+          localStorage.setItem(STORE_KEY, JSON.stringify(store));
+        } catch (err) {
+          if (!storageWarned) {
+            storageWarned = true;
+            showToast("This browser can't save changes. They'll last until you close the page. Use Backup in the setlist editor.");
+          }
+        }
+      }
+
+      function orderedIds() {
+        const all = SONGS.map((s) => s.id);
+        const seen = new Set();
+        const out = [];
+        store.order.forEach((id) => {
+          if (all.includes(id) && !seen.has(id)) {
+            seen.add(id);
+            out.push(id);
+          }
+        });
+        all.forEach((id) => {
+          if (!seen.has(id)) out.push(id);
+        });
+        return out;
+      }
+
+      function visibleSongs() {
+        const hidden = new Set(store.hidden);
+        const list = orderedIds().filter((id) => !hidden.has(id));
+        const ids = list.length ? list : orderedIds();
+        return ids.map((id) => SONGS.find((s) => s.id === id));
+      }
+
+      loadStore();
+
+      /* ----------------------------------------------------------------------
+         4. RENDER MASTER FRETBOARD (FRETS 0–15) & ROOT FILTER CHIPS
+         ---------------------------------------------------------------------- */
+      function renderMasterFretboard() {
+        // Render root filter chips
+        ROOT_CHIPS.forEach((root) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "root-chip";
+          btn.textContent = root;
+          btn.dataset.root = root;
+          btn.addEventListener("click", () => {
+            if (selectedRootFilter === root) {
+              selectedRootFilter = null;
+            } else {
+              selectedRootFilter = root;
+            }
+            updateMasterFretboardHighlights();
+          });
+          rootFilterBar.appendChild(btn);
+        });
+
+        // Build Fretboard Table (0 to 15)
+        const inlayMap = { 3: "•", 5: "•", 7: "•", 9: "•", 12: "••", 15: "•" };
+        let theadHtml = "<thead><tr><th>Str</th><th>0 (Open)</th>";
+        for (let f = 1; f <= 15; f++) {
+          theadHtml += `<th>${f}${inlayMap[f] ? " " + inlayMap[f] : ""}</th>`;
+        }
+        theadHtml += "</tr></thead>";
+
+        let tbodyHtml = "<tbody>";
+        FRETBOARD_STRINGS.forEach((strObj) => {
+          tbodyHtml += `<tr><td class="str-label">${strObj.name}</td>`;
+          strObj.notes.forEach((noteLabel, fretIdx) => {
+            const norm = normalizePitchClass(noteLabel);
+            const isAcc = noteLabel.includes("/");
+            const display = isAcc ? noteLabel.replace("/", "<br>") : noteLabel;
+            const classes = [
+              fretIdx === 0 ? "nut-cell" : "fret-box",
+              isAcc ? "accidental" : "natural",
+              fretIdx === 12 ? "octave-12" : ""
+            ].filter(Boolean).join(" ");
+
+            tbodyHtml += `<td class="${classes}" data-pitch="${norm}" title="${strObj.short} string, Fret ${fretIdx}: ${noteLabel}">${display}</td>`;
+          });
+          tbodyHtml += "</tr>";
+        });
+
+        // Inlay Dot Row
+        tbodyHtml += `<tr class="inlay-row"><td>Dots</td><td>NUT</td>`;
+        for (let f = 1; f <= 15; f++) {
+          tbodyHtml += `<td>${inlayMap[f] || ""}</td>`;
+        }
+        tbodyHtml += "</tr></tbody>";
+
+        masterFretboardTable.innerHTML = theadHtml + tbodyHtml;
+
+        // Allow tapping any cell on the master fretboard to highlight all matching notes
+        masterFretboardTable.addEventListener("click", (e) => {
+          const cell = e.target.closest("[data-pitch]");
+          if (!cell) return;
+          const clickedPitch = cell.dataset.pitch;
+          const matchingChip = ROOT_CHIPS.find((r) => normalizePitchClass(r) === clickedPitch) || null;
+          selectedRootFilter = selectedRootFilter === matchingChip ? null : matchingChip;
+          updateMasterFretboardHighlights();
+        });
+      }
+
+      function updateMasterFretboardHighlights() {
+        const targetNorm = selectedRootFilter ? normalizePitchClass(selectedRootFilter) : null;
+        document.querySelectorAll(".root-chip").forEach((chip) => {
+          chip.classList.toggle("selected", chip.dataset.root === selectedRootFilter);
+        });
+        masterFretboardTable.querySelectorAll("[data-pitch]").forEach((cell) => {
+          cell.classList.toggle("highlighted-note", Boolean(targetNorm && cell.dataset.pitch === targetNorm));
+        });
+      }
+
+      clearRootHighlightBtn.addEventListener("click", () => {
+        selectedRootFilter = null;
+        updateMasterFretboardHighlights();
+      });
+
+      /* ----------------------------------------------------------------------
+         5. RENDER SIDEBAR NAVIGATION & ALL SONG CARDS
+         ---------------------------------------------------------------------- */
+      function buildSongNeckHtml(song) {
+        const stringsOrder = ["G", "D", "A", "E"];
+        let html = `<table class="song-neck-table" aria-label="4-String Neck Map for ${song.title}">`;
+        html += "<thead><tr><th>Str</th>";
+        for (let f = 0; f <= 9; f++) {
+          html += `<th>${f}</th>`;
+        }
+        html += "</tr></thead><tbody>";
+
+        stringsOrder.forEach((sKey) => {
+          html += `<tr><td class="s-name">${sKey}</td>`;
+          const activeFrets = song.neckMarkers[sKey] || [];
+          for (let f = 0; f <= 9; f++) {
+            const isMarked = activeFrets.includes(f);
+            const isStart = song.startSpot.string === sKey && song.startSpot.fret === f;
+            const nutClass = f === 0 ? " nut" : "";
+            if (isMarked) {
+              html += `<td class="f-cell${nutClass}"><span class="fret-dot${isStart ? " start-dot" : ""}">${f}</span></td>`;
+            } else {
+              html += `<td class="f-cell${nutClass}"></td>`;
+            }
+          }
+          html += "</tr>";
+        });
+        html += "</tbody></table>";
+        return html;
+      }
+
+      function renderSidebarAndCards() {
+        navSongList.innerHTML = "";
+        songsContainer.innerHTML = "";
+
+        const visList = visibleSongs();
+        if (!visList.some((s) => s.id === activeSongId)) activeSongId = visList[0].id;
+
+        visList.forEach((song, posIdx) => {
+          // 1. Sidebar Nav Item
+          const li = document.createElement("li");
+          const displayTitle = song.hebrew ? `${song.title} (${song.hebrew})` : song.title;
+          li.dataset.searchText = `${posIdx + 1} ${song.title} ${song.hebrew} ${song.concertKey} ${song.capoLabel}`.toLowerCase();
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "nav-item-btn" + (song.id === activeSongId ? " active" : "");
+          btn.dataset.songId = song.id;
+          btn.innerHTML = `
+            <span class="nav-song-info">
+              <span class="nav-num">${posIdx + 1}.</span>
+              <span class="nav-title">${song.title}</span>
+            </span>
+            <span class="nav-key-pill">${song.concertKey.split(" ")[0]}</span>
+          `;
+          btn.addEventListener("click", () => {
+            selectSong(song.id, true);
+            closeMobileSidebar();
+          });
+          li.appendChild(btn);
+          navSongList.appendChild(li);
+
+          // 2. Song Card
+          const card = document.createElement("article");
+          card.id = `song-${song.id}`;
+          card.dataset.songId = song.id;
+          card.className = "card song-card" + (song.hasTacit ? " has-tacit" : "") + (song.id === activeSongId ? " focused-song" : "");
+
+          const hasModulation = song.concertKey.includes("→");
+          const chordsHtml = song.chords
+            .map((c) => {
+              const formattedSeq = c.seq
+                .split(/(\(STOP\)|\(SKIP E IN SOLO\))/)
+                .map((part, i) => (i % 2 === 1 ? `<span class="cue-stop">${part.slice(1, -1)}</span>` : linkifyChords(part)))
+                .join("");
+              return `<div class="chord-row"><span class="section-label">${c.label}:</span><span class="chord-seq">${formattedSeq}</span></div>`;
+            })
+            .join("");
+
+          const tabsHtml = song.tabs
+            .map(
+              (t) => `
+              <div class="tab-block-item">
+                <div class="tab-block-label">${linkifyChords(t.label)}</div>
+                <pre class="bass-tab">${linkifyTabCode(t.code)}</pre>
+              </div>`
+            )
+            .join("");
+
+          card.innerHTML = `
+            <div class="song-card-header">
+              <div class="song-title-group">
+                <h3 class="song-heading">
+                  <span class="song-num-badge">#${posIdx + 1}</span>
+                  <span>${song.title}</span>
+                  ${song.hebrew ? `<span class="hebrew-inline" style="font-size: 1rem; color: var(--text-secondary); font-weight: 700;">(${song.hebrew})</span>` : ""}
+                </h3>
+              </div>
+              <div class="key-badges">
+                <span class="badge badge-capo">${song.capoLabel}</span>
+                <span class="badge ${hasModulation ? "badge-mod" : "badge-concert"}">Concert: ${song.concertKey}</span>
+                <button type="button" class="btn note-toggle" style="min-height: 32px; padding: 3px 9px; font-size: 0.78rem;" title="Add a note for this song">📝 Note</button>
+                <button type="button" class="btn btn-primary prog-toggle" style="min-height: 32px; padding: 3px 9px; font-size: 0.78rem;" title="Follow the root notes on the neck at this song's tempo">▶ Show progression</button>
+                <button type="button" class="btn audio-btn" data-freq="${song.startFreq}" data-bpm="${song.bpm}" style="min-height: 32px; padding: 3px 9px; font-size: 0.78rem;" title="Hear Starting Pitch & Tempo Pulse">
+                  🔊 Pitch &amp; Pulse
+                </button>
+              </div>
+            </div>
+
+            <div class="gig-note" hidden><span class="gig-note-text"></span></div>
+            <div class="gig-note-edit" hidden>
+              <textarea class="gig-note-input" rows="2" maxlength="400" placeholder="Note for this song (e.g. wait for the count, fingerstyle)…"></textarea>
+            </div>
+
+            <div class="bass-start-banner${song.hasTacit ? " tacit-warning" : ""}">
+              <div class="start-text">
+                <span class="start-tag">Bass Start</span>
+                <strong>${linkifyChords(song.startCue.when)}</strong> — ${song.startCue.where}
+              </div>
+              <div class="start-fret-pill">${song.startCue.pill}</div>
+            </div>
+
+            ${buildProgressionPanel(song)}
+
+            <div class="chords-grid">
+              ${chordsHtml}
+            </div>
+
+            <div class="feel-box">
+              <strong>Rhythm &amp; Plucking:</strong> ${song.feel}
+            </div>
+
+            <div class="visuals-grid">
+              <div class="panel-box">
+                <div class="panel-title">
+                  <span>4-String Neck Map (Frets 0–9)</span>
+                  <span style="color: var(--accent-green); font-size: 0.72rem;">● = Entry Note</span>
+                </div>
+                ${buildSongNeckHtml(song)}
+                <div class="neck-legend-notes">${song.neckLegend}</div>
+              </div>
+
+              <div class="panel-box">
+                <div class="panel-title">
+                  <span>2-Bar Wrapped Bass TAB (G–D–A–E)</span>
+                  <span style="font-size: 0.72rem;">1 note at a time</span>
+                </div>
+                <div class="tab-blocks-wrap">
+                  ${tabsHtml}
+                </div>
+              </div>
+            </div>
+          `;
+
+          // Per-song gig note
+          const noteText = store.notes[song.id] || "";
+          card.querySelector(".gig-note-text").textContent = noteText;
+          card.querySelector(".gig-note").hidden = !noteText;
+          card.querySelector(".gig-note-input").value = noteText;
+          card.querySelector(".note-toggle").classList.toggle("has-note", Boolean(noteText));
+
+          songsContainer.appendChild(card);
+        });
+        updateCountLabels();
+      }
+
+      function updateCountLabels() {
+        const n = visibleSongs().length;
+        document.getElementById("setlistCountLabel").textContent = `Setlist (${n})`;
+        showAllTopBtn.textContent = `📋 Show All ${n}`;
+        document.getElementById("activeSongTotal").textContent = n;
+        focusModeLabel.textContent = isFocusMode ? `Show All ${n}` : "Single Song";
+        const banner = document.getElementById("demoBanner");
+        if (banner) banner.hidden = !(SONGS.length && !SONGS.some((x) => x.id !== DEMO_ID));
+      }
+
+      /* ----------------------------------------------------------------------
+         6. NAVIGATION, SEARCH, FOCUS MODE & SCROLL SPY
+         ---------------------------------------------------------------------- */
+      function selectSong(songId, shouldScroll = true) {
+        const visNow = visibleSongs();
+        const songObj = visNow.find((s) => s.id === songId) || visNow[0];
+        activeSongId = songObj.id;
+
+        // Update Sidebar Active State
+        document.querySelectorAll(".nav-item-btn").forEach((btn) => {
+          const isMatch = Number(btn.dataset.songId) === activeSongId;
+          btn.classList.toggle("active", isMatch);
+          if (isMatch) {
+            btn.scrollIntoView({ block: "nearest" });
+          }
+        });
+
+        // Update Single-Song Focus Card
+        document.querySelectorAll(".song-card").forEach((card) => {
+          card.classList.toggle("focused-song", Number(card.dataset.songId) === activeSongId);
+        });
+
+        // Update Bottom Footer Indicator
+        if (songObj) {
+          activeSongNumEl.textContent = visNow.indexOf(songObj) + 1;
+          activeSongNameEl.textContent = songObj.title;
+        }
+
+        if (shouldScroll) {
+          if (isFocusMode) {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          } else {
+            const targetCard = document.getElementById(`song-${activeSongId}`);
+            if (targetCard) {
+              targetCard.scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+          }
+        }
+      }
+
+      // Sidebar Open / Close Helpers
+      function openMobileSidebar() {
+        sidebarDrawer.classList.add("open");
+        sidebarBackdrop.classList.add("visible");
+      }
+
+      function closeMobileSidebar() {
+        sidebarDrawer.classList.remove("open");
+        sidebarBackdrop.classList.remove("visible");
+      }
+
+      sidebarToggleBtn.addEventListener("click", () => {
+        if (window.innerWidth >= 1024) {
+          bodyEl.classList.toggle("sidebar-collapsed");
+        } else {
+          if (sidebarDrawer.classList.contains("open")) {
+            closeMobileSidebar();
+          } else {
+            openMobileSidebar();
+          }
+        }
+      });
+
+      sidebarBackdrop.addEventListener("click", closeMobileSidebar);
+
+      // Swipe left on sidebar to close on mobile/tablet
+      let touchStartX = 0;
+      sidebarDrawer.addEventListener("touchstart", (e) => {
+        touchStartX = e.changedTouches[0].screenX;
+      }, { passive: true });
+
+      sidebarDrawer.addEventListener("touchend", (e) => {
+        const touchEndX = e.changedTouches[0].screenX;
+        if (touchStartX - touchEndX > 50) {
+          closeMobileSidebar();
+        }
+      }, { passive: true });
+
+      // Search / Filter inside Sidebar
+      songSearchInput.addEventListener("input", () => {
+        const q = songSearchInput.value.trim().toLowerCase();
+        navSongList.querySelectorAll("li").forEach((li) => {
+          const matches = !q || li.dataset.searchText.includes(q);
+          li.style.display = matches ? "" : "none";
+        });
+      });
+
+      // Quick Jump to Master Neck Map
+      jumpNeckBtn.addEventListener("click", () => {
+        if (isFocusMode) {
+          toggleFocusMode(false);
+        }
+        closeMobileSidebar();
+        document.getElementById("master-neck-section").scrollIntoView({ behavior: "smooth" });
+      });
+
+      // Show All Button
+      showAllTopBtn.addEventListener("click", () => {
+        toggleFocusMode(false);
+        closeMobileSidebar();
+        selectSong(activeSongId, true);
+      });
+
+      // Single Song Focus Mode Toggle
+      function toggleFocusMode(forceState) {
+        isFocusMode = typeof forceState === "boolean" ? forceState : !isFocusMode;
+        bodyEl.classList.toggle("focus-mode", isFocusMode);
+        focusModeBtn.classList.toggle("btn-primary", isFocusMode);
+        focusModeIcon.textContent = isFocusMode ? "📋" : "🎯";
+        updateCountLabels();
+        selectSong(activeSongId, true);
+      }
+
+      focusModeBtn.addEventListener("click", () => toggleFocusMode());
+
+      // Prev / Next Song Stage Buttons
+      prevSongBtn.addEventListener("click", () => {
+        const vis = visibleSongs();
+        const i = vis.findIndex((s) => s.id === activeSongId);
+        selectSong(vis[(i - 1 + vis.length) % vis.length].id, true);
+      });
+
+      nextSongBtn.addEventListener("click", () => {
+        const vis = visibleSongs();
+        const i = vis.findIndex((s) => s.id === activeSongId);
+        selectSong(vis[(i + 1) % vis.length].id, true);
+      });
+
+      // Theme Toggle (Dark Stage / Light Day)
+      themeToggleBtn.addEventListener("click", () => {
+        const current = htmlEl.getAttribute("data-theme");
+        const next = current === "dark" ? "light" : "dark";
+        htmlEl.setAttribute("data-theme", next);
+        themeIcon.textContent = next === "dark" ? "☀️" : "🌙";
+      });
+
+      // Keyboard Shortcuts ('M' to toggle menu, 'Escape' to close drawer, Left/Right arrows)
+      document.addEventListener("keydown", (e) => {
+        if (chordModal && !chordModal.hidden) {
+          if (e.key === "Escape") closeChordModal();
+          return;
+        }
+        if (setlistModal && !setlistModal.hidden) {
+          if (e.key === "Escape") closeSetlistModal();
+          return;
+        }
+        if (songsModal && !songsModal.hidden) {
+          if (e.key === "Escape") closeSongsModal();
+          return;
+        }
+        if (aiModal && !aiModal.hidden) {
+          if (e.key === "Escape") closeAiModal();
+          return;
+        }
+        const activeTag = document.activeElement && document.activeElement.tagName;
+        if (activeTag === "INPUT" && document.activeElement !== songSearchInput) return;
+        if (document.activeElement === songSearchInput) {
+          if (e.key === "Escape") {
+            songSearchInput.blur();
+            closeMobileSidebar();
+          }
+          return;
+        }
+        if (e.key === "m" || e.key === "M") {
+          sidebarToggleBtn.click();
+        } else if (e.key === "f" || e.key === "F") {
+          toggleFullscreen();
+        } else if (e.key === "Escape") {
+          closeMobileSidebar();
+        } else if (e.key === "ArrowRight") {
+          nextSongBtn.click();
+        } else if (e.key === "ArrowLeft") {
+          prevSongBtn.click();
+        }
+      });
+
+      // Scroll Spy to highlight active song in sidebar as user scrolls in full-list mode
+      let scrollTimeout = null;
+      window.addEventListener("scroll", () => {
+        if (isFocusMode) return;
+        clearTimeout(scrollTimeout);
+        scrollTimeout = setTimeout(() => {
+          const cards = document.querySelectorAll(".song-card");
+          const offset = 140;
+          let currentId = activeSongId;
+          cards.forEach((card) => {
+            const rect = card.getBoundingClientRect();
+            if (rect.top <= offset) {
+              currentId = Number(card.dataset.songId);
+            }
+          });
+          if (currentId !== activeSongId) {
+            selectSong(currentId, false);
+          }
+        }, 80);
+      }, { passive: true });
+
+      // Full Screen Mode (Fullscreen API with WebKit fallback)
+      const fullscreenBtn = document.getElementById("fullscreenBtn");
+      const fullscreenIcon = document.getElementById("fullscreenIcon");
+      const fullscreenLabel = document.getElementById("fullscreenLabel");
+
+      function getFullscreenElement() {
+        return document.fullscreenElement || document.webkitFullscreenElement || null;
+      }
+
+      function showToast(msg) {
+        const t = document.createElement("div");
+        t.className = "toast";
+        t.textContent = msg;
+        document.body.appendChild(t);
+        setTimeout(() => t.remove(), 3500);
+      }
+
+      function toggleFullscreen() {
+        const root = document.documentElement;
+        if (getFullscreenElement()) {
+          const exit = document.exitFullscreen || document.webkitExitFullscreen;
+          if (exit) exit.call(document);
+          return;
+        }
+        const req = root.requestFullscreen || root.webkitRequestFullscreen;
+        if (!req) {
+          showToast("Full screen isn't supported in this browser. Try Chrome, or Add to Home Screen.");
+          return;
+        }
+        try {
+          const result = req.call(root);
+          if (result && result.catch) {
+            result.catch(() => showToast("Full screen was blocked by the browser."));
+          }
+        } catch (err) {
+          showToast("Full screen was blocked by the browser.");
+        }
+      }
+
+      function updateFullscreenUi() {
+        const on = Boolean(getFullscreenElement());
+        fullscreenIcon.textContent = on ? "🗗" : "⛶";
+        fullscreenLabel.textContent = on ? "Exit Full Screen" : "Full Screen";
+        fullscreenBtn.classList.toggle("btn-primary", on);
+      }
+
+      fullscreenBtn.addEventListener("click", toggleFullscreen);
+      document.addEventListener("fullscreenchange", updateFullscreenUi);
+      document.addEventListener("webkitfullscreenchange", updateFullscreenUi);
+
+      /* ----------------------------------------------------------------------
+         7. OFFLINE WEB AUDIO API: HEAR STARTING BASS PITCH & 4-BEAT TEMPO PULSE
+         ---------------------------------------------------------------------- */
+      function playBassPitchAndPulse(freq, bpm) {
+        try {
+          if (!audioCtx) {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            audioCtx = new AudioContextClass();
+          }
+          if (audioCtx.state === "suspended") {
+            audioCtx.resume();
+          }
+
+          const beatSec = 60 / (bpm || 100);
+          const now = audioCtx.currentTime;
+
+          // Play 4 bass root pulses at the song's starting pitch & tempo
+          for (let i = 0; i < 4; i++) {
+            const startTime = now + i * beatSec;
+            const osc = audioCtx.createOscillator();
+            const subOsc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            const filter = audioCtx.createBiquadFilter();
+
+            // Warm electric bass tone (fundamental + subtle harmonic octave)
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(freq, startTime);
+
+            subOsc.type = "sine";
+            subOsc.frequency.setValueAtTime(freq * 2, startTime);
+
+            filter.type = "lowpass";
+            filter.frequency.setValueAtTime(420, startTime);
+
+            const peakGain = i === 0 ? 0.55 : 0.35;
+            gain.gain.setValueAtTime(0.001, startTime);
+            gain.gain.exponentialRampToValueAtTime(peakGain, startTime + 0.025);
+            gain.gain.exponentialRampToValueAtTime(0.001, startTime + beatSec * 0.85);
+
+            osc.connect(filter);
+            subOsc.connect(filter);
+            filter.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            osc.start(startTime);
+            subOsc.start(startTime);
+            osc.stop(startTime + beatSec * 0.9);
+            subOsc.stop(startTime + beatSec * 0.9);
+          }
+        } catch (err) {
+          console.warn("Web Audio playback unavailable:", err);
+        }
+      }
+
+      songsContainer.addEventListener("click", (e) => {
+        const audioBtn = e.target.closest(".audio-btn");
+        if (!audioBtn) return;
+        const freq = parseFloat(audioBtn.dataset.freq);
+        const bpm = parseFloat(audioBtn.dataset.bpm);
+        playBassPitchAndPulse(freq, bpm);
+      });
+
+      /* ----------------------------------------------------------------------
+         7b. CHORD FINDER: TAP ANY CHORD NAME TO SEE IT ON THE NECK
+         ---------------------------------------------------------------------- */
+      const LETTERS = "CDEFGAB";
+      const LETTER_PC = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+      const OPEN_STRINGS = [
+        { name: "G", pc: 7 },
+        { name: "D", pc: 2 },
+        { name: "A", pc: 9 },
+        { name: "E", pc: 4 }
+      ];
+      const tone = (semis, deg, label) => ({ semis, deg, label });
+      const T_ROOT = tone(0, 1, "R");
+      const T_MAJ3 = tone(4, 3, "3");
+      const T_MIN3 = tone(3, 3, "♭3");
+      const T_5 = tone(7, 5, "5");
+      const CHORD_QUALITIES = {
+        "": { name: "major", tones: [T_ROOT, T_MAJ3, T_5] },
+        m: { name: "minor", tones: [T_ROOT, T_MIN3, T_5] },
+        "7": { name: "dominant 7", tones: [T_ROOT, T_MAJ3, T_5, tone(10, 7, "♭7")] },
+        m7: { name: "minor 7", tones: [T_ROOT, T_MIN3, T_5, tone(10, 7, "♭7")] },
+        maj7: { name: "major 7", tones: [T_ROOT, T_MAJ3, T_5, tone(11, 7, "7")] },
+        dim: { name: "diminished", tones: [T_ROOT, T_MIN3, tone(6, 5, "♭5")] },
+        sus2: { name: "suspended 2", tones: [T_ROOT, tone(2, 2, "2"), T_5] },
+        sus4: { name: "suspended 4", tones: [T_ROOT, tone(5, 4, "4"), T_5] },
+        m6: { name: "minor 6", tones: [T_ROOT, T_MIN3, T_5, tone(9, 6, "6")] },
+        "6": { name: "major 6", tones: [T_ROOT, T_MAJ3, T_5, tone(9, 6, "6")] },
+        m11: { name: "minor 11", tones: [T_ROOT, T_MIN3, T_5, tone(10, 7, "♭7"), tone(5, 4, "11")] }
+      };
+
+      // A chord name is a letter A–G, optional #/b, optional quality, optional /bass.
+      const CHORD_PATTERN = /(^|[^A-Za-z0-9#\-])([A-G][#b]?(?:maj7|m11|m7|m6|dim|sus2|sus4|m|7|6)?(?:\/[A-G][#b]?)?)(?![A-Za-z0-9#\-\/])/g;
+
+      function linkifyChords(text) {
+        return text.replace(CHORD_PATTERN, (match, pre, chord, offset, whole) => {
+          if (whole.slice(0, offset + pre.length).endsWith("Section ")) return match;
+          return `${pre}<button type="button" class="chord-link" data-chord="${chord}">${chord}</button>`;
+        });
+      }
+
+      // In a TAB block only the first line holds chord names.
+      function linkifyTabCode(code) {
+        const nl = code.indexOf("\n");
+        if (nl < 0) return linkifyChords(code);
+        return linkifyChords(code.slice(0, nl)) + code.slice(nl);
+      }
+
+      function accToNum(acc) {
+        return acc === "#" ? 1 : acc === "b" ? -1 : 0;
+      }
+
+      function parseChord(sym) {
+        const m = /^([A-G])([#b]?)(maj7|m11|m7|m6|dim|sus2|sus4|m|7|6)?(?:\/([A-G])([#b]?))?$/.exec(sym);
+        if (!m) return null;
+        const rootPc = (LETTER_PC[m[1]] + accToNum(m[2]) + 12) % 12;
+        const bass = m[4]
+          ? { name: m[4] + m[5], pc: (LETTER_PC[m[4]] + accToNum(m[5]) + 12) % 12 }
+          : null;
+        return { sym, letter: m[1], rootName: m[1] + m[2], rootPc, quality: m[3] || "", bass };
+      }
+
+      // Spell a note correctly for its scale degree (e.g. C dim = C, Eb, Gb).
+      function spellNote(rootLetter, rootPc, semis, deg) {
+        const letter = LETTERS[(LETTERS.indexOf(rootLetter) + deg - 1) % 7];
+        let diff = (((rootPc + semis) % 12) - LETTER_PC[letter] + 12) % 12;
+        if (diff > 6) diff -= 12;
+        const acc = diff === 0 ? "" : diff > 0 ? "#".repeat(diff) : "b".repeat(-diff);
+        return letter + acc;
+      }
+
+      function buildChordTones(ch) {
+        const def = CHORD_QUALITIES[ch.quality];
+        const tones = def.tones.map((t) => ({
+          pc: (ch.rootPc + t.semis) % 12,
+          semis: t.semis,
+          label: t.label,
+          name: spellNote(ch.letter, ch.rootPc, t.semis, t.deg)
+        }));
+        if (ch.bass && !tones.some((t) => t.pc === ch.bass.pc)) {
+          tones.push({ pc: ch.bass.pc, semis: (ch.bass.pc - ch.rootPc + 12) % 12, label: "bass", name: ch.bass.name });
+        }
+        return tones;
+      }
+
+      function buildChordNeckHtml(tones, primaryPc) {
+        const byPc = new Map(tones.map((t) => [t.pc, t]));
+        const inlay = { 3: "•", 5: "•", 7: "•", 9: "•", 12: "••", 15: "•" };
+        let html = '<table class="master-fretboard chord-neck"><thead><tr><th>Str</th><th>0 (Open)</th>';
+        for (let f = 1; f <= 15; f++) {
+          html += `<th>${f}${inlay[f] ? " " + inlay[f] : ""}</th>`;
+        }
+        html += "</tr></thead><tbody>";
+        OPEN_STRINGS.forEach((s) => {
+          html += `<tr><td class="str-label">${s.name}</td>`;
+          for (let f = 0; f <= 15; f++) {
+            const pc = (s.pc + f) % 12;
+            const t = byPc.get(pc);
+            const cls = (f === 0 ? "nut-cell" : "fret-box") + (f === 12 ? " octave-12" : "");
+            let inner = "";
+            if (t) {
+              const kind = pc === primaryPc ? "cd-root" : t.label === "3" || t.label === "♭3" ? "cd-third" : "cd-other";
+              inner = `<span class="cd ${kind}">${t.name}<small>${t.label}</small></span>`;
+            }
+            html += `<td class="${cls}">${inner}</td>`;
+          }
+          html += "</tr>";
+        });
+        html += '<tr class="inlay-row"><td>Dots</td><td>NUT</td>';
+        for (let f = 1; f <= 15; f++) {
+          html += `<td>${inlay[f] || ""}</td>`;
+        }
+        html += "</tr></tbody></table>";
+        return html;
+      }
+
+      const chordModal = document.getElementById("chordModal");
+      const chordModalTitle = document.getElementById("chordModalTitle");
+      const chordModalSub = document.getElementById("chordModalSub");
+      const chordModalBody = document.getElementById("chordModalBody");
+      const chordModalClose = document.getElementById("chordModalClose");
+      const chordHearBtn = document.getElementById("chordHearBtn");
+      let currentChordFreqs = [];
+      let chordModalOpener = null;
+
+      function openChordModal(sym, opener) {
+        const ch = parseChord(sym);
+        if (!ch) return;
+        const tones = buildChordTones(ch);
+        const primaryPc = ch.bass ? ch.bass.pc : ch.rootPc;
+        const primaryName = ch.bass ? ch.bass.name : ch.rootName;
+        const def = CHORD_QUALITIES[ch.quality];
+        const mainTones = tones.filter((t) => t.label !== "bass");
+
+        chordModalTitle.textContent = sym;
+        chordModalSub.innerHTML =
+          `<strong>${ch.rootName} ${def.name}</strong> = ` +
+          mainTones.map((t) => `${t.name} <span style="color:var(--text-muted)">(${t.label})</span>`).join(" – ") +
+          (ch.bass ? `<br>Slash chord: the bass plays <strong>${ch.bass.name}</strong>, not ${ch.rootName}.` : "");
+
+        // Where to find the note the bassist actually plays (first octave, low string to high).
+        const spots = [];
+        [OPEN_STRINGS[3], OPEN_STRINGS[2], OPEN_STRINGS[1], OPEN_STRINGS[0]].forEach((s) => {
+          const fret = (primaryPc - s.pc + 12) % 12;
+          spots.push(`<code>${s.name}-${fret}</code>`);
+        });
+
+        chordModalBody.innerHTML = `
+          <div class="root-spots">
+            <strong>${ch.bass ? "Bass note" : "Root"} ${primaryName}</strong> is at: ${spots.join(" · ")}
+            <span style="color:var(--text-secondary)">(string-fret, 12 frets higher is the octave)</span>
+          </div>
+          <div class="chord-legend">
+            <span><span class="cd cd-root"></span>${ch.bass ? "Bass note" : "Root"}</span>
+            <span><span class="cd cd-third"></span>3rd</span>
+            <span><span class="cd cd-other"></span>Other chord tones</span>
+          </div>
+          <div class="neck-scroll-wrap">${buildChordNeckHtml(tones, primaryPc)}</div>`;
+
+        // Notes for "Hear it": bass note first (if slash), then chord tones low to high.
+        const rootFret = (ch.rootPc - 4 + 12) % 12;
+        const rootFreq = 41.2034 * Math.pow(2, rootFret / 12);
+        currentChordFreqs = mainTones
+          .slice()
+          .sort((a, b) => a.semis - b.semis)
+          .map((t) => rootFreq * Math.pow(2, t.semis / 12));
+        if (ch.bass) {
+          currentChordFreqs.unshift(41.2034 * Math.pow(2, ((ch.bass.pc - 4 + 12) % 12) / 12));
+        }
+
+        chordModalOpener = opener || null;
+        chordModal.hidden = false;
+        bodyEl.classList.add("modal-open");
+        chordModalClose.focus();
+      }
+
+      function closeChordModal() {
+        chordModal.hidden = true;
+        bodyEl.classList.remove("modal-open");
+        if (chordModalOpener && document.contains(chordModalOpener)) {
+          chordModalOpener.focus({ preventScroll: true });
+        }
+      }
+
+      function playToneSequence(freqs, stepSec) {
+        try {
+          if (!audioCtx) {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            audioCtx = new AudioContextClass();
+          }
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          const now = audioCtx.currentTime;
+          freqs.forEach((freq, i) => {
+            const t0 = now + i * stepSec;
+            const osc = audioCtx.createOscillator();
+            const filter = audioCtx.createBiquadFilter();
+            const gain = audioCtx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(freq, t0);
+            filter.type = "lowpass";
+            filter.frequency.setValueAtTime(900, t0);
+            gain.gain.setValueAtTime(0.001, t0);
+            gain.gain.exponentialRampToValueAtTime(0.5, t0 + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.001, t0 + stepSec * 0.95);
+            osc.connect(filter);
+            filter.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(t0);
+            osc.stop(t0 + stepSec);
+          });
+        } catch (err) {
+          console.warn("Web Audio playback unavailable:", err);
+        }
+      }
+
+      document.addEventListener("click", (e) => {
+        const link = e.target.closest(".chord-link");
+        if (link) {
+          openChordModal(link.dataset.chord, link);
+        }
+      });
+      chordModal.addEventListener("click", (e) => {
+        if (e.target === chordModal) closeChordModal();
+      });
+      chordModalClose.addEventListener("click", closeChordModal);
+      chordHearBtn.addEventListener("click", () => playToneSequence(currentChordFreqs, 0.55));
+
+      /* ----------------------------------------------------------------------
+         7c. PROGRESSION PLAYER: FOLLOW THE ROOT NOTES ON THE NECK AT THE SONG'S BPM
+         ---------------------------------------------------------------------- */
+      const BEATS_PER_BAR = 4;
+      const NECK_MAX_FRET = 12;
+      const NECK_STRINGS = [
+        { name: "G", pc: 7, hz: 97.999 },
+        { name: "D", pc: 2, hz: 73.416 },
+        { name: "A", pc: 9, hz: 55.0 },
+        { name: "E", pc: 4, hz: 41.2034 }
+      ];
+      // Where the written chord text is ambiguous, spell the bars out explicitly.
+      
+
+      // Turn text like "D | E  F | G (x2)" into bars: [{chords:[..]}, ...]
+      function tokenizeBars(text) {
+        const out = [];
+        text.split("•").forEach((segRaw) => {
+          let seg = segRaw.replace(/^[A-Za-z0-9\- ]+:\s*/, "");
+          seg = seg.replace(/\(([^)]*)\)/g, (m, inner) =>
+            /^(x\d+|\d+(?: bars?)?)$/.test(inner.trim()) ? m : ""
+          );
+          const re = /\(x(\d+)\)|\((\d+)(?: bars?)?\)|(\||→)|\b(rest)\b|([A-G][#b]?(?:maj7|m11|m7|m6|dim|sus2|sus4|m|7|6)?(?:\/[A-G][#b]?)?)(?![A-Za-z0-9#])/g;
+          const segBars = [];
+          let cur = [];
+          let mark = 0;
+          const flush = () => {
+            if (cur.length) {
+              segBars.push({ chords: cur });
+              cur = [];
+            }
+          };
+          let m;
+          while ((m = re.exec(seg))) {
+            if (m[1]) {
+              flush();
+              const unit = segBars.slice(mark);
+              const n = parseInt(m[1], 10);
+              for (let i = 1; i < n; i++) unit.forEach((b) => segBars.push(Object.assign({}, b, { chords: b.chords.slice() })));
+              mark = segBars.length;
+            } else if (m[2]) {
+              flush();
+              const last = segBars[segBars.length - 1];
+              const n = parseInt(m[2], 10);
+              if (last) for (let i = 1; i < n; i++) segBars.push(Object.assign({}, last, { chords: last.chords.slice() }));
+            } else if (m[3]) {
+              flush();
+            } else if (m[4]) {
+              flush();
+              segBars.push({ chords: [], rest: true });
+            } else {
+              cur.push(m[5]);
+            }
+          }
+          flush();
+          out.push(...segBars);
+        });
+        return out;
+      }
+
+      function parseSectionBars(rawSeq) {
+        if (/TACIT/.test(rawSeq)) return { tacit: true, bars: [] };
+        let seq = rawSeq;
+        const cut = seq.indexOf("→ Repeat");
+        if (cut >= 0) seq = seq.slice(0, cut);
+        const sit = /^Sit out (.+?) → Enter on:\s*(.+)$/.exec(seq);
+        if (sit) {
+          const rest = tokenizeBars(sit[1]).map((b) => ({ chords: b.chords, rest: true }));
+          return { bars: rest.concat(tokenizeBars(sit[2])) };
+        }
+        return { bars: tokenizeBars(seq) };
+      }
+
+      function getSections(song, ignoreEdits) {
+        return song.chords
+          .map((c) => {
+            const override = song.progOverrides && song.progOverrides[c.label];
+            const parsed = override ? { bars: tokenizeBars(override) } : parseSectionBars(c.seq);
+            const ed = !ignoreEdits && !parsed.tacit && store.edits[song.id] && store.edits[song.id][c.label];
+            const bars = ed && ed.text ? tokenizeBars(ed.text) : parsed.bars;
+            return { label: c.label, tacit: Boolean(parsed.tacit), bars, edit: ed || null };
+          })
+          .filter((sec) => !sec.tacit && sec.bars.length);
+      }
+
+      function barsToText(bars) {
+        return bars.map((b) => (b.rest ? "rest" : b.chords.join(" "))).join(" | ");
+      }
+
+      // Anything in the text that is not a chord, bar line, repeat or "rest"
+      function findUnknownTokens(text) {
+        const left = text
+          .replace(/\(x\d+\)|\(\d+(?: bars?)?\)/g, " ")
+          .replace(/\brest\b/g, " ")
+          .replace(/[A-G][#b]?(?:maj7|m11|m7|m6|dim|sus2|sus4|m|7|6)?(?:\/[A-G][#b]?)?(?![A-Za-z0-9#])/g, " ")
+          .replace(/[|→•,]/g, " ");
+        return left.split(/\s+/).filter(Boolean);
+      }
+
+      function sectionEdit(songId, label, create) {
+        if (!store.edits[songId]) {
+          if (!create) return null;
+          store.edits[songId] = {};
+        }
+        if (!store.edits[songId][label] && create) store.edits[songId][label] = { text: "", pos: {} };
+        return store.edits[songId][label] || null;
+      }
+
+      // Choose the string/fret for a note that is closest to the hand's last position.
+      function pickPosition(pc, prev) {
+        const prevIdx = NECK_STRINGS.findIndex((s) => s.name === prev.string);
+        let best = null;
+        for (let si = 3; si >= 0; si--) {
+          const str = NECK_STRINGS[si];
+          for (let f = 0; f <= NECK_MAX_FRET; f++) {
+            if ((str.pc + f) % 12 !== pc) continue;
+            const lowStringBias = (3 - si) * 0.4;
+            const cost = Math.abs(f - prev.fret) + Math.abs(si - prevIdx) * 0.8 + lowStringBias + (f > 9 ? 1.5 : 0);
+            if (!best || cost < best.cost) best = { cost, string: str.name, fret: f };
+          }
+        }
+        return { string: best.string, fret: best.fret };
+      }
+
+      function buildTimeline(song, sections, choice) {
+        const chosen = choice === "all" ? sections : [sections[choice] || sections[0]];
+        const bars = [];
+        chosen.forEach((sec) =>
+          sec.bars.forEach((b, i) =>
+            bars.push({ chords: b.chords, rest: Boolean(b.rest), section: sec.label, secBar: i, ovr: sec.edit && sec.edit.pos ? sec.edit.pos : null })
+          )
+        );
+        let prev = { string: song.startSpot.string, fret: song.startSpot.fret };
+        const events = [];
+        bars.forEach((bar, bi) => {
+          if (bar.rest) {
+            events.push({ beat: bi * BEATS_PER_BAR, bar: bi, rest: true, chord: "rest" });
+            return;
+          }
+          const n = bar.chords.length;
+          bar.chords.forEach((sym, ci) => {
+            const ch = parseChord(sym);
+            if (!ch) return;
+            const pc = ch.bass ? ch.bass.pc : ch.rootPc;
+            const noteName = ch.bass ? ch.bass.name : ch.rootName;
+            const o = bar.ovr && bar.ovr[bar.secBar + ":" + ci];
+            const pos = o && o.chord === sym ? { string: o.string, fret: o.fret } : pickPosition(pc, prev);
+            prev = pos;
+            events.push({ beat: bi * BEATS_PER_BAR + Math.floor((ci * BEATS_PER_BAR) / n), bar: bi, ci, chord: sym, noteName, pos, custom: Boolean(o && o.chord === sym) });
+          });
+        });
+        return { bars, events, totalBeats: bars.length * BEATS_PER_BAR };
+      }
+
+      function buildProgNeckHtml() {
+        const inlay = { 3: "•", 5: "•", 7: "•", 9: "•", 12: "••" };
+        let html = '<div class="neck-scroll-wrap prog-neck"><table class="master-fretboard chord-neck"><thead><tr><th>Str</th><th>0</th>';
+        for (let f = 1; f <= NECK_MAX_FRET; f++) html += `<th>${f}${inlay[f] ? " " + inlay[f] : ""}</th>`;
+        html += "</tr></thead><tbody>";
+        NECK_STRINGS.forEach((s) => {
+          html += `<tr><td class="str-label">${s.name}</td>`;
+          for (let f = 0; f <= NECK_MAX_FRET; f++) {
+            html += `<td class="${f === 0 ? "nut-cell" : "fret-box"}${f === 12 ? " octave-12" : ""}" data-s="${s.name}" data-f="${f}"></td>`;
+          }
+          html += "</tr>";
+        });
+        html += "</tbody></table></div>";
+        return html;
+      }
+
+      function buildProgressionPanel(song) {
+        const sections = getSections(song);
+        const chips = sections
+          .map((sec, i) => `<button type="button" class="btn prog-chip${i === 0 ? " btn-primary" : ""}" data-sec="${i}">${sec.label}</button>`)
+          .join("");
+        const allChip = sections.length > 1 ? `<button type="button" class="btn prog-chip" data-sec="all">All sections</button>` : "";
+        return `
+            <div class="prog-panel" hidden data-sec="0" data-bpm="${song.bpm}">
+              <div class="stage-head" hidden>
+                <span class="stage-title">${song.title}</span>
+                <button type="button" class="btn prog-stage-exit">✕ Exit stage</button>
+              </div>
+              <div class="prog-chips">${chips}${allChip}<button type="button" class="btn prog-edit-toggle" title="Fix this section's bars or note positions">✎ Edit</button><button type="button" class="btn prog-stage-btn" title="Big full-screen view for the stage">⛶ Stage</button></div>
+              <div class="prog-edit" hidden>
+                <div class="modal-sub">One section at a time. <b>|</b> splits bars, <b>(x2)</b> repeats everything written before it, <b>(2 bars)</b> holds the last bar, <b>rest</b> = sit out.</div>
+                <textarea class="prog-edit-text" rows="3" spellcheck="false"></textarea>
+                <div class="prog-edit-msg"></div>
+                <div class="prog-transport">
+                  <button type="button" class="btn btn-primary prog-edit-apply">Apply</button>
+                  <button type="button" class="btn prog-edit-auto" title="Forget my tapped fret choices in this section">Auto note positions</button>
+                  <button type="button" class="btn prog-edit-reset" title="Back to the original chords">Reset section</button>
+                  <button type="button" class="btn prog-edit-done">Done</button>
+                </div>
+                <div class="modal-sub">To move a note: tap a chord in the bar strip below, then tap a dotted fret on the neck.</div>
+              </div>
+              <div class="prog-transport">
+                <button type="button" class="btn btn-primary prog-play">▶ Start</button>
+                <button type="button" class="btn prog-mute" title="Bass note sound on / off">🔊 Notes</button>
+                <button type="button" class="btn prog-metro" title="Metronome on / off">🥁</button>
+                <input type="range" class="prog-metro-vol" min="0" max="100" step="5" value="60" aria-label="Metronome volume" title="Metronome volume">
+                <label class="prog-loop"><input type="checkbox" class="prog-loop-cb" checked> Loop</label>
+              </div>
+              <div class="prog-transport">
+                <span class="prog-bpm-ctl">
+                  <button type="button" class="btn prog-bpm-minus" aria-label="Slower by 1 BPM">−</button>
+                  <input type="number" class="prog-bpm-input" min="30" max="300" step="1" inputmode="numeric" aria-label="Tempo in BPM">
+                  <button type="button" class="btn prog-bpm-plus" aria-label="Faster by 1 BPM">+</button>
+                  <span class="prog-bpm-unit">BPM</span>
+                </span>
+                <button type="button" class="btn prog-speed-btn" data-speed="0.5">50%</button>
+                <button type="button" class="btn prog-speed-btn" data-speed="0.75">75%</button>
+                <button type="button" class="btn prog-speed-btn" data-speed="1">100%</button>
+                <button type="button" class="btn prog-bpm-reset" title="Back to the song's original BPM">↺ ${song.bpm}</button>
+              </div>
+              <div class="prog-now-next">
+                <div class="prog-box prog-now"><div class="prog-box-label">NOW</div><div class="prog-chord pn-chord">–</div><div class="prog-pos pn-pos">&nbsp;</div></div>
+                <div class="prog-box prog-next"><div class="prog-box-label">NEXT</div><div class="prog-chord px-chord">–</div><div class="prog-pos px-pos">&nbsp;</div></div>
+                <div class="prog-beat-row"><span class="pg-dot"></span><span class="pg-dot"></span><span class="pg-dot"></span><span class="pg-dot"></span><span class="pg-status"></span></div>
+              </div>
+              ${buildProgNeckHtml()}
+              <div class="prog-bars"></div>
+              <div class="prog-nextsong"><span class="ns-text"></span><button type="button" class="btn prog-nextsong-go">Go ▶</button></div>
+            </div>`;
+      }
+
+      let stagePanel = null;
+      const prog = {
+        songId: null,
+        running: false,
+        timeline: null,
+        beat: 0,
+        nextAt: 0,
+        timer: null,
+        muted: false,
+        metroOn: true,
+        metroVol: 0.6,
+        startBeat: 0,
+        loop: true,
+        lastKey: ""
+      };
+
+      function getProgPanel(songId) {
+        return document.querySelector(`#song-${songId} .prog-panel`);
+      }
+
+      function getSong(songId) {
+        return SONGS.find((s) => s.id === songId);
+      }
+
+      function panelTimeline(songId) {
+        const panel = getProgPanel(songId);
+        const song = getSong(songId);
+        const choice = panel.dataset.sec === "all" ? "all" : Number(panel.dataset.sec);
+        return buildTimeline(song, getSections(song), choice);
+      }
+
+      function posText(ev) {
+        if (!ev) return " ";
+        if (ev.rest) return "sit out";
+        return `${ev.pos.string}-${ev.pos.fret}  (${ev.noteName})`;
+      }
+
+      function setNeckMarkers(panel, nowEv, nextEv) {
+        panel.querySelectorAll(".prog-neck td[data-s]").forEach((td) => {
+          if (td.firstChild) td.innerHTML = "";
+        });
+        const put = (ev, cls, text) => {
+          if (!ev || ev.rest) return null;
+          const cell = panel.querySelector(`.prog-neck td[data-s="${ev.pos.string}"][data-f="${ev.pos.fret}"]`);
+          if (cell) cell.innerHTML = `<span class="cd ${cls}">${text}</span>`;
+          return cell;
+        };
+        const nextCell = nextEv && nextEv !== nowEv ? put(nextEv, "pg-next", nextEv.noteName) : null;
+        const nowCell = put(nowEv, "pg-now", nowEv ? nowEv.noteName : "");
+        const focus = nowCell || nextCell;
+        const wrap = panel.querySelector(".prog-neck");
+        if (focus && wrap) {
+          const left = focus.offsetLeft;
+          if (left < wrap.scrollLeft + 50 || left + focus.offsetWidth > wrap.scrollLeft + wrap.clientWidth - 50) {
+            wrap.scrollTo({ left: Math.max(0, left - wrap.clientWidth / 2), behavior: "smooth" });
+          }
+        }
+      }
+
+      function setBeatDots(panel, beatInBar) {
+        panel.querySelectorAll(".pg-dot").forEach((dot, i) => {
+          dot.classList.toggle("on", i === beatInBar);
+          dot.classList.toggle("down", i === beatInBar && i === 0);
+        });
+      }
+
+      function renderBarStrip(panel, tl) {
+        panel.querySelector(".prog-bars").innerHTML = tl.bars
+          .map((b, i) => `<div class="prog-bar${b.rest ? " rest" : ""}" data-bar="${i}"><small>${i + 1}</small>${b.rest ? "rest" : b.chords.map((c, ci) => `<span class="pc${tl.events.some((ev) => ev.bar === i && ev.ci === ci && ev.custom) ? " custom" : ""}" data-ci="${ci}">${c}</span>`).join(" ")}</div>`)
+          .join("");
+      }
+
+      function effectiveBpm(songId) {
+        return store.bpm[songId] || getSong(songId).bpm;
+      }
+
+      function setSongBpm(songId, value) {
+        const orig = getSong(songId).bpm;
+        const bpm = Math.max(30, Math.min(300, Math.round(Number(value) || orig)));
+        if (bpm === orig) {
+          delete store.bpm[songId];
+        } else {
+          store.bpm[songId] = bpm;
+        }
+        saveStore();
+        syncProgControls();
+      }
+
+      function syncProgControls() {
+        document.querySelectorAll(".prog-panel").forEach((panel) => {
+          const songId = Number(panel.closest(".song-card").dataset.songId);
+          const orig = Number(panel.dataset.bpm);
+          const bpm = effectiveBpm(songId);
+          const input = panel.querySelector(".prog-bpm-input");
+          if (document.activeElement !== input) input.value = bpm;
+          panel.querySelector(".prog-bpm-reset").textContent = `↺ ${orig}`;
+          panel.querySelector(".prog-mute").textContent = prog.muted ? "🔇 Notes" : "🔊 Notes";
+          panel.querySelector(".prog-metro").textContent = prog.metroOn && prog.metroVol > 0 ? "🥁" : "🥁 ✕";
+          panel.querySelector(".prog-metro-vol").value = Math.round(prog.metroVol * 100);
+          panel.querySelectorAll(".prog-speed-btn").forEach((b) =>
+            b.classList.toggle("btn-primary", Math.round(orig * Number(b.dataset.speed)) === bpm)
+          );
+          panel.querySelector(".prog-loop-cb").checked = prog.loop;
+        });
+      }
+
+      // Idle view: show the first note to play as NEXT.
+      function renderProgIdle(songId, statusText) {
+        const panel = getProgPanel(songId);
+        const tl = panelTimeline(songId);
+        const first = tl.events.find((ev) => !ev.rest) || null;
+        renderBarStrip(panel, tl);
+        panel.querySelector(".pn-chord").textContent = "–";
+        panel.querySelector(".pn-pos").textContent = " ";
+        panel.querySelector(".px-chord").textContent = first ? first.chord : "–";
+        panel.querySelector(".px-pos").textContent = first ? posText(first) : " ";
+        panel.querySelector(".pg-status").textContent = statusText || `${tl.bars.length} bars • tap Start, or tap a bar to start there`;
+        panel.querySelector(".prog-play").textContent = "▶ Start";
+        panel.querySelector(".prog-play").classList.add("btn-primary");
+        setBeatDots(panel, -1);
+        setNeckMarkers(panel, null, first);
+        updateNextSong(panel, songId, false);
+        if (panel.classList.contains("editing")) {
+          showEditSelection(panel);
+        }
+        return tl;
+      }
+
+      function updateNextSong(panel, songId, alertNow) {
+        const box = panel.querySelector(".prog-nextsong");
+        const vis = visibleSongs();
+        const i = vis.findIndex((x) => x.id === songId);
+        const nxt = vis[i + 1];
+        box.classList.toggle("alert", Boolean(alertNow && nxt));
+        if (!nxt) {
+          box.querySelector(".ns-text").textContent = "Last song of the set.";
+          box.querySelector(".prog-nextsong-go").hidden = true;
+          return;
+        }
+        const cue = nxt.startCue && nxt.startCue.pill ? ` • starts ${nxt.startCue.pill}` : "";
+        box.querySelector(".ns-text").textContent = `Next song: ${nxt.title}${cue} • ${nxt.concertKey} • ${effectiveBpm(nxt.id)} BPM`;
+        const go = box.querySelector(".prog-nextsong-go");
+        go.hidden = false;
+        go.dataset.next = nxt.id;
+      }
+
+      function playClick(accent) {
+        try {
+          if (!audioCtx) {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            audioCtx = new AudioContextClass();
+          }
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          const t0 = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "square";
+          osc.frequency.setValueAtTime(accent ? 1800 : 1200, t0);
+          const level = (accent ? 0.16 : 0.1) * prog.metroVol;
+          gain.gain.setValueAtTime(Math.max(0.0002, level), t0);
+          gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.04);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(t0);
+          osc.stop(t0 + 0.05);
+        } catch (err) {
+          console.warn("Web Audio playback unavailable:", err);
+        }
+      }
+
+      function progBeatMs() {
+        return 60000 / effectiveBpm(prog.songId);
+      }
+
+      function progTick() {
+        if (!prog.running) return;
+        const tl = prog.timeline;
+        if (prog.beat >= tl.totalBeats) {
+          if (prog.loop) {
+            prog.beat = prog.startBeat;
+          } else {
+            stopProgression("Finished");
+            return;
+          }
+        }
+        const b = prog.beat;
+        const panel = getProgPanel(prog.songId);
+        const beatMs = progBeatMs();
+
+        if (b < 0) {
+          // Count-in
+          setBeatDots(panel, b + BEATS_PER_BAR);
+          const startBar = Math.floor(prog.startBeat / BEATS_PER_BAR);
+          panel.querySelector(".pg-status").textContent = `Count-in… ${-b}  →  bar ${startBar + 1}`;
+          panel.querySelectorAll(".prog-bar").forEach((el) => el.classList.toggle("active", Number(el.dataset.bar) === startBar));
+          if (prog.metroOn && prog.metroVol > 0) playClick(b === -BEATS_PER_BAR);
+          prog.lastKey = "";
+        } else {
+          const barIdx = Math.floor(b / BEATS_PER_BAR);
+          const beatInBar = b % BEATS_PER_BAR;
+          let nowIdx = -1;
+          tl.events.forEach((ev, i) => {
+            if (ev.beat <= b) nowIdx = i;
+          });
+          const nowEv = nowIdx >= 0 ? tl.events[nowIdx] : null;
+          let nextEv = tl.events[nowIdx + 1] || null;
+          // While sitting out, NEXT is the first note you actually play.
+          if (nowEv && nowEv.rest) nextEv = tl.events.slice(nowIdx + 1).find((ev) => !ev.rest) || null;
+          let beatsUntil = nextEv ? nextEv.beat - b : 0;
+          if (!nextEv && prog.loop) {
+            nextEv = tl.events.find((ev) => !ev.rest) || tl.events[0];
+            beatsUntil = tl.totalBeats - b + nextEv.beat;
+          }
+          const key = nowIdx + ":" + (nextEv ? tl.events.indexOf(nextEv) : -1);
+          const changed = key !== prog.lastKey;
+          prog.lastKey = key;
+
+          panel.querySelector(".pn-chord").textContent = nowEv ? (nowEv.rest ? "REST" : nowEv.chord) : "–";
+          panel.querySelector(".pn-pos").textContent = posText(nowEv);
+          panel.querySelector(".px-chord").textContent = nextEv ? (nextEv.rest ? "REST" : nextEv.chord) : "end";
+          panel.querySelector(".px-pos").textContent = nextEv ? `${posText(nextEv)} • in ${beatsUntil} beat${beatsUntil === 1 ? "" : "s"}` : " ";
+          if (changed) setNeckMarkers(panel, nowEv, nextEv);
+          setBeatDots(panel, beatInBar);
+          panel.querySelector(".pg-status").textContent = `Bar ${barIdx + 1} / ${tl.bars.length}  •  beat ${beatInBar + 1}`;
+          panel.querySelectorAll(".prog-bar").forEach((el) => el.classList.toggle("active", Number(el.dataset.bar) === barIdx));
+          updateNextSong(panel, prog.songId, barIdx === tl.bars.length - 1);
+
+          if (prog.metroOn && prog.metroVol > 0) playClick(beatInBar === 0);
+          if (!prog.muted) {
+            const onset = tl.events.find((ev) => ev.beat === b && !ev.rest);
+            if (onset) {
+              const str = NECK_STRINGS.find((s) => s.name === onset.pos.string);
+              playToneSequence([str.hz * Math.pow(2, onset.pos.fret / 12)], (beatMs / 1000) * 0.95);
+            }
+          }
+        }
+
+        prog.beat++;
+        if (prog.beat === 0 && prog.startBeat > 0) prog.beat = prog.startBeat;
+        prog.nextAt += beatMs;
+        prog.timer = setTimeout(progTick, Math.max(0, prog.nextAt - performance.now()));
+      }
+
+      function startProgression(songId, startBar) {
+        stopProgression();
+        prog.songId = songId;
+        prog.timeline = panelTimeline(songId);
+        if (!prog.timeline.events.length) return;
+        const bar = Math.max(0, Math.min(prog.timeline.bars.length - 1, startBar || 0));
+        prog.startBeat = bar * BEATS_PER_BAR;
+        prog.running = true;
+        prog.beat = -BEATS_PER_BAR;
+        prog.lastKey = "";
+        prog.nextAt = performance.now();
+        updateWakeLock();
+        const panel = getProgPanel(songId);
+        renderBarStrip(panel, prog.timeline);
+        panel.querySelector(".prog-play").textContent = "⏹ Stop";
+        panel.querySelector(".prog-play").classList.remove("btn-primary");
+        const first =
+          prog.timeline.events.find((ev) => ev.beat >= prog.startBeat && !ev.rest) ||
+          prog.timeline.events.find((ev) => !ev.rest) ||
+          prog.timeline.events[0];
+        setNeckMarkers(panel, null, first);
+        panel.querySelector(".px-chord").textContent = first.rest ? "REST" : first.chord;
+        panel.querySelector(".px-pos").textContent = posText(first);
+        progTick();
+      }
+
+      function stopProgression(statusText) {
+        const wasId = prog.songId;
+        clearTimeout(prog.timer);
+        prog.timer = null;
+        const wasRunning = prog.running;
+        prog.running = false;
+        updateWakeLock();
+        if (wasRunning && wasId != null && getProgPanel(wasId) && !getProgPanel(wasId).hidden) {
+          renderProgIdle(wasId, statusText);
+        }
+      }
+
+      songsContainer.addEventListener("click", (e) => {
+        const card = e.target.closest(".song-card");
+        if (!card) return;
+        const songId = Number(card.dataset.songId);
+        const panel = card.querySelector(".prog-panel");
+
+        const toggle = e.target.closest(".prog-toggle");
+        if (toggle) {
+          if (panel.hidden) {
+            openProgPanel(songId);
+          } else {
+            if (prog.running && prog.songId === songId) stopProgression();
+            exitStage();
+            closeEdit(panel);
+            panel.hidden = true;
+            toggle.textContent = "▶ Show progression";
+          }
+          return;
+        }
+
+        if (e.target.closest(".prog-stage-btn")) {
+          enterStage(songId);
+          return;
+        }
+        if (e.target.closest(".prog-stage-exit")) {
+          exitStage();
+          return;
+        }
+        const goNext = e.target.closest(".prog-nextsong-go");
+        if (goNext) {
+          const wasStage = Boolean(stagePanel);
+          stopProgression();
+          exitStage();
+          const nid = Number(goNext.dataset.next);
+          selectSong(nid, true);
+          openProgPanel(nid);
+          if (wasStage) enterStage(nid);
+          return;
+        }
+
+        if (e.target.closest(".prog-edit-toggle")) {
+          if (prog.running) stopProgression();
+          if (panel.classList.contains("editing")) {
+            closeEdit(panel);
+          } else {
+            openEdit(songId, panel);
+          }
+          return;
+        }
+        if (e.target.closest(".prog-edit-done")) {
+          closeEdit(panel);
+          return;
+        }
+        if (e.target.closest(".prog-edit-apply")) {
+          applyEdit(songId, panel);
+          return;
+        }
+        if (e.target.closest(".prog-edit-auto")) {
+          const sec = currentSection(songId, panel);
+          if (sec) {
+            const ed = sectionEdit(songId, sec.label, false);
+            if (ed) {
+              ed.pos = {};
+              pruneEdit(songId, sec.label);
+              saveStore();
+            }
+            editSel = null;
+            renderProgIdle(songId);
+            setEditMsg(panel, "Note positions are automatic again.");
+          }
+          return;
+        }
+        if (e.target.closest(".prog-edit-reset")) {
+          const sec = currentSection(songId, panel);
+          if (sec && store.edits[songId]) {
+            delete store.edits[songId][sec.label];
+            pruneEdit(songId, sec.label);
+            saveStore();
+          }
+          editSel = null;
+          openEdit(songId, panel);
+          setEditMsg(panel, "Section reset to the original chords.");
+          return;
+        }
+
+        // Editing: choose a fret for the selected chord
+        const candCell = e.target.closest(".prog-neck td.cand");
+        if (candCell && editSel && panel.classList.contains("editing")) {
+          const sec = currentSection(songId, panel);
+          const tlNow = panelTimeline(songId);
+          const ev = tlNow.events.find((x) => x.bar === editSel.bar && x.ci === editSel.ci);
+          if (sec && ev) {
+            const ed = sectionEdit(songId, sec.label, true);
+            if (!ed.text) ed.text = barsToText(sec.bars);
+            ed.pos[editSel.bar + ":" + editSel.ci] = { string: candCell.dataset.s, fret: Number(candCell.dataset.f), chord: ev.chord };
+            saveStore();
+            renderProgIdle(songId);
+            setEditMsg(panel, `Saved: ${ev.chord} → ${candCell.dataset.s}-${candCell.dataset.f}`);
+          }
+          return;
+        }
+        const pcEl = e.target.closest(".prog-bar .pc");
+        if (pcEl && panel.classList.contains("editing")) {
+          editSel = { bar: Number(pcEl.closest(".prog-bar").dataset.bar), ci: Number(pcEl.dataset.ci) };
+          showEditSelection(panel);
+          return;
+        }
+        if (panel.classList.contains("editing") && e.target.closest(".prog-bar")) return;
+
+        const chip = e.target.closest(".prog-chip");
+        if (chip) {
+          if (prog.running) stopProgression();
+          panel.dataset.sec = chip.dataset.sec;
+          panel.querySelectorAll(".prog-chip").forEach((c) => c.classList.toggle("btn-primary", c === chip));
+          renderProgIdle(songId);
+          return;
+        }
+
+        if (e.target.closest(".prog-play")) {
+          if (prog.running && prog.songId === songId) {
+            stopProgression();
+          } else {
+            startProgression(songId);
+          }
+          return;
+        }
+
+        const barEl = e.target.closest(".prog-bar");
+        if (barEl) {
+          startProgression(songId, Number(barEl.dataset.bar));
+          return;
+        }
+
+        if (e.target.closest(".prog-mute")) {
+          prog.muted = !prog.muted;
+          syncProgControls();
+          return;
+        }
+
+        if (e.target.closest(".prog-metro")) {
+          if (prog.metroOn && prog.metroVol > 0) {
+            prog.metroOn = false;
+          } else {
+            prog.metroOn = true;
+            if (prog.metroVol === 0) prog.metroVol = 0.6;
+          }
+          syncProgControls();
+          return;
+        }
+
+        const speedBtn = e.target.closest(".prog-speed-btn");
+        if (speedBtn) {
+          setSongBpm(songId, getSong(songId).bpm * Number(speedBtn.dataset.speed));
+          return;
+        }
+
+        if (e.target.closest(".prog-bpm-minus")) {
+          setSongBpm(songId, effectiveBpm(songId) - 1);
+          return;
+        }
+        if (e.target.closest(".prog-bpm-plus")) {
+          setSongBpm(songId, effectiveBpm(songId) + 1);
+          return;
+        }
+        if (e.target.closest(".prog-bpm-reset")) {
+          setSongBpm(songId, getSong(songId).bpm);
+        }
+      });
+
+      songsContainer.addEventListener("change", (e) => {
+        if (e.target.classList.contains("prog-bpm-input")) {
+          const songId = Number(e.target.closest(".song-card").dataset.songId);
+          setSongBpm(songId, e.target.value);
+          e.target.value = effectiveBpm(songId);
+        }
+      });
+
+      songsContainer.addEventListener("input", (e) => {
+        if (e.target.classList.contains("prog-metro-vol")) {
+          prog.metroVol = Number(e.target.value) / 100;
+          prog.metroOn = prog.metroVol > 0;
+          syncProgControls();
+        }
+      });
+
+      songsContainer.addEventListener("change", (e) => {
+        if (e.target.classList.contains("prog-loop-cb")) {
+          prog.loop = e.target.checked;
+          syncProgControls();
+        }
+      });
+
+      /* ----------------------------------------------------------------------
+         7c. PROGRESSION: OPEN PANEL, STAGE MODE, EDIT MODE
+         ---------------------------------------------------------------------- */
+      let editSel = null;
+      let stageUsedFullscreen = false;
+
+      function openProgPanel(songId) {
+        const panel = getProgPanel(songId);
+        if (prog.running) stopProgression();
+        document.querySelectorAll(".prog-panel").forEach((p) => {
+          p.hidden = true;
+          p.classList.remove("editing");
+        });
+        document.querySelectorAll(".prog-toggle").forEach((b) => {
+          b.textContent = "▶ Show progression";
+        });
+        panel.hidden = false;
+        const t = panel.closest(".song-card").querySelector(".prog-toggle");
+        if (t) t.textContent = "✕ Hide progression";
+        syncProgControls();
+        renderProgIdle(songId);
+      }
+
+      function enterStage(songId) {
+        const panel = getProgPanel(songId);
+        if (!panel) return;
+        closeEdit(panel);
+        panel.hidden = false;
+        panel.classList.add("stage");
+        panel.querySelector(".stage-head").hidden = false;
+        stagePanel = panel;
+        bodyEl.classList.add("stage-open");
+        panel.scrollTop = 0;
+        const el = document.documentElement;
+        if (!document.fullscreenElement && !document.webkitFullscreenElement && (el.requestFullscreen || el.webkitRequestFullscreen)) {
+          try {
+            const r = (el.requestFullscreen || el.webkitRequestFullscreen).call(el);
+            if (r && r.catch) r.catch(() => {});
+            stageUsedFullscreen = true;
+          } catch (err) {
+            stageUsedFullscreen = false;
+          }
+        }
+        updateWakeLock();
+        setNeckMarkers(panel, null, null);
+        renderProgIdle(songId, prog.running ? undefined : undefined);
+      }
+
+      function exitStage() {
+        if (!stagePanel) return;
+        const panel = stagePanel;
+        panel.classList.remove("stage");
+        panel.querySelector(".stage-head").hidden = true;
+        stagePanel = null;
+        bodyEl.classList.remove("stage-open");
+        if (stageUsedFullscreen) {
+          stageUsedFullscreen = false;
+          try {
+            if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen();
+            else if (document.webkitFullscreenElement && document.webkitExitFullscreen) document.webkitExitFullscreen();
+          } catch (err) {
+            /* ignore */
+          }
+        }
+        updateWakeLock();
+      }
+
+      function currentSection(songId, panel) {
+        if (panel.dataset.sec === "all") return null;
+        return getSections(getSong(songId))[Number(panel.dataset.sec)] || null;
+      }
+
+      function setEditMsg(panel, text) {
+        panel.querySelector(".prog-edit-msg").textContent = text || "";
+      }
+
+      function pruneEdit(songId, label) {
+        const ed = sectionEdit(songId, label, false);
+        if (ed && !ed.text && !Object.keys(ed.pos || {}).length) delete store.edits[songId][label];
+        if (store.edits[songId] && !Object.keys(store.edits[songId]).length) delete store.edits[songId];
+      }
+
+      function openEdit(songId, panel) {
+        if (panel.dataset.sec === "all") {
+          showToast("Pick one section first (not 'All sections') to edit it.");
+          return;
+        }
+        const sec = currentSection(songId, panel);
+        if (!sec) return;
+        panel.classList.add("editing");
+        panel.querySelector(".prog-edit").hidden = false;
+        panel.querySelector(".prog-edit-text").value = barsToText(sec.bars);
+        setEditMsg(panel, "");
+        editSel = null;
+        renderProgIdle(songId);
+      }
+
+      function closeEdit(panel) {
+        panel.classList.remove("editing");
+        const ed = panel.querySelector(".prog-edit");
+        if (ed) ed.hidden = true;
+        editSel = null;
+        panel.querySelectorAll(".prog-neck td.cand").forEach((td) => td.classList.remove("cand"));
+        panel.querySelectorAll(".pc.sel").forEach((x) => x.classList.remove("sel"));
+      }
+
+      function applyEdit(songId, panel) {
+        const sec = currentSection(songId, panel);
+        if (!sec) return;
+        const text = panel.querySelector(".prog-edit-text").value.trim();
+        const unknown = findUnknownTokens(text);
+        if (unknown.length) {
+          setEditMsg(panel, `Not understood: ${unknown.slice(0, 4).join(", ")}. Use chords like Am7, F#m, C/E, | between bars, (x2), rest.`);
+          return;
+        }
+        const bars = tokenizeBars(text);
+        if (!bars.length) {
+          setEditMsg(panel, "Add at least one bar.");
+          return;
+        }
+        const ed = sectionEdit(songId, sec.label, true);
+        ed.text = text;
+        saveStore();
+        editSel = null;
+        const label = sec.label;
+        renderProgIdle(songId);
+        panel.querySelector(".prog-edit-text").value = barsToText(currentSection(songId, panel).bars);
+        setEditMsg(panel, `Saved ${bars.length} bar${bars.length === 1 ? "" : "s"} for ${label}.`);
+      }
+
+      function showEditSelection(panel) {
+        panel.querySelectorAll(".prog-neck td.cand").forEach((td) => td.classList.remove("cand"));
+        panel.querySelectorAll(".pc.sel").forEach((x) => x.classList.remove("sel"));
+        if (!editSel) return;
+        const songId = Number(panel.closest(".song-card").dataset.songId);
+        const tl = panelTimeline(songId);
+        const ev = tl.events.find((x) => x.bar === editSel.bar && x.ci === editSel.ci);
+        const chipEl = panel.querySelector(`.prog-bar[data-bar="${editSel.bar}"] .pc[data-ci="${editSel.ci}"]`);
+        if (chipEl) chipEl.classList.add("sel");
+        if (!ev || ev.rest) return;
+        const ch = parseChord(ev.chord);
+        const pc = ch.bass ? ch.bass.pc : ch.rootPc;
+        NECK_STRINGS.forEach((str) => {
+          for (let f = 0; f <= NECK_MAX_FRET; f++) {
+            if ((str.pc + f) % 12 !== pc) continue;
+            const cell = panel.querySelector(`.prog-neck td[data-s="${str.name}"][data-f="${f}"]`);
+            if (cell) cell.classList.add("cand");
+          }
+        });
+        setNeckMarkers(panel, ev, null);
+        setEditMsg(panel, `${ev.chord}: now ${ev.pos.string}-${ev.pos.fret}. Tap a dotted fret to move it.`);
+      }
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && stagePanel && (!chordModal || chordModal.hidden)) exitStage();
+      });
+      document.addEventListener("fullscreenchange", () => {
+        if (!document.fullscreenElement && stageUsedFullscreen && stagePanel) stageUsedFullscreen = false;
+      });
+
+      /* ----------------------------------------------------------------------
+         7d. SETLIST EDITOR, NOTES, BACKUP, KEEP-AWAKE, INSTALL
+         ---------------------------------------------------------------------- */
+      const setlistModal = document.getElementById("setlistModal");
+      const setlistRows = document.getElementById("setlistRows");
+      const backupText = document.getElementById("backupText");
+      let setlistDirty = false;
+
+      function renderSetlistRows() {
+        const ids = orderedIds();
+        const hidden = new Set(store.hidden);
+        let visibleCount = 0;
+        setlistRows.innerHTML = ids
+          .map((id, i) => {
+            const song = SONGS.find((s) => s.id === id);
+            const off = hidden.has(id);
+            if (!off) visibleCount++;
+            const label = song.hebrew ? `${song.title} (${song.hebrew})` : song.title;
+            return `<div class="sl-row${off ? " off" : ""}" data-id="${id}">
+              <button type="button" class="btn sl-up" ${i === 0 ? "disabled" : ""} aria-label="Move up">▲</button>
+              <button type="button" class="btn sl-down" ${i === ids.length - 1 ? "disabled" : ""} aria-label="Move down">▼</button>
+              <span class="sl-num">${off ? "–" : visibleCount}</span>
+              <span class="sl-title">${label}</span>
+              <label class="sl-vis"><input type="checkbox" class="sl-check" ${off ? "" : "checked"}> In set</label>
+            </div>`;
+          })
+          .join("");
+      }
+
+      function openSetlistModal() {
+        renderSetlistRows();
+        backupText.value = JSON.stringify(Object.assign({ app: "bass-gig-guide", version: 1 }, store), null, 1);
+        setlistDirty = false;
+        setlistModal.hidden = false;
+        bodyEl.classList.add("modal-open");
+        document.getElementById("setlistClose").focus();
+      }
+
+      function closeSetlistModal() {
+        setlistModal.hidden = true;
+        bodyEl.classList.remove("modal-open");
+        if (setlistDirty) rebuildAll();
+      }
+
+      function rebuildAll() {
+        stopProgression();
+        exitStage();
+        renderSidebarAndCards();
+        selectSong(activeSongId, false);
+        setlistDirty = false;
+      }
+
+      setlistRows.addEventListener("click", (e) => {
+        const row = e.target.closest(".sl-row");
+        if (!row) return;
+        const id = Number(row.dataset.id);
+        const order = orderedIds();
+        const i = order.indexOf(id);
+        if (e.target.closest(".sl-up") && i > 0) {
+          [order[i - 1], order[i]] = [order[i], order[i - 1]];
+        } else if (e.target.closest(".sl-down") && i < order.length - 1) {
+          [order[i + 1], order[i]] = [order[i], order[i + 1]];
+        } else {
+          return;
+        }
+        store.order = order;
+        saveStore();
+        setlistDirty = true;
+        renderSetlistRows();
+      });
+
+      setlistRows.addEventListener("change", (e) => {
+        if (!e.target.classList.contains("sl-check")) return;
+        const id = Number(e.target.closest(".sl-row").dataset.id);
+        const hidden = new Set(store.hidden);
+        if (e.target.checked) {
+          hidden.delete(id);
+        } else {
+          if (SONGS.length - hidden.size <= 1) {
+            e.target.checked = true;
+            showToast("Keep at least one song in the set.");
+            return;
+          }
+          hidden.add(id);
+        }
+        store.hidden = [...hidden];
+        saveStore();
+        setlistDirty = true;
+        renderSetlistRows();
+      });
+
+      document.getElementById("editSetlistBtn").addEventListener("click", () => {
+        closeMobileSidebar();
+        openSetlistModal();
+      });
+      document.getElementById("setlistClose").addEventListener("click", closeSetlistModal);
+      setlistModal.addEventListener("click", (e) => {
+        if (e.target === setlistModal) closeSetlistModal();
+      });
+      document.getElementById("setlistReset").addEventListener("click", () => {
+        store.order = [];
+        store.hidden = [];
+        saveStore();
+        setlistDirty = true;
+        renderSetlistRows();
+      });
+
+      document.getElementById("backupCopy").addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(backupText.value);
+          showToast("Backup copied.");
+        } catch (err) {
+          backupText.select();
+          showToast("Select the text and copy it.");
+        }
+      });
+      document.getElementById("backupDownload").addEventListener("click", () => {
+        const blob = new Blob([backupText.value], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "bass-gig-guide-backup.json";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      });
+      document.getElementById("backupRestore").addEventListener("click", () => {
+        try {
+          const data = JSON.parse(backupText.value);
+          if (!data || data.app !== "bass-gig-guide") throw new Error("not a backup");
+          Object.assign(store, { order: [], hidden: [], notes: {}, bpm: {}, edits: {} });
+          mergeStore(data);
+          saveStore();
+          setlistDirty = true;
+          renderSetlistRows();
+          showToast("Backup restored.");
+        } catch (err) {
+          showToast("That doesn't look like a backup from this guide.");
+        }
+      });
+
+      // Per-song notes
+      songsContainer.addEventListener("click", (e) => {
+        const btn = e.target.closest(".note-toggle");
+        if (!btn) return;
+        const card = btn.closest(".song-card");
+        const edit = card.querySelector(".gig-note-edit");
+        const view = card.querySelector(".gig-note");
+        edit.hidden = !edit.hidden;
+        view.hidden = !edit.hidden || !card.querySelector(".gig-note-text").textContent ? view.hidden : true;
+        if (!edit.hidden) {
+          view.hidden = true;
+          card.querySelector(".gig-note-input").focus();
+        } else {
+          view.hidden = !card.querySelector(".gig-note-text").textContent;
+        }
+      });
+      songsContainer.addEventListener("input", (e) => {
+        if (!e.target.classList.contains("gig-note-input")) return;
+        const card = e.target.closest(".song-card");
+        const id = Number(card.dataset.songId);
+        const text = e.target.value.trim();
+        if (text) {
+          store.notes[id] = e.target.value;
+        } else {
+          delete store.notes[id];
+        }
+        card.querySelector(".gig-note-text").textContent = e.target.value;
+        card.querySelector(".note-toggle").classList.toggle("has-note", Boolean(text));
+        saveStore();
+      });
+
+      // Keep the screen awake (while a progression runs, in stage mode, or when toggled on)
+      const awakeBtn = document.getElementById("awakeBtn");
+      let wakeLock = null;
+
+      function wantAwake() {
+        return store.awake || prog.running || Boolean(stagePanel);
+      }
+
+      async function updateWakeLock() {
+        awakeBtn.classList.toggle("btn-primary", store.awake);
+        if (!("wakeLock" in navigator)) return;
+        try {
+          if (wantAwake() && !wakeLock && document.visibilityState === "visible") {
+            wakeLock = await navigator.wakeLock.request("screen");
+            wakeLock.addEventListener("release", () => {
+              wakeLock = null;
+            });
+          } else if (!wantAwake() && wakeLock) {
+            await wakeLock.release();
+            wakeLock = null;
+          }
+        } catch (err) {
+          wakeLock = null;
+        }
+      }
+
+      awakeBtn.addEventListener("click", () => {
+        store.awake = !store.awake;
+        saveStore();
+        if (!("wakeLock" in navigator)) {
+          showToast("This browser can't keep the screen awake. Raise the screen timeout in the device settings.");
+        } else {
+          showToast(store.awake ? "Screen will stay awake." : "Screen can sleep again.");
+        }
+        updateWakeLock();
+      });
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") updateWakeLock();
+      });
+
+      // Install as an app (only offered by the browser when the guide is hosted over HTTPS)
+      const installBtn = document.getElementById("installBtn");
+      let deferredInstall = null;
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredInstall = e;
+        installBtn.hidden = false;
+      });
+      installBtn.addEventListener("click", async () => {
+        if (!deferredInstall) return;
+        deferredInstall.prompt();
+        try {
+          await deferredInstall.userChoice;
+        } catch (err) {
+          /* ignore */
+        }
+        deferredInstall = null;
+        installBtn.hidden = true;
+      });
+      if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+        navigator.serviceWorker.register("sw.js").catch(() => {});
+      }
+
+      /* ----------------------------------------------------------------------
+         7e. SONG LIBRARY: UNLOCK / IMPORT / EXPORT / ADD FROM CHART
+         ---------------------------------------------------------------------- */
+      const SONGS_KEY = "bassGigGuideSongs";
+      const PASS_KEY = "bassGigGuidePass";
+      const LOCAL_ID_START = 1000;
+      let libRev = "";
+
+      function cleanText(v, max) {
+        return String(v == null ? "" : v).replace(/[<>]/g, "").slice(0, max || 2000);
+      }
+
+      function validMarkers(m) {
+        return m && typeof m === "object" && ["G", "D", "A", "E"].every((k) => Array.isArray(m[k]) && m[k].every((n) => Number.isInteger(n)));
+      }
+
+      // Accept a song in the guide's format (or a short AI-made one) and fill in what is missing.
+      function normalizeSong(raw) {
+        const problems = [];
+        if (!raw || typeof raw !== "object") return { problems: ["Not a song"] };
+        const title = cleanText(raw.title, 120).trim();
+        if (!title) problems.push("Missing title");
+        const chords = [];
+        (Array.isArray(raw.chords) ? raw.chords : []).forEach((c) => {
+          const label = cleanText(c && c.label, 60).trim();
+          const seq = cleanText(c && c.seq, 1500).trim();
+          if (label && seq) chords.push({ label, seq });
+        });
+        if (!chords.length) problems.push("No chord sections");
+        const bpm = Math.round(Number(raw.bpm));
+        const song = {
+          id: Number.isInteger(Number(raw.id)) ? Number(raw.id) : 0,
+          title,
+          hebrew: cleanText(raw.hebrew, 120),
+          capoLabel: cleanText(raw.capoLabel, 60) || "No Capo",
+          concertKey: cleanText(raw.concertKey, 40) || "?",
+          bpm: bpm >= 30 && bpm <= 300 ? bpm : 100,
+          hasTacit: chords.some((c) => /TACIT/.test(c.seq)),
+          chords,
+          feel: cleanText(raw.feel, 800)
+        };
+        if (raw.progOverrides && typeof raw.progOverrides === "object") {
+          song.progOverrides = {};
+          Object.keys(raw.progOverrides).forEach((k) => {
+            song.progOverrides[cleanText(k, 60)] = cleanText(raw.progOverrides[k], 1500);
+          });
+        }
+        if (problems.length) return { problems };
+
+        const ss = raw.startSpot;
+        const goodSpot = ss && NECK_STRINGS.some((x) => x.name === ss.string) && Number.isInteger(ss.fret) && ss.fret >= 0 && ss.fret <= NECK_MAX_FRET;
+        const cue = raw.startCue;
+        const goodCue = cue && typeof cue.when === "string" && typeof cue.where === "string" && typeof cue.pill === "string";
+        const goodMarkers = validMarkers(raw.neckMarkers);
+        const goodFreq = Number(raw.startFreq) > 20 && Number(raw.startFreq) < 400;
+        let first = null;
+        let events = [];
+        if (!goodSpot || !goodCue || !goodMarkers || !goodFreq || typeof raw.neckLegend !== "string") {
+          const tmp = Object.assign({}, song, { id: -1, startSpot: { string: "E", fret: 0 } });
+          events = buildTimeline(tmp, getSections(tmp), "all").events.filter((ev) => !ev.rest);
+          first = events[0];
+          if (!first) return { problems: ["No chords the guide can play"] };
+        }
+        song.startSpot = goodSpot ? { string: ss.string, fret: ss.fret } : first.pos;
+        const hz = NECK_STRINGS.find((x) => x.name === song.startSpot.string).hz;
+        song.startFreq = goodFreq ? Number(raw.startFreq) : Math.round(hz * Math.pow(2, song.startSpot.fret / 12) * 100) / 100;
+        const noteLabel = first ? first.noteName : "";
+        song.startCue = goodCue
+          ? { when: cleanText(cue.when, 200), where: cleanText(cue.where, 300), pill: cleanText(cue.pill, 60) }
+          : {
+              when: `Intro — Beat 1 (${first.chord} chord)`,
+              where: `${song.startSpot.string} string, Fret ${song.startSpot.fret} (${noteLabel})`,
+              pill: `${song.startSpot.string}-${song.startSpot.fret} (${noteLabel})`
+            };
+        if (goodMarkers) {
+          song.neckMarkers = { G: raw.neckMarkers.G.slice(), D: raw.neckMarkers.D.slice(), A: raw.neckMarkers.A.slice(), E: raw.neckMarkers.E.slice() };
+        } else {
+          const m = { G: [], D: [], A: [], E: [] };
+          events.forEach((ev) => {
+            if (ev.pos.fret <= 9 && !m[ev.pos.string].includes(ev.pos.fret)) m[ev.pos.string].push(ev.pos.fret);
+          });
+          Object.keys(m).forEach((k) => m[k].sort((a, b) => a - b));
+          song.neckMarkers = m;
+        }
+        song.neckLegend =
+          typeof raw.neckLegend === "string" ? cleanText(raw.neckLegend, 600) : `Green = Start ${noteLabel} (${song.startSpot.string}-${song.startSpot.fret})`;
+        song.tabs = (Array.isArray(raw.tabs) ? raw.tabs : [])
+          .filter((t) => t && typeof t.code === "string")
+          .map((t) => ({ label: cleanText(t.label, 80), code: cleanText(t.code, 1200) }));
+        return { song, problems: [] };
+      }
+
+      function libSongs() {
+        return SONGS.filter((x) => x.id !== DEMO_ID);
+      }
+
+      function nextLocalId() {
+        return Math.max(LOCAL_ID_START - 1, ...SONGS.map((x) => x.id)) + 1;
+      }
+
+      function persistLibrary() {
+        try {
+          localStorage.setItem(SONGS_KEY, JSON.stringify({ rev: libRev, songs: libSongs() }));
+        } catch (err) {
+          showToast("This browser can't keep the songs. They'll vanish when the page closes. Re-import next time.");
+        }
+      }
+
+      function initSongLibrary() {
+        DEMO_SONG = normalizeSong(DEMO_RAW).song;
+        DEMO_SONG.src = "demo";
+        SONGS.length = 0;
+        SONGS.push(DEMO_SONG);
+        try {
+          const saved = JSON.parse(localStorage.getItem(SONGS_KEY) || "null");
+          if (saved && Array.isArray(saved.songs)) {
+            libRev = saved.rev || "";
+            saved.songs.forEach((raw) => {
+              const r = normalizeSong(raw);
+              if (r.problems.length || !r.song.id || r.song.id === DEMO_ID) return;
+              r.song.src = raw.src === "local" ? "local" : "band";
+              SONGS.push(r.song);
+            });
+          }
+        } catch (err) {
+          /* nothing saved */
+        }
+        SONGS.sort((a, b) => a.id - b.id);
+      }
+
+      // src "band": replaces the band set. src "local": adds one song.
+      function addSongs(rawList, src) {
+        const incoming = [];
+        const skipped = [];
+        rawList.forEach((raw) => {
+          const r = normalizeSong(raw);
+          if (r.problems.length) {
+            skipped.push(`${(raw && raw.title) || "?"}: ${r.problems[0]}`);
+            return;
+          }
+          r.song.src = src;
+          incoming.push(r.song);
+        });
+        if (src === "band") {
+          const ids = new Set(incoming.map((x) => x.id));
+          for (let i = SONGS.length - 1; i >= 0; i--) {
+            if (SONGS[i].id !== DEMO_ID && (SONGS[i].src === "band" || ids.has(SONGS[i].id))) SONGS.splice(i, 1);
+          }
+        }
+        incoming.forEach((song) => {
+          if (!song.id || song.id === DEMO_ID || (src === "local" && SONGS.some((x) => x.id === song.id))) song.id = nextLocalId();
+          SONGS.push(song);
+        });
+        SONGS.sort((a, b) => a.id - b.id);
+        return { added: incoming, skipped };
+      }
+
+      function songsPayload() {
+        return {
+          app: "bass-gig-guide-songs",
+          v: 1,
+          songs: libSongs().map((x) => {
+            const copy = Object.assign({}, x);
+            delete copy.src;
+            return copy;
+          })
+        };
+      }
+
+      /* ---- encryption: AES-GCM with a key made from the passphrase (PBKDF2) ---- */
+      const KDF_ITER = 250000;
+
+      function b64(bytes) {
+        let bin = "";
+        const arr = new Uint8Array(bytes);
+        for (let i = 0; i < arr.length; i += 0x8000) bin += String.fromCharCode.apply(null, arr.subarray(i, i + 0x8000));
+        return btoa(bin);
+      }
+
+      function unb64(str) {
+        const bin = atob(str);
+        const out = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+        return out;
+      }
+
+      async function deriveKey(pass, salt, iter) {
+        const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pass), "PBKDF2", false, ["deriveKey"]);
+        return crypto.subtle.deriveKey({ name: "PBKDF2", salt, iterations: iter, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+      }
+
+      async function encryptPayload(obj, pass) {
+        const salt = crypto.getRandomValues(new Uint8Array(16));
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const key = await deriveKey(pass, salt, KDF_ITER);
+        const data = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(JSON.stringify(obj)));
+        return JSON.stringify({ v: 1, kdf: "PBKDF2-SHA256", iter: KDF_ITER, salt: b64(salt), iv: b64(iv), data: b64(data) });
+      }
+
+      async function decryptPayload(text, pass) {
+        let box;
+        try {
+          box = JSON.parse(text);
+        } catch (err) {
+          throw new Error("BADFILE");
+        }
+        if (!box || !box.salt || !box.iv || !box.data) throw new Error("BADFILE");
+        try {
+          const key = await deriveKey(pass, unb64(box.salt), Math.min(Number(box.iter) || KDF_ITER, 1000000));
+          const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(box.iv) }, key, unb64(box.data));
+          return JSON.parse(new TextDecoder().decode(plain));
+        } catch (err) {
+          throw new Error("WRONGPASS");
+        }
+      }
+
+      function revOf(text) {
+        return text.length + ":" + text.slice(-24);
+      }
+
+      function songsFromPayload(p) {
+        if (Array.isArray(p)) return p;
+        if (p && Array.isArray(p.songs)) return p.songs;
+        return null;
+      }
+
+      /* ---- Songs modal ---- */
+      const songsModal = document.getElementById("songsModal");
+      const aiModal = document.getElementById("aiModal");
+      const songsMsg = document.getElementById("songsMsg");
+      const songPass = document.getElementById("songPass");
+      let removeArmed = false;
+
+      function setSongsMsg(t) {
+        songsMsg.textContent = t || "";
+      }
+
+      function refreshSongsModal() {
+        const band = SONGS.filter((x) => x.src === "band").length;
+        const local = SONGS.filter((x) => x.src === "local");
+        document.getElementById("songsStatus").textContent = band
+          ? `${band} band song${band === 1 ? "" : "s"} loaded${local.length ? ` + ${local.length} added by you` : ""} (plus the demo).`
+          : `Only the demo song is loaded${local.length ? `, plus ${local.length} added by you` : ""}.`;
+        document.getElementById("localSongsList").innerHTML = local
+          .map((x) => `<div class="sl-row" data-id="${x.id}"><span class="sl-title">${x.title}</span><button type="button" class="btn local-remove">Remove</button></div>`)
+          .join("");
+        document.getElementById("songRemoveBand").textContent = removeArmed ? "Tap again to remove" : "Remove band songs from this device";
+        refreshChecklist();
+      }
+
+      async function refreshChecklist() {
+        const box = document.getElementById("songsChecklist");
+        const hasSongs = SONGS.some((x) => x.src === "band");
+        let hasPass = false;
+        try {
+          hasPass = Boolean(localStorage.getItem(PASS_KEY));
+        } catch (err) {
+          /* ignore */
+        }
+        const online = /^https?:$/.test(location.protocol);
+        const row = (ok, text) => `${ok === true ? "✅" : ok === false ? "⬜" : "ℹ️"} ${text}<br>`;
+        const render = (encState) => {
+          box.innerHTML =
+            row(online ? true : null, online ? "Opened from a web address" : "Opened as a plain file: online unlock, updates and install are not available. Use Import a file.") +
+            row(hasSongs, hasSongs ? "Band songs are on this device" : "Band songs: not loaded yet. Import songs.json, or unlock below.") +
+            (online
+              ? row(
+                  encState === "found" ? true : encState === "checking" ? null : false,
+                  encState === "found"
+                    ? "songs.enc found online"
+                    : encState === "checking"
+                    ? "Looking for songs.enc…"
+                    : "songs.enc not found online. Owner: make the encrypted file and upload it to the repo. Band: ask the owner."
+                )
+              : "") +
+            row(hasPass, hasPass ? "Passphrase remembered, so songs update by themselves" : "Passphrase not remembered on this device");
+        };
+        render(online ? "checking" : "");
+        if (!online) return;
+        let state = "missing";
+        try {
+          const r = await fetch("songs.enc", { cache: "no-store", method: "HEAD" });
+          state = r.ok ? "found" : "missing";
+        } catch (err) {
+          state = "missing";
+        }
+        render(state);
+      }
+
+      function openSongsModal() {
+        closeMobileSidebar();
+        removeArmed = false;
+        setSongsMsg("");
+        refreshSongsModal();
+        songsModal.hidden = false;
+        bodyEl.classList.add("modal-open");
+      }
+
+      function closeSongsModal() {
+        songsModal.hidden = true;
+        bodyEl.classList.remove("modal-open");
+      }
+
+      function afterLibraryChange() {
+        persistLibrary();
+        rebuildAll();
+        refreshSongsModal();
+      }
+
+      function explainError(err) {
+        const m = err && err.message;
+        if (m === "WRONGPASS") return "Wrong passphrase (or the file was changed).";
+        if (m === "BADFILE") return "That isn't a songs file from this guide.";
+        if (m === "NOFILE") return "songs.enc wasn't found next to the guide. Use \"Import a file\" instead.";
+        if (m === "NOCRYPTO") return "Encryption isn't available in this browser mode. Open the guide from its web address, or use plain import.";
+        return "Something went wrong: " + (m || err);
+      }
+
+      function requireCrypto() {
+        if (!(window.crypto && crypto.subtle)) throw new Error("NOCRYPTO");
+      }
+
+      async function loadFromText(text, pass, remember) {
+        let payload;
+        let trimmed = text.trim();
+        let parsed = null;
+        try {
+          parsed = JSON.parse(trimmed);
+        } catch (err) {
+          throw new Error("BADFILE");
+        }
+        if (parsed && parsed.kdf) {
+          if (!pass) throw new Error("This file is encrypted. Type the band passphrase in the box first, then import it again.");
+          requireCrypto();
+          payload = await decryptPayload(trimmed, pass);
+          libRev = revOf(trimmed);
+        } else {
+          payload = parsed;
+          libRev = "";
+        }
+        const list = songsFromPayload(payload);
+        if (!list) throw new Error("BADFILE");
+        const res = addSongs(list, "band");
+        if (!res.added.length) throw new Error("No usable songs in that file.");
+        if (parsed.kdf && remember) {
+          try {
+            localStorage.setItem(PASS_KEY, pass);
+          } catch (err) {
+            /* ignore */
+          }
+        }
+        afterLibraryChange();
+        return res;
+      }
+
+      function reportLoad(res) {
+        setSongsMsg(`Loaded ${res.added.length} song${res.added.length === 1 ? "" : "s"}.${res.skipped.length ? "\nSkipped: " + res.skipped.join("; ") : ""}`);
+      }
+
+      document.getElementById("songsBtn").addEventListener("click", openSongsModal);
+      document.getElementById("demoBannerBtn").addEventListener("click", openSongsModal);
+      document.getElementById("songsClose").addEventListener("click", closeSongsModal);
+      songsModal.addEventListener("click", (e) => {
+        if (e.target === songsModal) closeSongsModal();
+      });
+
+      document.getElementById("songUnlockBtn").addEventListener("click", async () => {
+        const pass = songPass.value;
+        if (!pass) {
+          setSongsMsg("Missing step: type the band passphrase first.");
+          return;
+        }
+        if (!/^https?:$/.test(location.protocol)) {
+          setSongsMsg("This guide was opened as a plain file, so it can't fetch songs.enc. Use \"Import a file…\" and pick songs.enc instead.");
+          return;
+        }
+        setSongsMsg("Unlocking…");
+        try {
+          requireCrypto();
+          const res = await fetch("songs.enc", { cache: "no-store" });
+          if (!res.ok) throw new Error("NOFILE");
+          reportLoad(await loadFromText(await res.text(), pass, document.getElementById("songRemember").checked));
+        } catch (err) {
+          setSongsMsg(err instanceof TypeError ? explainError(new Error("NOFILE")) : explainError(err));
+        }
+      });
+
+      document.getElementById("songImportBtn").addEventListener("click", () => document.getElementById("songFile").click());
+      document.getElementById("songFile").addEventListener("change", async (e) => {
+        const file = e.target.files && e.target.files[0];
+        e.target.value = "";
+        if (!file) return;
+        try {
+          reportLoad(await loadFromText(await file.text(), songPass.value, document.getElementById("songRemember").checked));
+        } catch (err) {
+          setSongsMsg(explainError(err));
+        }
+      });
+
+      function downloadText(name, text) {
+        const blob = new Blob([text], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = name;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
+
+      document.getElementById("songMakeEnc").addEventListener("click", async () => {
+        const pass = songPass.value;
+        if (!libSongs().length) {
+          setSongsMsg("Missing step: there are no band songs on this device yet. Tap \"Import a file…\" and choose songs.json first.");
+          return;
+        }
+        if (!pass) {
+          setSongsMsg("Missing step: type the band passphrase in the box under \"Unlock the band's songs\" first, then tap this again.");
+          return;
+        }
+        if (pass.length < 8) {
+          setSongsMsg("Use a passphrase of at least 8 characters. Longer is safer, for example four random words.");
+          return;
+        }
+        try {
+          requireCrypto();
+          setSongsMsg("Encrypting…");
+          downloadText("songs.enc", await encryptPayload(songsPayload(), pass));
+          setSongsMsg("Done. Upload songs.enc next to the guide's index.html, and share the passphrase with the band in person or privately.");
+        } catch (err) {
+          setSongsMsg(explainError(err));
+        }
+      });
+
+      document.getElementById("songExportPlain").addEventListener("click", () => {
+        if (!libSongs().length) {
+          setSongsMsg("There are no band songs to export yet.");
+          return;
+        }
+        downloadText("songs.json", JSON.stringify(songsPayload(), null, 1));
+        setSongsMsg("songs.json is NOT encrypted. Keep it out of GitHub.");
+      });
+
+      document.getElementById("songForgetPass").addEventListener("click", () => {
+        try {
+          localStorage.removeItem(PASS_KEY);
+        } catch (err) {
+          /* ignore */
+        }
+        setSongsMsg("Passphrase forgotten on this device.");
+      });
+
+      document.getElementById("songRemoveBand").addEventListener("click", () => {
+        if (!removeArmed) {
+          removeArmed = true;
+          refreshSongsModal();
+          return;
+        }
+        removeArmed = false;
+        for (let i = SONGS.length - 1; i >= 0; i--) if (SONGS[i].src === "band") SONGS.splice(i, 1);
+        libRev = "";
+        try {
+          localStorage.removeItem(PASS_KEY);
+        } catch (err) {
+          /* ignore */
+        }
+        afterLibraryChange();
+        setSongsMsg("Band songs removed from this device.");
+      });
+
+      document.getElementById("localSongsList").addEventListener("click", (e) => {
+        const btn = e.target.closest(".local-remove");
+        if (!btn) return;
+        const id = Number(btn.closest(".sl-row").dataset.id);
+        const i = SONGS.findIndex((x) => x.id === id && x.src === "local");
+        if (i >= 0) SONGS.splice(i, 1);
+        afterLibraryChange();
+      });
+
+      // Quietly pick up a newer songs.enc when the passphrase is remembered
+      async function autoUpdateSongs() {
+        if (!/^https?:$/.test(location.protocol) || !(window.crypto && crypto.subtle)) return;
+        let pass = null;
+        try {
+          pass = localStorage.getItem(PASS_KEY);
+        } catch (err) {
+          return;
+        }
+        if (!pass) return;
+        try {
+          const res = await fetch("songs.enc", { cache: "no-store" });
+          if (!res.ok) return;
+          const text = (await res.text()).trim();
+          if (revOf(text) === libRev) return;
+          const r = await loadFromText(text, pass, true);
+          showToast(`Band songs updated (${r.added.length}).`);
+        } catch (err) {
+          /* offline or passphrase changed: keep what we have */
+        }
+      }
+
+      /* ---- Add a song from a chart (copy/paste with any AI) ---- */
+      const AI_PROMPT = `You are helping me add a song to my bass gig guide. I'm attaching a chord chart (photo, PDF or pasted text). Convert it into ONE JSON object, and reply with ONLY that JSON (no explanation outside it).
+
+{
+  "title": "Song title",
+  "concertKey": "B Major",
+  "capoLabel": "No Capo",
+  "bpm": 116,
+  "feel": "1-2 sentences: groove and how the bass should play it",
+  "chords": [
+    { "label": "Intro / Verse", "seq": "B E | B E | F# | E" },
+    { "label": "Chorus", "seq": "E | B | F# | F#" }
+  ],
+  "analysisNotes": "Anything you guessed, simplified or could not read"
+}
+
+Rules:
+- "chords" are the sounding (concert-pitch) chords. If the chart is for a capo or another instrument, convert and say so in capoLabel, for example "Guitar Capo 4".
+- In "seq" put one bar between each | and several chords in one bar separated by spaces.
+- Allowed chords: A-G, optional # or b, then optional m, 7, maj7, m7, 6, m6, m11, dim, sus2 or sus4, optional slash bass like C/E. Simplify anything else (add9 -> plain, 9 -> 7) and mention it in analysisNotes.
+- Write repeated bars out in full. If you use (x2), it repeats everything before it in that section.
+- Use the word rest for a bar where the bass does not play.
+- If the tempo is not on the chart, estimate it and say so in analysisNotes.
+- If something is unreadable, leave it out and say so in analysisNotes. Do not invent chords.`;
+
+      const aiMsg = document.getElementById("aiMsg");
+      const aiPreview = document.getElementById("aiPreview");
+      const aiAddBtn = document.getElementById("aiAdd");
+      let aiPending = null;
+
+      function openAiModal() {
+        closeSongsModal();
+        document.getElementById("aiPrompt").value = AI_PROMPT;
+        document.getElementById("aiReply").value = "";
+        aiPreview.hidden = true;
+        aiAddBtn.hidden = true;
+        aiPending = null;
+        aiMsg.textContent = "";
+        aiModal.hidden = false;
+        bodyEl.classList.add("modal-open");
+      }
+
+      function closeAiModal() {
+        aiModal.hidden = true;
+        bodyEl.classList.remove("modal-open");
+      }
+
+      function extractJson(text) {
+        const a = text.indexOf("{");
+        const b = text.lastIndexOf("}");
+        if (a < 0 || b <= a) return null;
+        return JSON.parse(text.slice(a, b + 1));
+      }
+
+      document.getElementById("aiOpenBtn").addEventListener("click", openAiModal);
+      document.getElementById("aiClose").addEventListener("click", closeAiModal);
+      aiModal.addEventListener("click", (e) => {
+        if (e.target === aiModal) closeAiModal();
+      });
+      document.getElementById("aiCopy").addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(AI_PROMPT);
+          aiMsg.textContent = "Prompt copied. Now paste it into Claude with your chart.";
+        } catch (err) {
+          document.getElementById("aiPrompt").select();
+          aiMsg.textContent = "Select the text above and copy it.";
+        }
+      });
+
+      document.getElementById("aiCheck").addEventListener("click", () => {
+        aiPending = null;
+        aiAddBtn.hidden = true;
+        aiPreview.hidden = true;
+        if (!document.getElementById("aiReply").value.trim()) {
+          aiMsg.textContent = "Missing step: paste Claude's answer in step 3 first.";
+          return;
+        }
+        let raw;
+        try {
+          raw = extractJson(document.getElementById("aiReply").value);
+          if (raw && Array.isArray(raw.songs)) raw = raw.songs[0];
+          if (!raw) throw new Error("none");
+        } catch (err) {
+          aiMsg.textContent = "I couldn't find the JSON in that. Paste Claude's whole answer.";
+          return;
+        }
+        raw.id = 0;
+        const r = normalizeSong(raw);
+        if (r.problems.length) {
+          aiMsg.textContent = "Can't use it: " + r.problems.join(", ");
+          return;
+        }
+        const warnings = [];
+        const lines = r.song.chords.map((c) => {
+          const bars = tokenizeBars(c.seq);
+          const cleaned = c.seq.replace(/^[A-Za-z0-9\- ]+:\s*/, "").replace(/\(([^)]*)\)/g, (m, inner) => (/^(x\d+|\d+(?: bars?)?)$/.test(inner.trim()) ? m : ""));
+          const unknown = findUnknownTokens(cleaned);
+          if (unknown.length) warnings.push(`${c.label}: not understood "${unknown.slice(0, 4).join(" ")}"`);
+          if (!bars.length) warnings.push(`${c.label}: no playable bars`);
+          return `<b>${c.label}</b> (${bars.length} bars)<code>${barsToText(bars)}</code>`;
+        });
+        const first = r.song.startCue.pill;
+        const noteText = cleanText(raw.analysisNotes, 600);
+        aiPreview.innerHTML =
+          `<b>${r.song.title}</b> • ${r.song.concertKey} • ${r.song.bpm} BPM • ${r.song.capoLabel}<br>First note: ${first}<br>${lines.join("")}` +
+          (noteText ? `<div><b>AI notes:</b> ${noteText}</div>` : "") +
+          (warnings.length ? `<div style="color:var(--accent-amber)"><b>Check:</b> ${warnings.join("; ")}</div>` : "");
+        aiPreview.hidden = false;
+        aiPending = { raw, notes: noteText };
+        aiAddBtn.hidden = false;
+        aiMsg.textContent = "Looks right? Add it. You can fix bars later with ✎ Edit.";
+      });
+
+      aiAddBtn.addEventListener("click", () => {
+        if (!aiPending) return;
+        const raw = aiPending.raw;
+        raw.id = nextLocalId();
+        const res = addSongs([raw], "local");
+        if (!res.added.length) {
+          aiMsg.textContent = "Couldn't add that song.";
+          return;
+        }
+        if (aiPending.notes) {
+          store.notes[res.added[0].id] = "AI notes: " + aiPending.notes;
+          saveStore();
+        }
+        aiPending = null;
+        persistLibrary();
+        closeAiModal();
+        activeSongId = res.added[0].id;
+        rebuildAll();
+        showToast("Song added. Check it with ▶ Show progression.");
+      });
+
+      /* ----------------------------------------------------------------------
+         8. INITIALIZE APP
+         ---------------------------------------------------------------------- */
+      initSongLibrary();
+      renderMasterFretboard();
+      renderSidebarAndCards();
+      selectSong(visibleSongs()[0].id, false);
+      autoUpdateSongs();
+    })();
+  </script>
+</body>
+</html>
