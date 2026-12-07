@@ -2339,7 +2339,7 @@ E|-----------------|-1---1---1---1---|`
          3b. SAVED DATA (setlist order, notes, tempos, edited chords) + SETLIST HELPERS
          ---------------------------------------------------------------------- */
       const STORE_KEY = "bassGigGuideData";
-      const store = { order: [], hidden: [], notes: {}, bpm: {}, edits: {}, sync: {}, awake: false, ytMute: false, ytHide: false };
+      const store = { order: [], hidden: [], notes: {}, bpm: {}, edits: {}, sync: {}, awake: false, ytMute: false, ytHide: false, countIn: 8 };
       let storageWarned = false;
 
       function loadStore() {
@@ -2363,6 +2363,7 @@ E|-----------------|-1---1---1---1---|`
         if (typeof data.awake === "boolean") store.awake = data.awake;
         if (typeof data.ytMute === "boolean") store.ytMute = data.ytMute;
         if (typeof data.ytHide === "boolean") store.ytHide = data.ytHide;
+        if ([2, 4, 8, 12].includes(Number(data.countIn))) store.countIn = Number(data.countIn);
         return true;
       }
 
@@ -3441,6 +3442,7 @@ E|-----------------|-1---1---1---1---|`
                 <button type="button" class="btn prog-speed-btn" data-speed="0.75">75%</button>
                 <button type="button" class="btn prog-speed-btn" data-speed="1">100%</button>
                 <button type="button" class="btn prog-bpm-reset" title="Back to the song's original BPM">↺ ${song.bpm}</button>
+                <label class="yt-lab">Count-in <select class="yt-num prog-countin" aria-label="Count-in beats"><option value="2">2</option><option value="4">4</option><option value="8">8</option><option value="12">12</option></select> beats</label>
               </div>
               <div class="prog-now-next">
                 <div class="prog-box prog-now"><div class="prog-box-label">NOW</div><div class="prog-chord pn-chord">–</div><div class="prog-pos pn-pos">&nbsp;</div></div>
@@ -3561,6 +3563,7 @@ E|-----------------|-1---1---1---1---|`
             b.classList.toggle("btn-primary", Math.round(orig * Number(b.dataset.speed)) === bpm)
           );
           panel.querySelector(".prog-loop-cb").checked = prog.loop;
+          panel.querySelector(".prog-countin").value = String(store.countIn);
         });
       }
 
@@ -3690,11 +3693,11 @@ E|-----------------|-1---1---1---1---|`
 
         if (b < 0) {
           // Count-in
-          setBeatDots(panel, b + BEATS_PER_BAR);
+          setBeatDots(panel, (b + store.countIn) % BEATS_PER_BAR);
           const startBar = Math.floor(prog.startBeat / BEATS_PER_BAR);
           panel.querySelector(".pg-status").textContent = `Count-in… ${-b}  →  bar ${startBar + 1}`;
           panel.querySelectorAll(".prog-bar").forEach((el) => el.classList.toggle("active", Number(el.dataset.bar) === startBar));
-          if (prog.metroOn && prog.metroVol > 0) playClick(b === -BEATS_PER_BAR);
+          if (prog.metroOn && prog.metroVol > 0) playClick((b + store.countIn) % BEATS_PER_BAR === 0);
           prog.lastKey = "";
         } else {
           showBeat(panel, tl, b, beatMs, prog.loop, prog.songId);
@@ -3714,7 +3717,7 @@ E|-----------------|-1---1---1---1---|`
         const bar = Math.max(0, Math.min(prog.timeline.bars.length - 1, startBar || 0));
         prog.startBeat = bar * BEATS_PER_BAR;
         prog.running = true;
-        prog.beat = -BEATS_PER_BAR;
+        prog.beat = -store.countIn;
         prog.lastKey = "";
         prog.nextAt = performance.now();
         updateWakeLock();
@@ -4234,7 +4237,7 @@ E|-----------------|-1---1---1---1---|`
         try {
           const data = JSON.parse(backupText.value);
           if (!data || data.app !== "bass-gig-guide") throw new Error("not a backup");
-          Object.assign(store, { order: [], hidden: [], notes: {}, bpm: {}, edits: {}, sync: {}, ytMute: false, ytHide: false });
+          Object.assign(store, { order: [], hidden: [], notes: {}, bpm: {}, edits: {}, sync: {}, ytMute: false, ytHide: false, countIn: 8 });
           mergeStore(data);
           saveStore();
           setlistDirty = true;
@@ -5259,7 +5262,8 @@ Rules:
         track.phase = "countin";
         track.started = false;
         track.lastBeat = null;
-        track.countBeat = -BEATS_PER_BAR;
+        track.countN = store.countIn;
+        track.countBeat = -track.countN;
         renderBarStrip(panel, tt.tl);
         panel.querySelector(".prog-play").textContent = "⏹ Stop";
         panel.querySelector(".prog-play").classList.remove("btn-primary");
@@ -5288,10 +5292,10 @@ Rules:
         const panel = getProgPanel(prog.songId);
         const b = track.countBeat;
         if (b < 0) {
-          setBeatDots(panel, b + BEATS_PER_BAR);
+          setBeatDots(panel, (b + track.countN) % BEATS_PER_BAR);
           panel.querySelector(".pg-status").textContent = `Count-in… ${-b}  →  bar ${track.startBar + 1}`;
           panel.querySelectorAll(".prog-bar").forEach((el) => el.classList.toggle("active", Number(el.dataset.bar) === track.startBar));
-          if (prog.metroOn && prog.metroVol > 0) playClick(b === -BEATS_PER_BAR);
+          if (prog.metroOn && prog.metroVol > 0) playClick((b + track.countN) % BEATS_PER_BAR === 0);
           track.countBeat++;
           track.nextAt += trackBeatMs();
           track.timer = setTimeout(trackCountTick, Math.max(0, track.nextAt - performance.now()));
@@ -5499,6 +5503,12 @@ Rules:
         const card = e.target.closest(".song-card");
         if (!card) return;
         const songId = Number(card.dataset.songId);
+        if (e.target.classList.contains("prog-countin")) {
+          store.countIn = Number(e.target.value);
+          saveStore();
+          syncProgControls();
+          return;
+        }
         if (e.target.classList.contains("yt-mute-cb") || e.target.classList.contains("yt-hide-cb")) {
           if (e.target.classList.contains("yt-mute-cb")) store.ytMute = e.target.checked;
           else store.ytHide = e.target.checked;
