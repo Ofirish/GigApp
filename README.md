@@ -18,6 +18,9 @@ Open the guide, tap 🔐, type the passphrase, tap "Unlock from songs.enc". With
 ## Updating songs
 Change songs on your device, tap "Make encrypted file for the band" again, and replace `songs.enc` in the repo.
 
+## Backing track (YouTube)
+In a song's progression tap 🎵 Track, paste a YouTube link, play it and tap "Bar 1 is here" at the song's first bar. Then ▶ Start gives a count-in and starts the video on the downbeat, and the bars follow the video. Needs internet and the https address. Marks, BPM and audio delay are saved per song and travel inside songs.enc.
+
 ## Notes
 - Your notes, tempos, edits and setlist order stay on each device only (use Backup in the setlist editor).
 - Anyone who has `songs.enc` and guesses the passphrase can read the songs, so keep the passphrase long and private. Changing it means making a new `songs.enc`; devices that already unlocked keep their copy.
