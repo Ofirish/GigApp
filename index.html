@@ -2087,6 +2087,42 @@
         box-shadow: none !important;
       }
     }
+
+    /* ---- Neck slide view ---- */
+    .prog-slide { display: none; margin: 10px 0; }
+    .prog-panel.view-slide .prog-slide { display: block; }
+    .prog-panel.view-slide .prog-neck { display: none; }
+    .ns-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .ns-help { font-size: 0.78rem; color: var(--text-secondary); }
+    .ns-viewport { position: relative; overflow: hidden; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); }
+    .ns-track { position: relative; will-change: transform; }
+    .ns-sline { position: absolute; left: 0; right: 0; height: 2px; background: var(--string-wire); opacity: 0.55; }
+    .ns-bar { position: absolute; top: 0; bottom: 0; width: 0; border-left: 2px solid var(--border-strong); }
+    .ns-bar b { position: absolute; top: 2px; left: 4px; font-size: 0.7rem; color: var(--text-muted); font-weight: 600; white-space: nowrap; }
+    .ns-bar b i { font-style: normal; color: var(--accent-primary); margin-left: 4px; }
+    .ns-tick { position: absolute; bottom: 0; width: 0; border-left: 1px dashed var(--border-subtle); opacity: 0.7; }
+    .ns-chord { position: absolute; font-size: 0.8rem; font-weight: 700; color: var(--text-secondary); white-space: nowrap; }
+    .ns-note { position: absolute; box-sizing: border-box; border-radius: 8px; background: var(--accent-primary-bg); border: 2px solid var(--accent-primary); color: var(--text-primary); display: flex; align-items: center; justify-content: center; overflow: visible; transition: background 0.1s; }
+    .ns-note .nf { font-size: 1.3rem; font-weight: 800; line-height: 1; }
+    .ns-note .nl { position: absolute; right: 4px; bottom: 2px; font-size: 0.68rem; font-weight: 700; color: var(--text-secondary); background: var(--bg-app); border-radius: 6px; padding: 0 5px; }
+    .ns-note .nh { display: none; position: absolute; left: 0; top: -17px; font-size: 0.72rem; font-weight: 700; color: var(--accent-amber); white-space: nowrap; background: var(--bg-app); border-radius: 5px; padding: 0 5px; z-index: 3; }
+    .ns-note.past { opacity: 0.35; }
+    .ns-note.now { background: var(--accent-green-bg); border-color: var(--accent-green); box-shadow: 0 0 0 2px var(--accent-green); }
+    .ns-note.next { background: var(--accent-amber-bg); border-color: var(--accent-amber); border-style: dashed; }
+    .ns-note.next .nh { display: block; }
+    .ns-note.rest { background: transparent; border: 2px dashed var(--border-strong); color: var(--text-muted); font-size: 0.8rem; font-weight: 700; }
+    .ns-note.rest .nf { font-size: 0.9rem; font-weight: 700; }
+    .ns-head { position: absolute; top: 0; bottom: 0; width: 0; border-left: 3px solid var(--accent-red); z-index: 4; pointer-events: none; box-shadow: 0 0 10px var(--accent-red); }
+    .ns-labels { position: absolute; left: 0; z-index: 5; width: 24px; background: var(--bg-surface-elevated); border-right: 1px solid var(--border-subtle); pointer-events: none; }
+    .ns-labels span { display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.85rem; color: var(--text-secondary); }
+    .prog-panel.stage .ns-note .nf { font-size: 2.2rem; }
+    .prog-panel.stage .ns-note .nl { font-size: 1rem; }
+    .prog-panel.stage .ns-note .nh { font-size: 1rem; top: -24px; }
+    .prog-panel.stage .ns-chord { font-size: 1.2rem; }
+    .prog-panel.stage .ns-bar b { font-size: 0.95rem; }
+    .prog-panel.stage .ns-labels span { font-size: 1.3rem; }
+    .prog-panel.stage .ns-labels { width: 34px; }
+    .prog-panel.stage .ns-help { display: none; }
   </style>
 </head>
 <body>
@@ -2469,7 +2505,7 @@ E|-----------------|-1---1---1---1---|`
          3b. SAVED DATA (setlist order, notes, tempos, edited chords) + SETLIST HELPERS
          ---------------------------------------------------------------------- */
       const STORE_KEY = "bassGigGuideData";
-      const store = { order: [], hidden: [], notes: {}, bpm: {}, edits: {}, sync: {}, awake: false, ytMute: false, ytHide: false, countIn: 8, forms: {} };
+      const store = { order: [], hidden: [], notes: {}, bpm: {}, edits: {}, sync: {}, awake: false, ytMute: false, ytHide: false, countIn: 8, forms: {}, progView: "neck", slideMode: "scroll" };
       let storageWarned = false;
 
       function loadStore() {
@@ -2494,6 +2530,8 @@ E|-----------------|-1---1---1---1---|`
         if (typeof data.ytMute === "boolean") store.ytMute = data.ytMute;
         if (typeof data.ytHide === "boolean") store.ytHide = data.ytHide;
         if ([2, 4, 8, 12].includes(Number(data.countIn))) store.countIn = Number(data.countIn);
+        if (data.progView === "slide" || data.progView === "neck") store.progView = data.progView;
+        if (data.slideMode === "page" || data.slideMode === "scroll") store.slideMode = data.slideMode;
         return true;
       }
 
@@ -3509,12 +3547,12 @@ E|-----------------|-1---1---1---1---|`
           .join("");
         const allChip = sections.length > 1 || hasForm ? `<button type="button" class="btn prog-chip${hasForm ? " btn-primary" : ""}" data-sec="all">Full song</button>` : "";
         return `
-            <div class="prog-panel" hidden data-sec="${hasForm ? "all" : "0"}" data-bpm="${song.bpm}">
+            <div class="prog-panel${store.progView === "slide" ? " view-slide" : ""}" hidden data-sec="${hasForm ? "all" : "0"}" data-bpm="${song.bpm}">
               <div class="stage-head" hidden>
                 <span class="stage-title">${song.title}</span>
                 <button type="button" class="btn prog-stage-exit">✕ Exit stage</button>
               </div>
-              <div class="prog-chips">${chips}${allChip}<button type="button" class="btn prog-form-toggle" title="Set the order of the parts, repeats and pauses">🧩 Form</button><button type="button" class="btn prog-edit-toggle" title="Fix this section's bars or note positions">✎ Edit</button><button type="button" class="btn prog-track-toggle" title="Play along with a YouTube backing track">🎵 Track</button><button type="button" class="btn prog-stage-btn" title="Big full-screen view for the stage">⛶ Stage</button></div>
+              <div class="prog-chips">${chips}${allChip}<button type="button" class="btn prog-form-toggle" title="Set the order of the parts, repeats and pauses">🧩 Form</button><button type="button" class="btn prog-edit-toggle" title="Fix this section's bars or note positions">✎ Edit</button><button type="button" class="btn prog-track-toggle" title="Play along with a YouTube backing track">🎵 Track</button><button type="button" class="btn prog-view-btn" title="Switch between the neck and the Neck slide view">${store.progView === "slide" ? "🎸 Neck" : "🎚 Neck slide"}</button><button type="button" class="btn prog-stage-btn" title="Big full-screen view for the stage">⛶ Stage</button></div>
               <div class="prog-form" hidden>
                 <div class="modal-sub"><b>Song form:</b> one line per part, in the order it is played. Add <b>x2</b> to repeat a part, or add a line like <b>Pause 2 bars</b>. Tap a name below to add it.</div>
                 <div class="pf-adds"></div>
@@ -3596,6 +3634,10 @@ E|-----------------|-1---1---1---1---|`
                 <div class="prog-beat-row"><span class="pg-dot"></span><span class="pg-dot"></span><span class="pg-dot"></span><span class="pg-dot"></span><span class="pg-status"></span></div>
               </div>
               ${buildProgNeckHtml()}
+              <div class="prog-slide">
+                <div class="ns-top"><span class="ns-help">Notes scroll toward the red line. Green = play now, amber = next, number = beats it lasts.</span><button type="button" class="btn ns-mode" title="Scrolling notes, or whole pages that the line sweeps across">Mode: scroll</button></div>
+                <div class="ns-viewport"><div class="ns-track"></div><div class="ns-head"></div><div class="ns-labels"></div></div>
+              </div>
               <div class="prog-bars"></div>
               <div class="prog-nextsong"><span class="ns-text"></span><button type="button" class="btn prog-nextsong-go">Go ▶</button></div>
             </div>`;
@@ -3672,10 +3714,181 @@ E|-----------------|-1---1---1---1---|`
         });
       }
 
+
+      /* ---- Neck slide view ---- */
+      const slideRaf = typeof requestAnimationFrame === "function" ? (fn) => requestAnimationFrame(fn) : (fn) => setTimeout(fn, 33);
+      let slideLoopOn = false;
+
+      function slideVisible(panel) {
+        return panel && !panel.hidden && panel.classList.contains("view-slide");
+      }
+
+      function slideAnchor(panel, beat, beatMs, lead) {
+        panel._anchor = { beat, perf: performance.now(), beatMs: Math.max(1, beatMs), live: true, lead: Boolean(lead) };
+        if (!slideVisible(panel)) return;
+        const tl = panel._tl;
+        if (tl && panel._slideTl !== tl) buildSlide(panel, tl);
+        updateSlide(panel);
+        ensureSlideLoop();
+      }
+
+      function slideHint(ev, prev) {
+        if (!prev || ev.rest) return "";
+        if (prev.pos.string === ev.pos.string) {
+          const d = ev.pos.fret - prev.pos.fret;
+          if (d === 0) return "repeat";
+          return (d > 0 ? "▲ " : "▼ ") + Math.abs(d) + (Math.abs(d) === 1 ? " fret" : " frets");
+        }
+        return "→ " + ev.pos.string + " string";
+      }
+
+      function buildSlide(panel, tl) {
+        panel._tl = tl;
+        if (!slideVisible(panel)) {
+          panel._slideTl = null;
+          return;
+        }
+        const vp = panel.querySelector(".ns-viewport");
+        const track = panel.querySelector(".ns-track");
+        const stage = panel.classList.contains("stage");
+        const W = vp.clientWidth || 600;
+        const page = store.slideMode === "page";
+        const ppb = page ? Math.max(30, W / 16) : Math.max(34, Math.min(90, W / 14));
+        const rowH = stage ? 64 : 44;
+        const headH = stage ? 52 : 34;
+        const H = headH + rowH * 4;
+        const totalW = Math.ceil(tl.totalBeats * ppb) + (page ? 0 : W) + 40;
+        panel._sg = { W, ppb, rowH, headH, page };
+        vp.style.height = H + "px";
+        track.style.width = totalW + "px";
+        track.style.height = H + "px";
+        let h = "";
+        for (let i = 0; i < 4; i++) h += `<div class="ns-sline" style="top:${headH + i * rowH + rowH / 2 - 1}px"></div>`;
+        for (let b = 0; b <= tl.totalBeats; b++) {
+          const x = Math.round(b * ppb);
+          if (b % BEATS_PER_BAR === 0) {
+            const bi = b / BEATS_PER_BAR;
+            const bar = tl.bars[bi];
+            const sec = bar && (bi === 0 || tl.bars[bi - 1].section !== bar.section || tl.bars[bi - 1].secBar > bar.secBar) ? `<i>${bar.section}</i>` : "";
+            h += `<div class="ns-bar" style="left:${x}px"><b>${bi + 1}${bar ? sec : ""}</b></div>`;
+          } else {
+            h += `<div class="ns-tick" style="left:${x}px;top:${headH - 6}px"></div>`;
+          }
+        }
+        let prev = null;
+        tl.events.forEach((ev, i) => {
+          const left = Math.round(ev.beat * ppb) + 3;
+          const width = Math.max(18, Math.round(ev.len * ppb) - 6);
+          if (ev.rest) {
+            h += `<div class="ns-note rest" data-i="${i}" style="left:${left}px;width:${width}px;top:${headH + 4}px;height:${rowH * 4 - 8}px"><span class="nf">rest</span><span class="nl">${ev.len}</span></div>`;
+            return;
+          }
+          const row = Math.max(0, NECK_STRINGS.findIndex((st) => st.name === ev.pos.string));
+          h += `<div class="ns-chord" style="left:${left}px;top:${stage ? 24 : 16}px">${ev.chord}</div>`;
+          h += `<div class="ns-note" data-i="${i}" style="left:${left}px;width:${width}px;top:${headH + row * rowH + 4}px;height:${rowH - 8}px"><span class="nf">${ev.pos.fret}</span><span class="nl">${ev.len}</span><span class="nh">${slideHint(ev, prev)}</span></div>`;
+          prev = ev;
+        });
+        track.innerHTML = h;
+        const lab = panel.querySelector(".ns-labels");
+        lab.style.top = headH + "px";
+        lab.style.height = rowH * 4 + "px";
+        lab.innerHTML = NECK_STRINGS.map((st) => `<span style="height:${rowH}px">${st.name}</span>`).join("");
+        panel.querySelector(".ns-mode").textContent = page ? "Mode: pages" : "Mode: scroll";
+        panel._slideTl = tl;
+        panel._sk = null;
+      }
+
+      function updateSlide(panel) {
+        if (!slideVisible(panel)) return;
+        const tl = panel._tl;
+        if (!tl) return;
+        const vp = panel.querySelector(".ns-viewport");
+        if (panel._slideTl !== tl || (vp.clientWidth && Math.abs(vp.clientWidth - panel._sg.W) > 2)) buildSlide(panel, tl);
+        if (!panel._slideTl) return;
+        const g = panel._sg;
+        const a = panel._anchor;
+        let pos = 0;
+        if (a) pos = a.beat + (a.live ? Math.min(1, Math.max(0, (performance.now() - a.perf) / a.beatMs)) : 0);
+        const track = panel.querySelector(".ns-track");
+        const head = panel.querySelector(".ns-head");
+        let headX;
+        if (g.page) {
+          const pg = Math.floor(Math.max(0, pos) / 16);
+          track.style.transform = `translateX(${-Math.round(pg * 16 * g.ppb)}px)`;
+          headX = Math.round((pos - pg * 16) * g.ppb);
+        } else {
+          headX = Math.round(g.W * 0.2);
+          track.style.transform = `translateX(${Math.round(headX - pos * g.ppb)}px)`;
+        }
+        head.style.left = Math.max(0, headX) + "px";
+        const lead = !a || a.lead || !a.live;
+        let nowIdx = -1;
+        if (!lead) tl.events.forEach((ev, i) => { if (ev.beat <= a.beat) nowIdx = i; });
+        let nextIdx = -1;
+        for (let i = nowIdx + 1; i < tl.events.length; i++) {
+          if (!tl.events[i].rest && (nowIdx >= 0 || tl.events[i].beat >= (a ? Math.max(0, Math.floor(a.beat)) : 0))) { nextIdx = i; break; }
+        }
+        const key = nowIdx + ":" + nextIdx;
+        if (key !== panel._sk) {
+          panel._sk = key;
+          panel.querySelectorAll(".ns-note").forEach((el) => {
+            const i = Number(el.dataset.i);
+            el.classList.toggle("now", i === nowIdx);
+            el.classList.toggle("next", i === nextIdx);
+            el.classList.toggle("past", nowIdx >= 0 && i < nowIdx);
+          });
+        }
+      }
+
+      function slideFrame() {
+        let any = false;
+        document.querySelectorAll(".prog-panel.view-slide").forEach((panel) => {
+          if (panel.hidden || !panel._anchor || !panel._anchor.live) return;
+          any = true;
+          updateSlide(panel);
+        });
+        if (any) slideRaf(slideFrame);
+        else slideLoopOn = false;
+      }
+
+      function ensureSlideLoop() {
+        if (slideLoopOn) return;
+        slideLoopOn = true;
+        slideRaf(slideFrame);
+      }
+
+      function slideIdle(panel) {
+        panel._anchor = { beat: 0, perf: 0, beatMs: 1, live: false, lead: true };
+        if (slideVisible(panel)) updateSlide(panel);
+      }
+
+      function setProgView(panel, view) {
+        store.progView = view;
+        saveStore();
+        document.querySelectorAll(".prog-panel").forEach((p) => {
+          p.classList.toggle("view-slide", view === "slide");
+          const btn = p.querySelector(".prog-view-btn");
+          if (btn) btn.textContent = view === "slide" ? "🎸 Neck" : "🎚 Neck slide";
+          if (view === "slide" && !p.hidden) {
+            buildSlide(p, p._tl || panelTimeline(Number(p.closest(".song-card").dataset.songId)));
+            if (!p._anchor) slideIdle(p);
+            else updateSlide(p);
+          }
+        });
+        if (prog.running) ensureSlideLoop();
+      }
+
+      window.addEventListener("resize", () => {
+        document.querySelectorAll(".prog-panel.view-slide").forEach((p) => {
+          if (!p.hidden && p._tl) updateSlide(p);
+        });
+      });
+
       function renderBarStrip(panel, tl) {
         panel.querySelector(".prog-bars").innerHTML = tl.bars
           .map((b, i) => `<div class="prog-bar${b.rest ? " rest" : ""}${i === 0 || tl.bars[i - 1].section !== b.section || tl.bars[i - 1].secBar > b.secBar ? " sec-start" : ""}" data-bar="${i}"><small>${i + 1}${i === 0 || tl.bars[i - 1].section !== b.section || tl.bars[i - 1].secBar > b.secBar ? `<b>${b.section}</b>` : ""}</small>${b.rest ? "rest" : b.chords.map((c, ci) => `<span class="pc${tl.events.some((ev) => ev.bar === i && ev.ci === ci && ev.custom) ? " custom" : ""}" data-ci="${ci}">${c}</span>`).join(" ")}</div>`)
           .join("");
+        buildSlide(panel, tl);
       }
 
       function effectiveBpm(songId) {
@@ -3731,6 +3944,7 @@ E|-----------------|-1---1---1---1---|`
         panel.querySelector(".prog-play").classList.add("btn-primary");
         setBeatDots(panel, -1);
         setNeckMarkers(panel, null, first);
+        slideIdle(panel);
         updateNextSong(panel, songId, false);
         if (panel.classList.contains("editing")) {
           showEditSelection(panel);
@@ -3788,6 +4002,8 @@ E|-----------------|-1---1---1---1---|`
       function showBeat(panel, tl, b, beatMs, wrap, songId) {
       const barIdx = Math.floor(b / BEATS_PER_BAR);
       const beatInBar = b % BEATS_PER_BAR;
+      panel._tl = tl;
+      slideAnchor(panel, b, beatMs, false);
       let nowIdx = -1;
       tl.events.forEach((ev, i) => {
         if (ev.beat <= b) nowIdx = i;
@@ -3846,6 +4062,7 @@ E|-----------------|-1---1---1---1---|`
         if (b < 0) {
           // Count-in
           setBeatDots(panel, (b + store.countIn) % BEATS_PER_BAR);
+          slideAnchor(panel, prog.startBeat + b, beatMs, true);
           const startBar = Math.floor(prog.startBeat / BEATS_PER_BAR);
           panel.querySelector(".pg-status").textContent = `Count-in… ${-b}  →  bar ${startBar + 1}`;
           panel.querySelectorAll(".prog-bar").forEach((el) => el.classList.toggle("active", Number(el.dataset.bar) === startBar));
@@ -3923,6 +4140,17 @@ E|-----------------|-1---1---1---1---|`
           return;
         }
 
+        if (e.target.closest(".prog-view-btn")) {
+          setProgView(panel, store.progView === "slide" ? "neck" : "slide");
+          return;
+        }
+        if (e.target.closest(".ns-mode")) {
+          store.slideMode = store.slideMode === "page" ? "scroll" : "page";
+          saveStore();
+          panel._slideTl = null;
+          updateSlide(panel);
+          return;
+        }
         if (e.target.closest(".prog-stage-btn")) {
           enterStage(songId);
           return;
@@ -4154,6 +4382,8 @@ E|-----------------|-1---1---1---1---|`
         panel.classList.remove("stage");
         panel.querySelector(".stage-head").hidden = true;
         stagePanel = null;
+        panel._slideTl = null;
+        updateSlide(panel);
         bodyEl.classList.remove("stage-open");
         if (stageUsedFullscreen) {
           stageUsedFullscreen = false;
@@ -4457,7 +4687,7 @@ E|-----------------|-1---1---1---1---|`
         try {
           const data = JSON.parse(backupText.value);
           if (!data || data.app !== "bass-gig-guide") throw new Error("not a backup");
-          Object.assign(store, { order: [], hidden: [], notes: {}, bpm: {}, edits: {}, sync: {}, forms: {}, ytMute: false, ytHide: false, countIn: 8 });
+          Object.assign(store, { order: [], hidden: [], notes: {}, bpm: {}, edits: {}, sync: {}, forms: {}, ytMute: false, ytHide: false, countIn: 8, progView: "neck", slideMode: "scroll" });
           mergeStore(data);
           saveStore();
           setlistDirty = true;
@@ -5524,6 +5754,7 @@ Rules:
         const b = track.countBeat;
         if (b < 0) {
           setBeatDots(panel, (b + track.countN) % BEATS_PER_BAR);
+          slideAnchor(panel, track.startBar * BEATS_PER_BAR + b, trackBeatMs(), true);
           panel.querySelector(".pg-status").textContent = `Count-in… ${-b}  →  bar ${track.startBar + 1}`;
           panel.querySelectorAll(".prog-bar").forEach((el) => el.classList.toggle("active", Number(el.dataset.bar) === track.startBar));
           if (prog.metroOn && prog.metroVol > 0) playClick((b + track.countN) % BEATS_PER_BAR === 0);
