@@ -1468,6 +1468,28 @@
       border: 0;
     }
 
+    .yt-prefs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 16px;
+      margin-top: 8px;
+    }
+
+    .yt-prefs input {
+      width: 20px;
+      height: 20px;
+    }
+
+    .yt-wrap.collapsed {
+      aspect-ratio: auto;
+      height: 3px;
+      margin: 8px 0;
+    }
+
+    .prog-panel.stage .yt-prefs {
+      display: none;
+    }
+
     .yt-lab {
       display: inline-flex;
       align-items: center;
@@ -2317,7 +2339,7 @@ E|-----------------|-1---1---1---1---|`
          3b. SAVED DATA (setlist order, notes, tempos, edited chords) + SETLIST HELPERS
          ---------------------------------------------------------------------- */
       const STORE_KEY = "bassGigGuideData";
-      const store = { order: [], hidden: [], notes: {}, bpm: {}, edits: {}, sync: {}, awake: false };
+      const store = { order: [], hidden: [], notes: {}, bpm: {}, edits: {}, sync: {}, awake: false, ytMute: false, ytHide: false };
       let storageWarned = false;
 
       function loadStore() {
@@ -2339,6 +2361,8 @@ E|-----------------|-1---1---1---1---|`
           if (data[k] && typeof data[k] === "object" && !Array.isArray(data[k])) store[k] = data[k];
         });
         if (typeof data.awake === "boolean") store.awake = data.awake;
+        if (typeof data.ytMute === "boolean") store.ytMute = data.ytMute;
+        if (typeof data.ytHide === "boolean") store.ytHide = data.ytHide;
         return true;
       }
 
@@ -3372,6 +3396,10 @@ E|-----------------|-1---1---1---1---|`
                   <input class="songs-input yt-url" type="url" inputmode="url" placeholder="Paste a YouTube link for this song" />
                   <button type="button" class="btn btn-primary yt-load">Load</button>
                 </div>
+                <div class="yt-prefs">
+                  <label class="yt-lab"><input type="checkbox" class="yt-mute-cb"> Mute the video's sound</label>
+                  <label class="yt-lab"><input type="checkbox" class="yt-hide-cb"> Hide the video</label>
+                </div>
                 <div class="yt-wrap"><div class="yt-slot"></div></div>
                 <div class="yt-controls">
                   <div class="modal-sub"><b>Sync it once:</b> play the video, and at the moment the song's first bar starts tap <b>⚡ Bar 1 is here</b>. For songs that repeat sections, tap a section button each time it begins.</div>
@@ -4206,7 +4234,7 @@ E|-----------------|-1---1---1---1---|`
         try {
           const data = JSON.parse(backupText.value);
           if (!data || data.app !== "bass-gig-guide") throw new Error("not a backup");
-          Object.assign(store, { order: [], hidden: [], notes: {}, bpm: {}, edits: {}, sync: {} });
+          Object.assign(store, { order: [], hidden: [], notes: {}, bpm: {}, edits: {}, sync: {}, ytMute: false, ytHide: false });
           mergeStore(data);
           saveStore();
           setlistDirty = true;
@@ -5116,6 +5144,7 @@ Rules:
             events: {
               onReady: () => {
                 track.ready = true;
+                applyYtPrefs(panel);
                 resolve();
               },
               onError: (e) => {
@@ -5126,6 +5155,24 @@ Rules:
             }
           });
         });
+      }
+
+      function applyYtPrefs(panel) {
+        document.querySelectorAll(".yt-wrap").forEach((el) => el.classList.toggle("collapsed", store.ytHide));
+        document.querySelectorAll(".yt-mute-cb").forEach((el) => {
+          el.checked = store.ytMute;
+        });
+        document.querySelectorAll(".yt-hide-cb").forEach((el) => {
+          el.checked = store.ytHide;
+        });
+        if (track.player && track.ready) {
+          try {
+            if (store.ytMute) track.player.mute();
+            else track.player.unMute();
+          } catch (err) {
+            /* ignore */
+          }
+        }
       }
 
       function ytErrorText(code) {
@@ -5305,6 +5352,7 @@ Rules:
         if (document.activeElement !== bpmEl) bpmEl.value = sy.bpm || getSong(songId).bpm;
         if (document.activeElement !== latEl) latEl.value = sy.latency || 0;
         panel.classList.toggle("tracking", trackModeFor(songId));
+        applyYtPrefs(panel);
       }
 
       function refreshTrack(songId, panel) {
@@ -5451,6 +5499,14 @@ Rules:
         const card = e.target.closest(".song-card");
         if (!card) return;
         const songId = Number(card.dataset.songId);
+        if (e.target.classList.contains("yt-mute-cb") || e.target.classList.contains("yt-hide-cb")) {
+          if (e.target.classList.contains("yt-mute-cb")) store.ytMute = e.target.checked;
+          else store.ytHide = e.target.checked;
+          saveStore();
+          applyYtPrefs(card.querySelector(".prog-panel"));
+          trackMsg(card.querySelector(".prog-panel"), store.ytHide ? "Video hidden. Untick it while you set the marks." : "");
+          return;
+        }
         if (e.target.classList.contains("yt-bpm")) {
           const v = Number(e.target.value);
           const sy = editSync(songId);
