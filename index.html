@@ -1473,6 +1473,40 @@
       border-radius: 4px;
     }
 
+    .prog-form {
+      margin-bottom: 10px;
+      padding: 10px;
+      border-radius: var(--radius-md);
+      border: 1px dashed var(--accent-primary);
+    }
+
+    .pf-adds {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 8px 0 0;
+    }
+
+    .pf-adds .btn {
+      min-height: 34px;
+      padding: 3px 10px;
+      font-size: 0.82rem;
+    }
+
+    .prog-panel.stage .prog-form,
+    .prog-panel.stage .prog-form-toggle {
+      display: none;
+    }
+
+    .prog-bar.sec-start {
+      border-left: 4px solid var(--accent-primary);
+    }
+
+    .prog-bar small b {
+      color: var(--accent-primary);
+      margin-left: 3px;
+    }
+
     .prog-edit {
       margin-bottom: 10px;
       padding: 10px;
@@ -1480,6 +1514,7 @@
       border: 1px dashed var(--accent-amber);
     }
 
+    .prog-form[hidden],
     .prog-edit[hidden],
     .stage-head[hidden] {
       display: none;
@@ -2434,7 +2469,7 @@ E|-----------------|-1---1---1---1---|`
          3b. SAVED DATA (setlist order, notes, tempos, edited chords) + SETLIST HELPERS
          ---------------------------------------------------------------------- */
       const STORE_KEY = "bassGigGuideData";
-      const store = { order: [], hidden: [], notes: {}, bpm: {}, edits: {}, sync: {}, awake: false, ytMute: false, ytHide: false, countIn: 8 };
+      const store = { order: [], hidden: [], notes: {}, bpm: {}, edits: {}, sync: {}, awake: false, ytMute: false, ytHide: false, countIn: 8, forms: {} };
       let storageWarned = false;
 
       function loadStore() {
@@ -2452,7 +2487,7 @@ E|-----------------|-1---1---1---1---|`
         if (!data || typeof data !== "object") return false;
         if (Array.isArray(data.order)) store.order = data.order.map(Number).filter(Number.isFinite);
         if (Array.isArray(data.hidden)) store.hidden = data.hidden.map(Number).filter(Number.isFinite);
-        ["notes", "bpm", "edits", "sync"].forEach((k) => {
+        ["notes", "bpm", "edits", "sync", "forms"].forEach((k) => {
           if (data[k] && typeof data[k] === "object" && !Array.isArray(data[k])) store[k] = data[k];
         });
         if (typeof data.awake === "boolean") store.awake = data.awake;
@@ -3468,17 +3503,29 @@ E|-----------------|-1---1---1---1---|`
 
       function buildProgressionPanel(song) {
         const sections = getSections(song);
+        const hasForm = Boolean(store.forms[song.id] || song.form);
         const chips = sections
-          .map((sec, i) => `<button type="button" class="btn prog-chip${i === 0 ? " btn-primary" : ""}" data-sec="${i}">${sec.label}</button>`)
+          .map((sec, i) => `<button type="button" class="btn prog-chip${i === 0 && !hasForm ? " btn-primary" : ""}" data-sec="${i}">${sec.label}</button>`)
           .join("");
-        const allChip = sections.length > 1 ? `<button type="button" class="btn prog-chip" data-sec="all">All sections</button>` : "";
+        const allChip = sections.length > 1 || hasForm ? `<button type="button" class="btn prog-chip${hasForm ? " btn-primary" : ""}" data-sec="all">Full song</button>` : "";
         return `
-            <div class="prog-panel" hidden data-sec="0" data-bpm="${song.bpm}">
+            <div class="prog-panel" hidden data-sec="${hasForm ? "all" : "0"}" data-bpm="${song.bpm}">
               <div class="stage-head" hidden>
                 <span class="stage-title">${song.title}</span>
                 <button type="button" class="btn prog-stage-exit">✕ Exit stage</button>
               </div>
-              <div class="prog-chips">${chips}${allChip}<button type="button" class="btn prog-edit-toggle" title="Fix this section's bars or note positions">✎ Edit</button><button type="button" class="btn prog-track-toggle" title="Play along with a YouTube backing track">🎵 Track</button><button type="button" class="btn prog-stage-btn" title="Big full-screen view for the stage">⛶ Stage</button></div>
+              <div class="prog-chips">${chips}${allChip}<button type="button" class="btn prog-form-toggle" title="Set the order of the parts, repeats and pauses">🧩 Form</button><button type="button" class="btn prog-edit-toggle" title="Fix this section's bars or note positions">✎ Edit</button><button type="button" class="btn prog-track-toggle" title="Play along with a YouTube backing track">🎵 Track</button><button type="button" class="btn prog-stage-btn" title="Big full-screen view for the stage">⛶ Stage</button></div>
+              <div class="prog-form" hidden>
+                <div class="modal-sub"><b>Song form:</b> one line per part, in the order it is played. Add <b>x2</b> to repeat a part, or add a line like <b>Pause 2 bars</b>. Tap a name below to add it.</div>
+                <div class="pf-adds"></div>
+                <textarea class="prog-edit-text pf-text" rows="6" spellcheck="false"></textarea>
+                <div class="prog-edit-msg pf-msg"></div>
+                <div class="prog-transport">
+                  <button type="button" class="btn btn-primary pf-apply">Apply</button>
+                  <button type="button" class="btn pf-reset" title="Back to the song's own form (or each part once)">Reset to default</button>
+                  <button type="button" class="btn pf-done">Done</button>
+                </div>
+              </div>
               <div class="prog-edit" hidden>
                 <div class="modal-sub">One section at a time. <b>|</b> splits bars, <b>(x2)</b> repeats everything written before it, <b>(2 bars)</b> holds the last bar, <b>rest</b> = sit out.</div>
                 <textarea class="prog-edit-text" rows="3" spellcheck="false"></textarea>
@@ -3586,8 +3633,8 @@ E|-----------------|-1---1---1---1---|`
           const tt = buildTrackTimeline(songId);
           if (tt) return tt.tl;
         }
-        const choice = panel.dataset.sec === "all" ? "all" : Number(panel.dataset.sec);
-        return buildTimeline(song, getSections(song), choice);
+        if (panel.dataset.sec === "all") return buildTimeline(song, formSections(song), "all");
+        return buildTimeline(song, getSections(song), Number(panel.dataset.sec));
       }
 
       function posText(ev) {
@@ -3627,7 +3674,7 @@ E|-----------------|-1---1---1---1---|`
 
       function renderBarStrip(panel, tl) {
         panel.querySelector(".prog-bars").innerHTML = tl.bars
-          .map((b, i) => `<div class="prog-bar${b.rest ? " rest" : ""}" data-bar="${i}"><small>${i + 1}</small>${b.rest ? "rest" : b.chords.map((c, ci) => `<span class="pc${tl.events.some((ev) => ev.bar === i && ev.ci === ci && ev.custom) ? " custom" : ""}" data-ci="${ci}">${c}</span>`).join(" ")}</div>`)
+          .map((b, i) => `<div class="prog-bar${b.rest ? " rest" : ""}${i === 0 || tl.bars[i - 1].section !== b.section || tl.bars[i - 1].secBar > b.secBar ? " sec-start" : ""}" data-bar="${i}"><small>${i + 1}${i === 0 || tl.bars[i - 1].section !== b.section || tl.bars[i - 1].secBar > b.secBar ? `<b>${b.section}</b>` : ""}</small>${b.rest ? "rest" : b.chords.map((c, ci) => `<span class="pc${tl.events.some((ev) => ev.bar === i && ev.ci === ci && ev.custom) ? " custom" : ""}" data-ci="${ci}">${c}</span>`).join(" ")}</div>`)
           .join("");
       }
 
@@ -3767,7 +3814,7 @@ E|-----------------|-1---1---1---1---|`
       panel.querySelector(".px-pos").textContent = nextEv ? `${posText(nextEv)} • in ${beatsUntil} beat${beatsUntil === 1 ? "" : "s"}` : " ";
       if (changed) setNeckMarkers(panel, nowEv, nextEv);
       setBeatDots(panel, beatInBar);
-      panel.querySelector(".pg-status").textContent = `Bar ${barIdx + 1} / ${tl.bars.length}  •  beat ${beatInBar + 1}`;
+      panel.querySelector(".pg-status").textContent = `Bar ${barIdx + 1} / ${tl.bars.length}  •  beat ${beatInBar + 1}${tl.bars[barIdx] && tl.bars[barIdx].section ? "  •  " + tl.bars[barIdx].section : ""}`;
       panel.querySelectorAll(".prog-bar").forEach((el) => el.classList.toggle("active", Number(el.dataset.bar) === barIdx));
       updateNextSong(panel, songId, barIdx === tl.bars.length - 1);
 
@@ -4410,7 +4457,7 @@ E|-----------------|-1---1---1---1---|`
         try {
           const data = JSON.parse(backupText.value);
           if (!data || data.app !== "bass-gig-guide") throw new Error("not a backup");
-          Object.assign(store, { order: [], hidden: [], notes: {}, bpm: {}, edits: {}, sync: {}, ytMute: false, ytHide: false, countIn: 8 });
+          Object.assign(store, { order: [], hidden: [], notes: {}, bpm: {}, edits: {}, sync: {}, forms: {}, ytMute: false, ytHide: false, countIn: 8 });
           mergeStore(data);
           saveStore();
           setlistDirty = true;
@@ -4565,6 +4612,8 @@ E|-----------------|-1---1---1---1---|`
         if (problems.length) return { problems };
         const cs = cleanSync(raw.sync);
         if (cs) song.sync = cs;
+        const formRaw = Array.isArray(raw.form) ? raw.form.join("\n") : raw.form;
+        if (typeof formRaw === "string" && formRaw.trim()) song.form = cleanText(formRaw, 900);
 
         const ss = raw.startSpot;
         const goodSpot = ss && NECK_STRINGS.some((x) => x.name === ss.string) && Number.isInteger(ss.fret) && ss.fret >= 0 && ss.fret <= NECK_MAX_FRET;
@@ -4694,6 +4743,8 @@ E|-----------------|-1---1---1---1---|`
             delete copy.src;
             const sy = cleanSync(store.sync[x.id] || x.sync);
             if (sy) copy.sync = sy;
+            const fm = store.forms[x.id] || x.form;
+            if (fm) copy.form = fm;
             return copy;
           })
         };
@@ -5043,6 +5094,7 @@ E|-----------------|-1---1---1---1---|`
     { "label": "Intro / Verse", "seq": "B E | B E | F# | E" },
     { "label": "Chorus", "seq": "E | B | F# | F#" }
   ],
+  "form": ["Intro / Verse", "Chorus", "Intro / Verse", "Chorus x2", "Pause 2 bars", "Chorus"],
   "analysisNotes": "Anything you guessed, simplified or could not read"
 }
 
@@ -5051,6 +5103,7 @@ Rules:
 - In "seq" put one bar between each | and several chords in one bar separated by spaces.
 - Allowed chords: A-G, optional # or b, then optional m, 7, maj7, m7, 6, m6, m11, dim, sus2 or sus4, optional slash bass like C/E. Simplify anything else (add9 -> plain, 9 -> 7) and mention it in analysisNotes.
 - Write repeated bars out in full. If you use (x2), it repeats everything before it in that section.
+- "form" is the order the parts are played in the recording, one entry per part, using exactly the labels from "chords". Add x2 to repeat a part, and "Pause 2 bars" for silence between parts.
 - Use the word rest for a bar where the bass does not play.
 - If the tempo is not on the chart, estimate it and say so in analysisNotes.
 - If something is unreadable, leave it out and say so in analysisNotes. Do not invent chords.`;
@@ -5132,6 +5185,11 @@ Rules:
           return `<b>${c.label}</b> (${bars.length} bars)<code>${barsToText(bars)}</code>`;
         });
         const first = r.song.startCue.pill;
+        if (r.song.form) {
+          const fr = parseForm(r.song, r.song.form);
+          if (fr.errors.length) warnings.push(`form: not understood "${fr.errors.slice(0, 3).join(" | ")}"`);
+          lines.push(`<b>Form</b><code>${r.song.form.split("\n").join(" → ")}</code>`);
+        }
         const noteText = cleanText(raw.analysisNotes, 600);
         aiPreview.innerHTML =
           `<b>${r.song.title}</b> • ${r.song.concertKey} • ${r.song.bpm} BPM • ${r.song.capoLabel}<br>First note: ${first}<br>${lines.join("")}` +
@@ -5605,16 +5663,16 @@ Rules:
           const t = videoNow().t;
           const sy = editSync(songId);
           const bpm = sy.bpm || getSong(songId).bpm;
-          const secs = getSections(getSong(songId));
           let beats = 0;
-          sy.cues = secs.map((sec, i) => {
-            const c = { t: Math.round((t + (beats * 60) / bpm) * 1000) / 1000, sec: i };
-            beats += sec.bars.length * BEATS_PER_BAR;
-            return c;
+          const cues = [];
+          getFormItems(getSong(songId)).forEach((it) => {
+            if (it.type === "sec") cues.push({ t: Math.round((t + (beats * 60) / bpm) * 1000) / 1000, sec: it.sec });
+            beats += it.bars * BEATS_PER_BAR;
           });
+          sy.cues = cues;
           saveStore();
           refreshTrack(songId, panel);
-          trackMsg(panel, `Marked bar 1 at ${fmtT(t)}. Tap ▶ Start to test. If a section drifts, tap its name when it begins.`);
+          trackMsg(panel, `Marked bar 1 at ${fmtT(t)}, following the song form (🧩 Form). Tap ▶ Start to test. If a part drifts, tap its name when it begins.`);
           return;
         }
         const mark = e.target.closest(".yt-mark");
@@ -5703,6 +5761,154 @@ Rules:
           saveStore();
           refreshTrack(songId, card.querySelector(".prog-panel"));
         }
+      });
+
+      /* ----------------------------------------------------------------------
+         7g. SONG FORM (order of parts, repeats and pauses for "Full song")
+         ---------------------------------------------------------------------- */
+      function formTextFor(song) {
+        return store.forms[song.id] || song.form || "";
+      }
+
+      function defaultFormText(song) {
+        return getSections(song)
+          .map((x) => x.label)
+          .join("\n");
+      }
+
+      function findSectionIndex(secs, label) {
+        const l = label.toLowerCase();
+        let i = secs.findIndex((x) => x.label.toLowerCase() === l);
+        if (i >= 0) return i;
+        const c = secs.map((x, k) => ({ x, k })).filter((o) => o.x.label.toLowerCase().includes(l) || l.includes(o.x.label.toLowerCase()));
+        return c.length === 1 ? c[0].k : -1;
+      }
+
+      function parseForm(song, text) {
+        const secs = getSections(song);
+        const items = [];
+        const errors = [];
+        String(text || "")
+          .split(/\n|;/)
+          .map((x) => x.trim())
+          .filter(Boolean)
+          .forEach((line) => {
+            const pm = /^(?:pause|rest)(?:\s+(\d+))?(?:\s*bars?)?(?:\s*(?:x|×)\s*(\d+))?$/i.exec(line);
+            if (pm) {
+              const n = Math.min(64, Math.max(1, parseInt(pm[1] || "1", 10)));
+              const rep = Math.min(16, Math.max(1, parseInt(pm[2] || "1", 10)));
+              for (let r = 0; r < rep; r++) items.push({ type: "pause", bars: n });
+              return;
+            }
+            let label = line;
+            let rep = 1;
+            const m = /^(.*?)\s*(?:x|×)\s*(\d+)$/i.exec(line);
+            if (m) {
+              label = m[1].trim();
+              rep = Math.min(16, Math.max(1, parseInt(m[2], 10)));
+            }
+            const idx = findSectionIndex(secs, label);
+            if (idx < 0) {
+              errors.push(line);
+              return;
+            }
+            for (let r = 0; r < rep; r++) items.push({ type: "sec", sec: idx, label: secs[idx].label, bars: secs[idx].bars.length });
+          });
+        return { items, errors };
+      }
+
+      function getFormItems(song) {
+        const text = formTextFor(song);
+        if (text.trim()) {
+          const r = parseForm(song, text);
+          if (r.items.length) return r.items;
+        }
+        return getSections(song).map((x, i) => ({ type: "sec", sec: i, label: x.label, bars: x.bars.length }));
+      }
+
+      function formSections(song) {
+        const secs = getSections(song);
+        return getFormItems(song).map((it) =>
+          it.type === "sec" ? secs[it.sec] : { label: "Pause", edit: null, bars: Array.from({ length: it.bars }, () => ({ chords: [], rest: true })) }
+        );
+      }
+
+      function openForm(songId, panel) {
+        const song = getSong(songId);
+        if (prog.running) stopProgression();
+        closeEdit(panel);
+        panel.dataset.sec = "all";
+        panel.querySelectorAll(".prog-chip").forEach((c) => c.classList.toggle("btn-primary", c.dataset.sec === "all"));
+        panel.querySelector(".pf-text").value = formTextFor(song) || defaultFormText(song);
+        panel.querySelector(".pf-adds").innerHTML =
+          getSections(song)
+            .map((x) => `<button type="button" class="btn pf-add" data-line="${x.label}">+ ${x.label}</button>`)
+            .join("") + `<button type="button" class="btn pf-add" data-line="Pause 2 bars">+ Pause</button>`;
+        panel.querySelector(".pf-msg").textContent = "";
+        panel.querySelector(".prog-form").hidden = false;
+        renderProgIdle(songId);
+      }
+
+      function closeForm(panel) {
+        const f = panel.querySelector(".prog-form");
+        if (f) f.hidden = true;
+      }
+
+      songsContainer.addEventListener("click", (e) => {
+        const card = e.target.closest(".song-card");
+        if (!card) return;
+        const songId = Number(card.dataset.songId);
+        const panel = card.querySelector(".prog-panel");
+        if (e.target.closest(".prog-form-toggle")) {
+          if (panel.querySelector(".prog-form").hidden) openForm(songId, panel);
+          else closeForm(panel);
+          return;
+        }
+        if (!e.target.closest(".prog-form")) return;
+        const msg = panel.querySelector(".pf-msg");
+        const ta = panel.querySelector(".pf-text");
+        const add = e.target.closest(".pf-add");
+        if (add) {
+          ta.value = ta.value.replace(/\s+$/, "") + (ta.value.trim() ? "\n" : "") + add.dataset.line;
+          return;
+        }
+        if (e.target.closest(".pf-apply")) {
+          const song = getSong(songId);
+          const r = parseForm(song, ta.value);
+          if (r.errors.length) {
+            msg.textContent = `Not understood: ${r.errors.slice(0, 3).join(" | ")}. Use the part names, with x2 to repeat, or "Pause 2 bars".`;
+            return;
+          }
+          if (!r.items.length) {
+            msg.textContent = "Add at least one part.";
+            return;
+          }
+          const normalized = ta.value
+            .split(/\n|;/)
+            .map((x) => x.trim())
+            .filter(Boolean)
+            .join("\n");
+          if (normalized === defaultFormText(song)) delete store.forms[songId];
+          else store.forms[songId] = normalized;
+          saveStore();
+          if (prog.running) stopProgression();
+          panel.dataset.sec = "all";
+          renderProgIdle(songId);
+          const tl = panelTimeline(songId);
+          msg.textContent = `Saved: ${r.items.length} part${r.items.length === 1 ? "" : "s"}, ${tl.bars.length} bars in total.`;
+          return;
+        }
+        if (e.target.closest(".pf-reset")) {
+          delete store.forms[songId];
+          saveStore();
+          const sg = getSong(songId);
+          ta.value = formTextFor(sg) || defaultFormText(sg);
+          if (prog.running) stopProgression();
+          renderProgIdle(songId);
+          msg.textContent = sg.form ? "Back to the form that came with this song." : "Back to each part once, in the written order.";
+          return;
+        }
+        if (e.target.closest(".pf-done")) closeForm(panel);
       });
 
       /* ----------------------------------------------------------------------
