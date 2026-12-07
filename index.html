@@ -2505,7 +2505,7 @@ E|-----------------|-1---1---1---1---|`
          3b. SAVED DATA (setlist order, notes, tempos, edited chords) + SETLIST HELPERS
          ---------------------------------------------------------------------- */
       const STORE_KEY = "bassGigGuideData";
-      const store = { order: [], hidden: [], notes: {}, bpm: {}, edits: {}, sync: {}, awake: false, ytMute: false, ytHide: false, countIn: 8, forms: {}, progView: "neck", slideMode: "scroll" };
+      const store = { order: [], hidden: [], notes: {}, bpm: {}, edits: {}, sync: {}, awake: false, ytMute: false, ytHide: false, countIn: 8, forms: {}, progView: "neck", slideMode: "scroll", startSpot: {} };
       let storageWarned = false;
 
       function loadStore() {
@@ -2523,7 +2523,7 @@ E|-----------------|-1---1---1---1---|`
         if (!data || typeof data !== "object") return false;
         if (Array.isArray(data.order)) store.order = data.order.map(Number).filter(Number.isFinite);
         if (Array.isArray(data.hidden)) store.hidden = data.hidden.map(Number).filter(Number.isFinite);
-        ["notes", "bpm", "edits", "sync", "forms"].forEach((k) => {
+        ["notes", "bpm", "edits", "sync", "forms", "startSpot"].forEach((k) => {
           if (data[k] && typeof data[k] === "object" && !Array.isArray(data[k])) store[k] = data[k];
         });
         if (typeof data.awake === "boolean") store.awake = data.awake;
@@ -3497,6 +3497,8 @@ E|-----------------|-1---1---1---1---|`
             bars.push({ chords: b.chords, rest: Boolean(b.rest), section: sec.label, secBar: i, ovr: sec.edit && sec.edit.pos ? sec.edit.pos : null })
           )
         );
+        const forced = store.startSpot && store.startSpot[song.id];
+        let firstDone = false;
         let prev = { string: song.startSpot.string, fret: song.startSpot.fret };
         const events = [];
         bars.forEach((bar, bi) => {
@@ -3511,7 +3513,12 @@ E|-----------------|-1---1---1---1---|`
             const pc = ch.bass ? ch.bass.pc : ch.rootPc;
             const noteName = ch.bass ? ch.bass.name : ch.rootName;
             const o = bar.ovr && bar.ovr[bar.secBar + ":" + ci];
-            const pos = o && o.chord === sym ? { string: o.string, fret: o.fret } : pickPosition(pc, prev);
+            let pos = o && o.chord === sym ? { string: o.string, fret: o.fret } : pickPosition(pc, prev);
+            if (!firstDone) {
+              firstDone = true;
+              const fs = forced && NECK_STRINGS.find((x) => x.name === forced.string);
+              if (fs && (fs.pc + forced.fret) % 12 === pc) pos = { string: forced.string, fret: forced.fret };
+            }
             prev = pos;
             events.push({ beat: bi * BEATS_PER_BAR + Math.floor((ci * BEATS_PER_BAR) / n), bar: bi, ci, chord: sym, noteName, pos, custom: Boolean(o && o.chord === sym) });
           });
@@ -3626,6 +3633,7 @@ E|-----------------|-1---1---1---1---|`
                 <button type="button" class="btn prog-speed-btn" data-speed="0.75">75%</button>
                 <button type="button" class="btn prog-speed-btn" data-speed="1">100%</button>
                 <button type="button" class="btn prog-bpm-reset" title="Back to the song's original BPM">↺ ${song.bpm}</button>
+                <span class="prog-bpm-ctl" title="Move the note the song starts on, and the line follows"><button type="button" class="btn prog-start-dn" aria-label="Start lower">▼</button><span class="prog-start-lab">Start <b class="prog-start-val">–</b></span><button type="button" class="btn prog-start-up" aria-label="Start higher">▲</button><button type="button" class="btn prog-start-reset" aria-label="Automatic start" title="Automatic start note">↺</button></span>
                 <label class="yt-lab">Count-in <select class="yt-num prog-countin" aria-label="Count-in beats"><option value="2">2</option><option value="4">4</option><option value="8">8</option><option value="12">12</option></select> beats</label>
               </div>
               <div class="prog-now-next">
@@ -3945,6 +3953,8 @@ E|-----------------|-1---1---1---1---|`
         setBeatDots(panel, -1);
         setNeckMarkers(panel, null, first);
         slideIdle(panel);
+        const sv = panel.querySelector(".prog-start-val");
+        if (sv) sv.textContent = first ? `${first.pos.string}-${first.pos.fret}${store.startSpot[songId] ? " ✎" : ""}` : "–";
         updateNextSong(panel, songId, false);
         if (panel.classList.contains("editing")) {
           showEditSelection(panel);
@@ -4142,6 +4152,40 @@ E|-----------------|-1---1---1---1---|`
 
         if (e.target.closest(".prog-view-btn")) {
           setProgView(panel, store.progView === "slide" ? "neck" : "slide");
+          return;
+        }
+        const stBtn = e.target.closest(".prog-start-up, .prog-start-dn, .prog-start-reset");
+        if (stBtn) {
+          if (prog.running) stopProgression();
+          if (stBtn.classList.contains("prog-start-reset")) {
+            delete store.startSpot[songId];
+            saveStore();
+            renderProgIdle(songId, "Start note is automatic again.");
+            return;
+          }
+          const tlS = panelTimeline(songId);
+          const f0 = tlS.events.find((x) => !x.rest);
+          if (!f0) return;
+          const chS = parseChord(f0.chord);
+          const pcS = chS.bass ? chS.bass.pc : chS.rootPc;
+          const cs = [];
+          NECK_STRINGS.forEach((st) => {
+            for (let f = 0; f <= NECK_MAX_FRET; f++) if ((st.pc + f) % 12 === pcS) cs.push({ string: st.name, fret: f, hz: st.hz * Math.pow(2, f / 12) });
+          });
+          cs.sort((a, b) => a.hz - b.hz);
+          const curI = cs.findIndex((c) => c.string === f0.pos.string && c.fret === f0.pos.fret);
+          const up = stBtn.classList.contains("prog-start-up");
+          let ni = curI + (up ? 1 : -1);
+          // skip spots at the same pitch (e.g. E-5 and A-0) when stepping
+          while (ni >= 0 && ni < cs.length && Math.abs(cs[ni].hz - cs[curI].hz) < 0.5) ni += up ? 1 : -1;
+          if (ni < 0 || ni >= cs.length) {
+            renderProgIdle(songId, up ? "That's the highest spot on the neck for this note." : "That's the lowest spot on the neck for this note.");
+            return;
+          }
+          store.startSpot[songId] = { string: cs[ni].string, fret: cs[ni].fret };
+          saveStore();
+          renderProgIdle(songId, `Starts on ${cs[ni].string} string, fret ${cs[ni].fret}`);
+          if (!prog.muted) playToneSequence([cs[ni].hz], 0.5);
           return;
         }
         const nsNote = e.target.closest(".ns-note:not(.rest)");
@@ -4716,7 +4760,7 @@ E|-----------------|-1---1---1---1---|`
         try {
           const data = JSON.parse(backupText.value);
           if (!data || data.app !== "bass-gig-guide") throw new Error("not a backup");
-          Object.assign(store, { order: [], hidden: [], notes: {}, bpm: {}, edits: {}, sync: {}, forms: {}, ytMute: false, ytHide: false, countIn: 8, progView: "neck", slideMode: "scroll" });
+          Object.assign(store, { order: [], hidden: [], notes: {}, bpm: {}, edits: {}, sync: {}, forms: {}, ytMute: false, ytHide: false, countIn: 8, progView: "neck", slideMode: "scroll", startSpot: {} });
           mergeStore(data);
           saveStore();
           setlistDirty = true;
