@@ -1242,6 +1242,72 @@
       border-style: dashed;
     }
 
+    .prog-box {
+      position: relative;
+    }
+
+    .prog-len {
+      position: absolute;
+      top: 6px;
+      right: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1;
+      text-align: center;
+    }
+
+    .prog-len span {
+      font-size: 3rem;
+      font-weight: 900;
+      color: var(--accent-green);
+    }
+
+    .prog-now .prog-chord,
+    .prog-now .prog-pos {
+      margin-right: 3.4rem;
+    }
+
+    .prog-next .prog-chord,
+    .prog-next .prog-pos {
+      margin-right: 2.4rem;
+    }
+
+    .prog-panel.stage .prog-now .prog-chord,
+    .prog-panel.stage .prog-now .prog-pos {
+      margin-right: clamp(5rem, 17vw, 12rem);
+    }
+
+    .prog-panel.stage .prog-next .prog-chord,
+    .prog-panel.stage .prog-next .prog-pos {
+      margin-right: clamp(3rem, 9vw, 6.5rem);
+    }
+
+    .prog-len small {
+      margin-top: 2px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .prog-len-next span {
+      font-size: 1.8rem;
+      color: var(--accent-amber);
+    }
+
+    .prog-panel.stage .prog-len span {
+      font-size: clamp(4rem, 16vw, 11rem);
+    }
+
+    .prog-panel.stage .prog-len-next span {
+      font-size: clamp(2.5rem, 8vw, 6rem);
+    }
+
+    .prog-panel.stage .prog-len small {
+      font-size: 1rem;
+    }
+
     .prog-box-label {
       font-size: 0.7rem;
       font-weight: 800;
@@ -3348,7 +3414,11 @@ E|-----------------|-1---1---1---1---|`
             events.push({ beat: bi * BEATS_PER_BAR + Math.floor((ci * BEATS_PER_BAR) / n), bar: bi, ci, chord: sym, noteName, pos, custom: Boolean(o && o.chord === sym) });
           });
         });
-        return { bars, events, totalBeats: bars.length * BEATS_PER_BAR };
+        const totalBeats = bars.length * BEATS_PER_BAR;
+        events.forEach((ev, i) => {
+          ev.len = (i + 1 < events.length ? events[i + 1].beat : totalBeats) - ev.beat;
+        });
+        return { bars, events, totalBeats };
       }
 
       function buildProgNeckHtml() {
@@ -3445,8 +3515,8 @@ E|-----------------|-1---1---1---1---|`
                 <label class="yt-lab">Count-in <select class="yt-num prog-countin" aria-label="Count-in beats"><option value="2">2</option><option value="4">4</option><option value="8">8</option><option value="12">12</option></select> beats</label>
               </div>
               <div class="prog-now-next">
-                <div class="prog-box prog-now"><div class="prog-box-label">NOW</div><div class="prog-chord pn-chord">–</div><div class="prog-pos pn-pos">&nbsp;</div></div>
-                <div class="prog-box prog-next"><div class="prog-box-label">NEXT</div><div class="prog-chord px-chord">–</div><div class="prog-pos px-pos">&nbsp;</div></div>
+                <div class="prog-box prog-now"><div class="prog-len" title="How many beats this note lasts"><span class="pn-len">–</span><small class="pn-len-sub">beats</small></div><div class="prog-box-label">NOW</div><div class="prog-chord pn-chord">–</div><div class="prog-pos pn-pos">&nbsp;</div></div>
+                <div class="prog-box prog-next"><div class="prog-len prog-len-next" title="How many beats the next note lasts"><span class="px-len">–</span><small>beats</small></div><div class="prog-box-label">NEXT</div><div class="prog-chord px-chord">–</div><div class="prog-pos px-pos">&nbsp;</div></div>
                 <div class="prog-beat-row"><span class="pg-dot"></span><span class="pg-dot"></span><span class="pg-dot"></span><span class="pg-dot"></span><span class="pg-status"></span></div>
               </div>
               ${buildProgNeckHtml()}
@@ -3575,6 +3645,9 @@ E|-----------------|-1---1---1---1---|`
         renderBarStrip(panel, tl);
         panel.querySelector(".pn-chord").textContent = "–";
         panel.querySelector(".pn-pos").textContent = " ";
+        panel.querySelector(".pn-len").textContent = "–";
+        panel.querySelector(".pn-len-sub").textContent = "beats";
+        panel.querySelector(".px-len").textContent = first ? first.len : "–";
         panel.querySelector(".px-chord").textContent = first ? first.chord : "–";
         panel.querySelector(".px-pos").textContent = first ? posText(first) : " ";
         panel.querySelector(".pg-status").textContent = statusText || `${tl.bars.length} bars • tap Start, or tap a bar to start there`;
@@ -3658,6 +3731,9 @@ E|-----------------|-1---1---1---1---|`
 
       panel.querySelector(".pn-chord").textContent = nowEv ? (nowEv.rest ? "REST" : nowEv.chord) : "–";
       panel.querySelector(".pn-pos").textContent = posText(nowEv);
+      panel.querySelector(".pn-len").textContent = nowEv ? nowEv.len : "–";
+      panel.querySelector(".pn-len-sub").textContent = nowEv ? `beats • now ${Math.min(nowEv.len, b - nowEv.beat + 1)}/${nowEv.len}` : "beats";
+      panel.querySelector(".px-len").textContent = nextEv ? nextEv.len : "–";
       panel.querySelector(".px-chord").textContent = nextEv ? (nextEv.rest ? "REST" : nextEv.chord) : "end";
       panel.querySelector(".px-pos").textContent = nextEv ? `${posText(nextEv)} • in ${beatsUntil} beat${beatsUntil === 1 ? "" : "s"}` : " ";
       if (changed) setNeckMarkers(panel, nowEv, nextEv);
@@ -3731,6 +3807,7 @@ E|-----------------|-1---1---1---1---|`
           prog.timeline.events[0];
         setNeckMarkers(panel, null, first);
         panel.querySelector(".px-chord").textContent = first.rest ? "REST" : first.chord;
+        panel.querySelector(".px-len").textContent = first.len;
         panel.querySelector(".px-pos").textContent = posText(first);
         progTick();
       }
