@@ -3635,7 +3635,7 @@ E|-----------------|-1---1---1---1---|`
               </div>
               ${buildProgNeckHtml()}
               <div class="prog-slide">
-                <div class="ns-top"><span class="ns-help">Notes scroll toward the red line. Green = play now, amber = next, number = beats it lasts.</span><button type="button" class="btn ns-mode" title="Scrolling notes, or whole pages that the line sweeps across">Mode: scroll</button></div>
+                <div class="ns-top"><span class="ns-help">Green = play now, amber = next, number = beats it lasts. Tap a note to move it to another spot on the neck.</span><button type="button" class="btn ns-mode" title="Scrolling notes, or whole pages that the line sweeps across">Mode: scroll</button></div>
                 <div class="ns-viewport"><div class="ns-track"></div><div class="ns-head"></div><div class="ns-labels"></div></div>
               </div>
               <div class="prog-bars"></div>
@@ -4142,6 +4142,35 @@ E|-----------------|-1---1---1---1---|`
 
         if (e.target.closest(".prog-view-btn")) {
           setProgView(panel, store.progView === "slide" ? "neck" : "slide");
+          return;
+        }
+        const nsNote = e.target.closest(".ns-note:not(.rest)");
+        if (nsNote) {
+          if (prog.running) {
+            panel.querySelector(".pg-status").textContent = "Stop first, then tap a note to move it to another spot on the neck.";
+            return;
+          }
+          const tlN = panelTimeline(songId);
+          const ev = tlN.events[Number(nsNote.dataset.i)];
+          if (!ev || ev.rest) return;
+          const ch = parseChord(ev.chord);
+          const pc = ch.bass ? ch.bass.pc : ch.rootPc;
+          const cands = [];
+          NECK_STRINGS.forEach((st) => {
+            for (let f = 0; f <= NECK_MAX_FRET; f++) if ((st.pc + f) % 12 === pc) cands.push({ string: st.name, fret: f, hz: st.hz * Math.pow(2, f / 12) });
+          });
+          cands.sort((a, b) => a.hz - b.hz);
+          let ix = cands.findIndex((c) => c.string === ev.pos.string && c.fret === ev.pos.fret);
+          const pick = cands[(ix + 1) % cands.length];
+          const bar = tlN.bars[ev.bar];
+          const sec = getSections(getSong(songId)).find((x) => x.label === bar.section);
+          if (!pick || !sec) return;
+          const ed = sectionEdit(songId, sec.label, true);
+          if (!ed.text) ed.text = barsToText(sec.bars);
+          ed.pos[bar.secBar + ":" + ev.ci] = { string: pick.string, fret: pick.fret, chord: ev.chord };
+          saveStore();
+          renderProgIdle(songId, `${ev.chord} → ${pick.string} string, fret ${pick.fret}. Tap again for the next spot.`);
+          if (!prog.muted) playToneSequence([pick.hz], 0.5);
           return;
         }
         if (e.target.closest(".ns-mode")) {
