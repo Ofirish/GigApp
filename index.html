@@ -1035,6 +1035,35 @@
       padding: 4px 8px;
     }
 
+    .sl-grip {
+      flex-shrink: 0;
+      min-width: 40px;
+      min-height: 40px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      color: var(--text-secondary);
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      border-radius: 8px;
+    }
+
+    .sl-row.dragging {
+      background-color: var(--bg-tab);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+      border-radius: 8px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .sl-row.dragging .sl-grip {
+      cursor: grabbing;
+      color: var(--accent-primary);
+    }
+
     .sl-num {
       min-width: 26px;
       text-align: center;
@@ -2243,7 +2272,7 @@
       <div class="modal-head">
         <div>
           <h2 class="modal-title" id="setlistTitle">Tonight's setlist</h2>
-          <div class="modal-sub">Use ▲ ▼ to reorder. Untick a song to hide it from tonight's list.</div>
+          <div class="modal-sub">Drag a song by its ⠿ handle to reorder (▲ ▼ also work). Untick a song to hide it from tonight's list.</div>
         </div>
         <div style="display:flex; gap:6px; flex-shrink:0;">
           <button id="setlistReset" class="btn" type="button">Reset order</button>
@@ -4203,6 +4232,7 @@ E|-----------------|-1---1---1---1---|`
             if (!off) visibleCount++;
             const label = song.hebrew ? `${song.title} (${song.hebrew})` : song.title;
             return `<div class="sl-row${off ? " off" : ""}" data-id="${id}">
+              <span class="sl-grip" title="Drag to reorder" aria-label="Drag to reorder">⠿</span>
               <button type="button" class="btn sl-up" ${i === 0 ? "disabled" : ""} aria-label="Move up">▲</button>
               <button type="button" class="btn sl-down" ${i === ids.length - 1 ? "disabled" : ""} aria-label="Move down">▼</button>
               <span class="sl-num">${off ? "–" : visibleCount}</span>
@@ -4274,6 +4304,72 @@ E|-----------------|-1---1---1---1---|`
         saveStore();
         setlistDirty = true;
         renderSetlistRows();
+      });
+
+      // Drag a song by its ⠿ handle to reorder (mouse, finger or pen)
+      let drag = null;
+
+      function renumberRows() {
+        let n = 0;
+        setlistRows.querySelectorAll(".sl-row").forEach((r) => {
+          const off = r.classList.contains("off");
+          r.querySelector(".sl-num").textContent = off ? "–" : ++n;
+        });
+      }
+
+      setlistRows.addEventListener("pointerdown", (e) => {
+        const grip = e.target.closest(".sl-grip");
+        if (!grip) return;
+        e.preventDefault();
+        drag = { row: grip.closest(".sl-row"), id: e.pointerId };
+        drag.row.classList.add("dragging");
+        try {
+          setlistRows.setPointerCapture(e.pointerId);
+        } catch (err) {
+          /* older browsers: window listeners below still work */
+        }
+      });
+
+      function dragMove(e) {
+        if (!drag) return;
+        const y = e.clientY;
+        const others = [...setlistRows.querySelectorAll(".sl-row")].filter((r) => r !== drag.row);
+        let before = null;
+        for (const r of others) {
+          const rect = r.getBoundingClientRect();
+          if (y < rect.top + rect.height / 2) {
+            before = r;
+            break;
+          }
+        }
+        if (before) {
+          if (drag.row.nextElementSibling !== before) setlistRows.insertBefore(drag.row, before);
+        } else if (setlistRows.lastElementChild !== drag.row) {
+          setlistRows.appendChild(drag.row);
+        }
+        renumberRows();
+        const card = setlistModal.querySelector(".modal-card");
+        const cr = card.getBoundingClientRect();
+        if (y < cr.top + 60) card.scrollTop -= 14;
+        else if (y > cr.bottom - 60) card.scrollTop += 14;
+      }
+
+      function dragEnd() {
+        if (!drag) return;
+        drag.row.classList.remove("dragging");
+        const ids = [...setlistRows.querySelectorAll(".sl-row")].map((r) => Number(r.dataset.id));
+        drag = null;
+        store.order = ids;
+        saveStore();
+        setlistDirty = true;
+        renderSetlistRows();
+      }
+
+      setlistRows.addEventListener("pointermove", dragMove);
+      setlistRows.addEventListener("pointerup", dragEnd);
+      setlistRows.addEventListener("pointercancel", dragEnd);
+      setlistRows.addEventListener("lostpointercapture", () => {
+        if (drag) dragEnd();
       });
 
       document.getElementById("editSetlistBtn").addEventListener("click", () => {
