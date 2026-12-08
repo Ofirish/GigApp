@@ -1666,11 +1666,7 @@
       display: none;
     }
 
-    .prog-panel.stage .yt-controls,
-    .prog-panel.stage .yt-linkrow,
-    .prog-panel.stage .yt-msg {
-      display: none;
-    }
+    .prog-panel.stage .prog-track { max-height: 38vh; overflow-y: auto; }
 
     .prog-panel.stage .prog-track {
       border: none;
@@ -1741,13 +1737,15 @@
       background-color: var(--bg-app);
     }
 
-    .prog-panel.stage .prog-chips,
     .prog-panel.stage .prog-edit,
     .prog-panel.stage .prog-edit-toggle,
+    .prog-panel.stage .prog-form-toggle,
     .prog-panel.stage .prog-stage-btn,
     .prog-panel.stage .prog-speed-btn {
       display: none;
     }
+    .prog-panel.stage .prog-chips { margin-bottom: 4px; gap: 6px; }
+    .prog-panel.stage .prog-chips .btn { min-height: 34px; padding: 0 10px; font-size: 0.85rem; }
 
     .prog-panel.stage .prog-now-next {
       grid-template-columns: 3fr 2fr;
@@ -1839,9 +1837,11 @@
     .prog-panel.stage .ns-note .nf { font-size: 1.6rem; }
     .prog-panel.stage .ns-note .nl { font-size: 0.8rem; }
     .prog-panel.stage .prog-slide { margin: 4px 0; }
-    @media (max-height: 560px) {
-      .prog-panel.stage .prog-nextsong { display: none; }
-      .prog-panel.stage .prog-len small { display: none; }
+    @media (max-height: 600px) {
+      .prog-panel.stage .prog-now .prog-chord { font-size: clamp(2rem, min(12vw, 10vh), 5rem); }
+      .prog-panel.stage .prog-len span { font-size: clamp(2rem, min(8vw, 9vh), 4rem); }
+      .prog-panel.stage .prog-nextsong { margin-top: 4px; padding: 4px 8px; font-size: 0.8rem; }
+      .prog-panel.stage .prog-len small { font-size: 0.7rem; }
     }
 
     @media print {
@@ -2170,6 +2170,7 @@
     .tr-step { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 10px 0; }
     .tr-step .btn { min-height: 52px; min-width: 76px; font-size: 1.1rem; font-weight: 800; }
     .tr-now { text-align: center; font-size: 1.5rem; font-weight: 800; }
+    .app-version { font-weight: 800; color: var(--accent-amber); margin-left: 4px; }
   </style>
 </head>
 <body>
@@ -2187,7 +2188,7 @@
         </svg>
         <span class="btn-label-desktop" id="setlistCountLabel">Setlist</span>
       </button>
-      <h1 class="brand-title">Bass Gig Guide <span class="brand-sub">• Concert Pitch</span></h1>
+      <h1 class="brand-title">Bass Gig Guide <span class="brand-sub">• Concert Pitch <span id="appVersion" class="app-version">v2.1</span></span></h1>
     </div>
 
     <div class="header-controls">
