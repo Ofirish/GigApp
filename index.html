@@ -5569,7 +5569,7 @@ E|-----------------|-1---1---1---1---|`
             const ids = sl.order.map(Number).filter((id) => Number.isFinite(id) && SONGS.some((x) => x.id === id));
             // the file's order first, then anything else (the demo, your own songs) as before
             store.order = ids.concat(store.order.filter((id) => !ids.includes(id)));
-            if (Array.isArray(sl.hidden)) store.hidden = sl.hidden.map(Number).filter((id) => ids.includes(id));
+            if (Array.isArray(sl.hidden)) store.hidden = store.hidden.filter((id) => !ids.includes(id)).concat(sl.hidden.map(Number).filter((id) => ids.includes(id)));
             saveStore();
           } else if (Array.isArray(list)) {
             const ids = res.added.map((x) => x.id);
