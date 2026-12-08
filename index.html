@@ -2089,6 +2089,9 @@
     }
 
     /* ---- Neck slide view ---- */
+    .prog-pause { display: none; }
+    .prog-panel.running .prog-pause { display: inline-flex; }
+    .prog-panel.paused .prog-pause { background: var(--accent-amber-bg); border-color: var(--accent-amber); }
     .prog-slide { display: none; margin: 10px 0; }
     .prog-panel.view-slide .prog-slide { display: block; }
     .prog-panel.view-slide .prog-neck { display: none; }
@@ -3642,6 +3645,7 @@ E|-----------------|-1---1---1---1---|`
               </div>
               <div class="prog-transport">
                 <button type="button" class="btn btn-primary prog-play">▶ Start</button>
+                <button type="button" class="btn prog-pause" title="Freeze everything so you can practise a part, then carry on from the same spot">⏸ Pause</button>
                 <button type="button" class="btn prog-mute" title="Bass note sound on / off">🔊 Notes</button>
                 <button type="button" class="btn prog-metro" title="Metronome on / off">🥁</button>
                 <input type="range" class="prog-metro-vol" min="0" max="100" step="5" value="60" aria-label="Metronome volume" title="Metronome volume">
@@ -3690,6 +3694,8 @@ E|-----------------|-1---1---1---1---|`
         startBeat: 0,
         loop: true,
         track: false,
+        paused: false,
+        pausedRem: 0,
         lastKey: ""
       };
 
@@ -4195,6 +4201,8 @@ E|-----------------|-1---1---1---1---|`
         panel.querySelector(".pg-status").textContent = statusText || `${tl.bars.length} bars • tap Start, or tap a bar to start there`;
         panel.querySelector(".prog-play").textContent = "▶ Start";
         panel.querySelector(".prog-play").classList.add("btn-primary");
+        panel.classList.remove("running", "paused");
+        panel.querySelector(".prog-pause").textContent = "⏸ Pause";
         setBeatDots(panel, -1);
         setNeckMarkers(panel, null, first);
         slideIdle(panel);
@@ -4333,8 +4341,77 @@ E|-----------------|-1---1---1---1---|`
         prog.timer = setTimeout(progTick, Math.max(0, prog.nextAt - performance.now()));
       }
 
+
+      /* ---- Pause / resume (practise a part) ---- */
+      function slidePosNow(panel) {
+        const a = panel._anchor;
+        if (!a) return 0;
+        return a.beat + (a.live ? Math.min(1, Math.max(0, (performance.now() - a.perf) / a.beatMs)) : 0);
+      }
+
+      function pauseProgression() {
+        if (!prog.running || prog.paused) return;
+        const panel = getProgPanel(prog.songId);
+        prog.paused = true;
+        const now = performance.now();
+        const pos = slidePosNow(panel);
+        if (panel._anchor) panel._anchor = { beat: pos, perf: now, beatMs: panel._anchor.beatMs, live: false, lead: panel._anchor.lead };
+        if (prog.track) {
+          if (track.phase === "countin") {
+            clearTimeout(track.timer);
+            track.pausedRem = Math.max(0, track.nextAt - now);
+          } else {
+            try {
+              track.player.pauseVideo();
+            } catch (err) {
+              /* ignore */
+            }
+          }
+        } else {
+          clearTimeout(prog.timer);
+          prog.timer = null;
+          prog.pausedRem = Math.max(0, prog.nextAt - now);
+        }
+        panel.classList.add("paused");
+        panel.querySelector(".prog-pause").textContent = "▶ Resume";
+        panel.querySelector(".pg-status").textContent = "⏸ Paused. Tap Resume to carry on from here.";
+        updateWakeLock();
+        updateSlide(panel);
+      }
+
+      function resumeProgression() {
+        if (!prog.running || !prog.paused) return;
+        const panel = getProgPanel(prog.songId);
+        prog.paused = false;
+        const now = performance.now();
+        const a = panel._anchor;
+        const frac = a ? a.beat - Math.floor(a.beat) : 0;
+        if (prog.track) {
+          if (track.phase === "countin") {
+            track.nextAt = now + track.pausedRem;
+            track.timer = setTimeout(trackCountTick, track.pausedRem);
+          } else {
+            try {
+              track.player.playVideo();
+            } catch (err) {
+              /* ignore */
+            }
+          }
+          if (a) panel._anchor = { beat: a.beat, perf: now, beatMs: trackBeatMs(), live: true, lead: a.lead };
+        } else {
+          prog.nextAt = now + prog.pausedRem;
+          prog.timer = setTimeout(progTick, prog.pausedRem);
+          if (a) panel._anchor = { beat: a.beat, perf: now, beatMs: Math.max(1, prog.pausedRem / Math.max(0.05, 1 - frac)), live: true, lead: a.lead };
+        }
+        panel.classList.remove("paused");
+        panel.querySelector(".prog-pause").textContent = "⏸ Pause";
+        updateWakeLock();
+        ensureSlideLoop();
+      }
+
       function startProgression(songId, startBar) {
         stopProgression();
+        prog.paused = false;
         prog.songId = songId;
         prog.timeline = panelTimeline(songId);
         if (!prog.timeline.events.length) return;
@@ -4349,6 +4426,9 @@ E|-----------------|-1---1---1---1---|`
         renderBarStrip(panel, prog.timeline);
         panel.querySelector(".prog-play").textContent = "⏹ Stop";
         panel.querySelector(".prog-play").classList.remove("btn-primary");
+        panel.classList.add("running");
+        panel.classList.remove("paused");
+        panel.querySelector(".prog-pause").textContent = "⏸ Pause";
         const first =
           prog.timeline.events.find((ev) => ev.beat >= prog.startBeat && !ev.rest) ||
           prog.timeline.events.find((ev) => !ev.rest) ||
@@ -4362,6 +4442,7 @@ E|-----------------|-1---1---1---1---|`
 
       function stopProgression(statusText) {
         stopTrackRun();
+        prog.paused = false;
         const wasId = prog.songId;
         clearTimeout(prog.timer);
         prog.timer = null;
@@ -4395,6 +4476,11 @@ E|-----------------|-1---1---1---1---|`
           return;
         }
 
+        if (e.target.closest(".prog-pause")) {
+          if (prog.paused) resumeProgression();
+          else pauseProgression();
+          return;
+        }
         if (e.target.closest(".prog-view-btn")) {
           setProgView(panel, store.progView === "slide" ? "neck" : "slide");
           return;
@@ -6046,6 +6132,9 @@ Rules:
         renderBarStrip(panel, tt.tl);
         panel.querySelector(".prog-play").textContent = "⏹ Stop";
         panel.querySelector(".prog-play").classList.remove("btn-primary");
+        panel.classList.add("running");
+        panel.classList.remove("paused");
+        panel.querySelector(".prog-pause").textContent = "⏸ Pause";
         try {
           track.player.pauseVideo();
           track.player.seekTo(track.tStart, true);
@@ -6096,6 +6185,10 @@ Rules:
 
       function trackPoll() {
         if (!prog.running || !prog.track || track.phase !== "play") return;
+        if (prog.paused) {
+          track.timer = setTimeout(trackPoll, 200);
+          return;
+        }
         const panel = getProgPanel(prog.songId);
         const v = videoNow();
         if (v.st === 1) track.started = true;
