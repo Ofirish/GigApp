@@ -5369,10 +5369,14 @@ E|-----------------|-1---1---1---1---|`
       }
 
       function songsPayload() {
+        const orderIds = orderedIds().filter((id) => id !== DEMO_ID && SONGS.some((x) => x.id === id && x.src !== "demo"));
+        const byId = new Map(libSongs().map((x) => [x.id, x]));
+        const inOrder = orderIds.map((id) => byId.get(id)).filter(Boolean);
         return {
           app: "bass-gig-guide-songs",
           v: 1,
-          songs: libSongs().map((x) => {
+          setlist: { order: inOrder.map((x) => x.id), hidden: store.hidden.filter((id) => byId.has(id)) },
+          songs: inOrder.map((x) => {
             const copy = Object.assign({}, x);
             delete copy.src;
             const sy = cleanSync(store.sync[x.id] || x.sync);
@@ -5537,7 +5541,7 @@ E|-----------------|-1---1---1---1---|`
         if (!(window.crypto && crypto.subtle)) throw new Error("NOCRYPTO");
       }
 
-      async function loadFromText(text, pass, remember) {
+      async function loadFromText(text, pass, remember, keepOrder) {
         let payload;
         let trimmed = text.trim();
         let parsed = null;
@@ -5559,6 +5563,20 @@ E|-----------------|-1---1---1---1---|`
         if (!list) throw new Error("BADFILE");
         const res = addSongs(list, "band");
         if (!res.added.length) throw new Error("No usable songs in that file.");
+        if (!keepOrder) {
+          const sl = payload && !Array.isArray(payload) && payload.setlist;
+          if (sl && Array.isArray(sl.order)) {
+            const ids = sl.order.map(Number).filter((id) => Number.isFinite(id) && SONGS.some((x) => x.id === id));
+            // the file's order first, then anything else (the demo, your own songs) as before
+            store.order = ids.concat(store.order.filter((id) => !ids.includes(id)));
+            if (Array.isArray(sl.hidden)) store.hidden = sl.hidden.map(Number).filter((id) => ids.includes(id));
+            saveStore();
+          } else if (Array.isArray(list)) {
+            const ids = res.added.map((x) => x.id);
+            store.order = ids.concat(store.order.filter((id) => !ids.includes(id)));
+            saveStore();
+          }
+        }
         if (parsed.kdf && remember) {
           try {
             localStorage.setItem(PASS_KEY, pass);
@@ -5708,7 +5726,7 @@ E|-----------------|-1---1---1---1---|`
           if (!res.ok) return;
           const text = (await res.text()).trim();
           if (revOf(text) === libRev) return;
-          const r = await loadFromText(text, pass, true);
+          const r = await loadFromText(text, pass, true, true);
           showToast(`Band songs updated (${r.added.length}).`);
         } catch (err) {
           /* offline or passphrase changed: keep what we have */
