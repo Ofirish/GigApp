@@ -2123,6 +2123,14 @@
     .prog-panel.stage .ns-labels span { font-size: 1.3rem; }
     .prog-panel.stage .ns-labels { width: 34px; }
     .prog-panel.stage .ns-help { display: none; }
+
+    .nav-key-pill[data-tr] { cursor: pointer; }
+    .nav-key-pill.transposed { outline: 2px solid var(--accent-amber); }
+    .tr-keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0; }
+    .tr-keys .btn { min-height: 48px; font-weight: 800; font-size: 1.05rem; }
+    .tr-step { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 10px 0; }
+    .tr-step .btn { min-height: 52px; min-width: 76px; font-size: 1.1rem; font-weight: 800; }
+    .tr-now { text-align: center; font-size: 1.5rem; font-weight: 800; }
   </style>
 </head>
 <body>
@@ -2365,6 +2373,23 @@
   </div>
 
   <!-- Chord finder modal -->
+  <div id="trModal" class="modal-backdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="trTitle">
+      <div class="modal-head">
+        <div>
+          <h2 class="modal-title" id="trTitle">Transpose</h2>
+          <div class="modal-sub" id="trSub"></div>
+        </div>
+        <button id="trClose" class="btn btn-icon" type="button" aria-label="Close">✕</button>
+      </div>
+      <div class="tr-step"><button type="button" class="btn" id="trDown">−1</button><div class="tr-now" id="trNow"></div><button type="button" class="btn" id="trUp">+1</button></div>
+      <div class="modal-sub" style="text-align:center;">Or tap the key you want:</div>
+      <div class="tr-keys" id="trKeys"></div>
+      <div class="modal-sub" id="trInfo"></div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;"><button type="button" class="btn" id="trReset">↺ Back to the original key</button><button type="button" class="btn btn-primary" id="trDone">Done</button></div>
+    </div>
+  </div>
+
   <div id="chordModal" class="modal-backdrop" hidden>
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="chordModalTitle">
       <div class="modal-head">
@@ -2505,7 +2530,7 @@ E|-----------------|-1---1---1---1---|`
          3b. SAVED DATA (setlist order, notes, tempos, edited chords) + SETLIST HELPERS
          ---------------------------------------------------------------------- */
       const STORE_KEY = "bassGigGuideData";
-      const store = { order: [], hidden: [], notes: {}, bpm: {}, edits: {}, sync: {}, awake: false, ytMute: false, ytHide: false, countIn: 8, forms: {}, progView: "neck", slideMode: "scroll", startSpot: {} };
+      const store = { order: [], hidden: [], notes: {}, bpm: {}, edits: {}, sync: {}, awake: false, ytMute: false, ytHide: false, countIn: 8, forms: {}, progView: "neck", slideMode: "scroll", startSpot: {}, transpose: {} };
       let storageWarned = false;
 
       function loadStore() {
@@ -2523,7 +2548,7 @@ E|-----------------|-1---1---1---1---|`
         if (!data || typeof data !== "object") return false;
         if (Array.isArray(data.order)) store.order = data.order.map(Number).filter(Number.isFinite);
         if (Array.isArray(data.hidden)) store.hidden = data.hidden.map(Number).filter(Number.isFinite);
-        ["notes", "bpm", "edits", "sync", "forms", "startSpot"].forEach((k) => {
+        ["notes", "bpm", "edits", "sync", "forms", "startSpot", "transpose"].forEach((k) => {
           if (data[k] && typeof data[k] === "object" && !Array.isArray(data[k])) store[k] = data[k];
         });
         if (typeof data.awake === "boolean") store.awake = data.awake;
@@ -2566,7 +2591,7 @@ E|-----------------|-1---1---1---1---|`
         const hidden = new Set(store.hidden);
         const list = orderedIds().filter((id) => !hidden.has(id));
         const ids = list.length ? list : orderedIds();
-        return ids.map((id) => SONGS.find((s) => s.id === id));
+        return ids.map((id) => viewSong(SONGS.find((s) => s.id === id)));
       }
 
       loadStore();
@@ -2707,7 +2732,7 @@ E|-----------------|-1---1---1---1---|`
               <span class="nav-num">${posIdx + 1}.</span>
               <span class="nav-title">${song.title}</span>
             </span>
-            <span class="nav-key-pill">${song.concertKey.split(" ")[0]}</span>
+            <span class="nav-key-pill${transposeOf(song.id) ? " transposed" : ""}" role="button" tabindex="0" data-tr="${song.id}" title="Tap to transpose this song">${song.concertKey.split(" ")[0]}</span>
           `;
           btn.addEventListener("click", () => {
             selectSong(song.id, true);
@@ -2754,7 +2779,7 @@ E|-----------------|-1---1---1---1---|`
               </div>
               <div class="key-badges">
                 <span class="badge badge-capo">${song.capoLabel}</span>
-                <span class="badge ${hasModulation ? "badge-mod" : "badge-concert"}">Concert: ${song.concertKey}</span>
+                <span class="badge ${hasModulation ? "badge-mod" : "badge-concert"}" role="button" tabindex="0" data-tr="${song.id}" style="cursor:pointer" title="Tap to transpose this song">Concert: ${song.concertKey}${transposeOf(song.id) ? " ♯♭" : ""}</span>
                 <button type="button" class="btn note-toggle" style="min-height: 32px; padding: 3px 9px; font-size: 0.78rem;" title="Add a note for this song">📝 Note</button>
                 <button type="button" class="btn btn-primary prog-toggle" style="min-height: 32px; padding: 3px 9px; font-size: 0.78rem;" title="Follow the root notes on the neck at this song's tempo">▶ Show progression</button>
                 <button type="button" class="btn audio-btn" data-freq="${song.startFreq}" data-bpm="${song.bpm}" style="min-height: 32px; padding: 3px 9px; font-size: 0.78rem;" title="Hear Starting Pitch & Tempo Pulse">
@@ -3672,8 +3697,228 @@ E|-----------------|-1---1---1---1---|`
         return document.querySelector(`#song-${songId} .prog-panel`);
       }
 
+
+      /* ---- Transpose (view layer: the saved songs stay in their original key) ---- */
+      const TR_NAMES = ["C", "Db", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
+      const TR_CHORD = /([A-G])([#b]?)(maj7|m11|m7|m6|dim|sus2|sus4|m|7|6)?(?:\/([A-G])([#b]?))?/;
+      const TR_SHARPS = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+      let trSharp = false;
+      const trCache = {};
+
+      // Sharps or flats for the chord names, by the key we land in.
+      function trSpell(concertKey, n) {
+        const m = /^([A-G])([#b]?)/.exec(concertKey || "");
+        if (!m) return false;
+        const pc = (LETTER_PC[m[1]] + accToNum(m[2]) + 12 + (((n % 12) + 12) % 12)) % 12;
+        return [1, 2, 4, 6, 7, 9, 11].includes(pc);
+      }
+
+      function transposeOf(id) {
+        const n = Math.round(Number(store.transpose && store.transpose[id]) || 0);
+        return ((n % 12) + 12) % 12 === 0 ? 0 : n;
+      }
+
+      function trRoot(letter, acc, n) {
+        const pc = (LETTER_PC[letter] + accToNum(acc) + 12 + (((n % 12) + 12) % 12)) % 12;
+        return trSharp ? TR_SHARPS[pc] : pc === 6 ? "Gb" : TR_NAMES[pc];
+      }
+
+      function transposeChordText(text, n) {
+        if (!n) return text;
+        const re = new RegExp(CHORD_PATTERN.source, "g");
+        return text
+          .split(/(\(STOP\)|\(SKIP E IN SOLO\))/)
+          .map((part, i) => {
+            if (i % 2 === 1) return part;
+            return part.replace(re, (match, pre, chord, offset, whole) => {
+              if (whole.slice(0, offset + pre.length).endsWith("Section ")) return match;
+              const m = TR_CHORD.exec(chord);
+              if (!m) return match;
+              return pre + trRoot(m[1], m[2], n) + (m[3] || "") + (m[4] ? "/" + trRoot(m[4], m[5], n) : "");
+            });
+          })
+          .join("");
+      }
+
+      function transposeKeyText(key, n) {
+        return key.replace(/([A-G][#b]?)(?=\s+(?:Major|Minor|major|minor|maj|min)\b)/g, (x) => {
+          const m = /^([A-G])([#b]?)$/.exec(x);
+          return m ? trRoot(m[1], m[2], n) : x;
+        });
+      }
+
+      // Shift fret numbers in a TAB block, keeping the columns lined up. Returns null if it won't fit on the neck.
+      function transposeTabCode(code, n) {
+        const lines = code.split("\n");
+        const all = [];
+        lines.forEach((ln) => {
+          if (/^[GDAE]\|/.test(ln)) (ln.slice(2).match(/\d+/g) || []).forEach((d) => all.push(Number(d)));
+        });
+        if (!all.length) return { code: lines.map((ln, i) => (i === 0 ? transposeChordText(ln, n) : ln)).join("\n") };
+        let shift = null;
+        [n, n + 12, n - 12, n + 24, n - 24].forEach((c) => {
+          if (shift === null && all.every((f) => f + c >= 0 && f + c <= NECK_MAX_FRET)) shift = c;
+        });
+        if (shift === null) return null;
+        const out = lines.map((ln, i) => {
+          if (i === 0) return transposeChordText(ln, n);
+          if (!/^[GDAE]\|/.test(ln)) return ln;
+          let res = ln.slice(0, 2);
+          const body = ln.slice(2);
+          let k = 0;
+          while (k < body.length) {
+            const mm = /^\d+/.exec(body.slice(k));
+            if (mm) {
+              const old = mm[0];
+              const nw = String(Number(old) + shift);
+              res += nw;
+              k += old.length;
+              let extra = nw.length - old.length;
+              while (extra > 0 && body[k] === "-") {
+                k++;
+                extra--;
+              }
+              while (extra < 0) {
+                res += "-";
+                extra++;
+              }
+            } else {
+              res += body[k];
+              k++;
+            }
+          }
+          return res;
+        });
+        return { code: out.join("\n") };
+      }
+
+      function viewSong(base) {
+        if (!base) return base;
+        const n = transposeOf(base.id);
+        if (!n) return base;
+        const key = base.id + ":" + n;
+        const hit = trCache[key];
+        if (hit && hit.base === base) return hit.view;
+        trSharp = trSpell(base.concertKey, n);
+        const raw = {
+          id: base.id,
+          title: base.title,
+          hebrew: base.hebrew,
+          capoLabel: base.capoLabel,
+          concertKey: transposeKeyText(base.concertKey, n),
+          bpm: base.bpm,
+          feel: base.feel,
+          chords: base.chords.map((c) => ({ label: c.label, seq: transposeChordText(c.seq, n) })),
+          tabs: (base.tabs || []).map((t) => {
+            const r = transposeTabCode(t.code, n);
+            return r ? { label: transposeChordText(t.label, n), code: r.code } : { label: t.label + " (original key)", code: t.code };
+          })
+        };
+        if (base.progOverrides) {
+          raw.progOverrides = {};
+          Object.keys(base.progOverrides).forEach((k) => {
+            raw.progOverrides[k] = transposeChordText(base.progOverrides[k], n);
+          });
+        }
+        if (base.sync) raw.sync = base.sync;
+        if (base.form) raw.form = base.form;
+        const r = normalizeSong(raw);
+        if (r.problems.length) return base;
+        r.song.src = base.src;
+        trCache[key] = { base, view: r.song };
+        return r.song;
+      }
+
+      let trSongId = null;
+
+      function trOpen(songId) {
+        trSongId = songId;
+        document.getElementById("trModal").hidden = false;
+        trRender();
+      }
+
+      function trRender() {
+        const base = SONGS.find((s) => s.id === trSongId);
+        if (!base) return;
+        const n = transposeOf(trSongId);
+        const view = viewSong(base);
+        document.getElementById("trTitle").textContent = "Transpose: " + base.title;
+        document.getElementById("trSub").textContent = `Original key: ${base.concertKey}`;
+        document.getElementById("trNow").textContent = view.concertKey + (n ? `  (${n > 0 ? "+" : ""}${n})` : "");
+        const m = /^([A-G])([#b]?)/.exec(base.concertKey);
+        const keys = document.getElementById("trKeys");
+        if (m) {
+          const startPc = (LETTER_PC[m[1]] + accToNum(m[2]) + 12) % 12;
+          const cur = ((n % 12) + 12) % 12;
+          keys.innerHTML = TR_NAMES.map((_, d) => `<button type="button" class="btn${d === cur ? " btn-primary" : ""}" data-d="${d}">${TR_NAMES[(startPc + d) % 12]}</button>`).join("");
+        } else {
+          keys.innerHTML = "";
+        }
+        document.getElementById("trInfo").textContent = n
+          ? "Chords, the neck map, the tab and the progression are all shifted. Fixes you made to this song's bars were shifted too, but note positions you tapped by hand were reset."
+          : "";
+      }
+
+      function trSet(next) {
+        const base = SONGS.find((s) => s.id === trSongId);
+        if (!base) return;
+        const old = transposeOf(trSongId);
+        let nv = ((next % 12) + 12) % 12;
+        if (nv > 6) nv -= 12;
+        if (nv === old) return;
+        const d = nv - old;
+        trSharp = trSpell(base.concertKey, nv);
+        // carry the user's own bar edits into the new key; hand-picked positions don't survive a key change
+        const ed = store.edits[trSongId];
+        if (ed) {
+          Object.keys(ed).forEach((label) => {
+            if (ed[label] && typeof ed[label].text === "string") ed[label].text = transposeChordText(ed[label].text, d);
+            if (ed[label]) ed[label].pos = {};
+          });
+        }
+        if (store.startSpot) delete store.startSpot[trSongId];
+        if (!store.transpose) store.transpose = {};
+        if (nv) store.transpose[trSongId] = nv;
+        else delete store.transpose[trSongId];
+        saveStore();
+        rebuildAll();
+        trRender();
+      }
+
+      document.getElementById("trClose").addEventListener("click", () => (document.getElementById("trModal").hidden = true));
+      document.getElementById("trDone").addEventListener("click", () => (document.getElementById("trModal").hidden = true));
+      document.getElementById("trModal").addEventListener("click", (e) => {
+        if (e.target.id === "trModal") e.target.hidden = true;
+      });
+      document.getElementById("trDown").addEventListener("click", () => trSet(transposeOf(trSongId) - 1));
+      document.getElementById("trUp").addEventListener("click", () => trSet(transposeOf(trSongId) + 1));
+      document.getElementById("trReset").addEventListener("click", () => trSet(0));
+      document.getElementById("trKeys").addEventListener("click", (e) => {
+        const b = e.target.closest("[data-d]");
+        if (b) trSet(Number(b.dataset.d));
+      });
+      document.addEventListener(
+        "click",
+        (e) => {
+          const t = e.target.closest("[data-tr]");
+          if (!t) return;
+          e.stopPropagation();
+          e.preventDefault();
+          trOpen(Number(t.dataset.tr));
+        },
+        true
+      );
+      document.addEventListener("keydown", (e) => {
+        const t = e.target && e.target.closest && e.target.closest("[data-tr]");
+        if (t && (e.key === "Enter" || e.key === " ")) {
+          e.preventDefault();
+          trOpen(Number(t.dataset.tr));
+        }
+        if (e.key === "Escape") document.getElementById("trModal").hidden = true;
+      });
+
       function getSong(songId) {
-        return SONGS.find((s) => s.id === songId);
+        return viewSong(SONGS.find((s) => s.id === songId));
       }
 
       function panelTimeline(songId) {
@@ -4760,7 +5005,7 @@ E|-----------------|-1---1---1---1---|`
         try {
           const data = JSON.parse(backupText.value);
           if (!data || data.app !== "bass-gig-guide") throw new Error("not a backup");
-          Object.assign(store, { order: [], hidden: [], notes: {}, bpm: {}, edits: {}, sync: {}, forms: {}, ytMute: false, ytHide: false, countIn: 8, progView: "neck", slideMode: "scroll", startSpot: {} });
+          Object.assign(store, { order: [], hidden: [], notes: {}, bpm: {}, edits: {}, sync: {}, forms: {}, ytMute: false, ytHide: false, countIn: 8, progView: "neck", slideMode: "scroll", startSpot: {}, transpose: {} });
           mergeStore(data);
           saveStore();
           setlistDirty = true;
