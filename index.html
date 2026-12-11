@@ -1173,6 +1173,56 @@
       .note-toggle, .gig-note-edit { display: none !important; }
     }
 
+    /* ---------- Fix bar lines editor (inside each song card) ---------- */
+    .bars-toggle.has-fixes { border-color: var(--accent-amber); color: var(--accent-amber); }
+    .bars-edit {
+      margin-bottom: 14px;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--accent-amber);
+      background: var(--bg-surface-elevated);
+    }
+    .bars-edit[hidden] { display: none !important; }
+    .be-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .be-head strong { font-size: 0.95rem; }
+    .be-help { font-size: 0.8rem; color: var(--text-secondary); line-height: 1.45; margin-bottom: 8px; }
+    .be-sec { display: flex; align-items: flex-start; gap: 8px; padding: 6px 0; border-top: 1px dashed var(--border-subtle); }
+    .be-label { flex: 0 0 auto; min-width: 70px; max-width: 120px; font-size: 0.78rem; font-weight: 700; color: var(--text-secondary); padding-top: 9px; }
+    .be-row { flex: 1; display: flex; flex-wrap: wrap; align-items: center; row-gap: 4px; }
+    .be-word { padding: 6px 8px; border-radius: 7px; font-weight: 700; font-size: 0.9rem; background: var(--accent-primary-bg); color: var(--text-primary); white-space: nowrap; }
+    .be-word.other { background: transparent; color: var(--text-muted); font-weight: 500; }
+    .be-gap {
+      min-width: 22px; height: 36px; padding: 0 3px; margin: 0 1px;
+      border: 1px dashed transparent; border-radius: 6px; background: transparent;
+      color: var(--text-muted); font-size: 1.3rem; line-height: 1; cursor: pointer; touch-action: manipulation;
+    }
+    .be-gap::after { content: "·"; }
+    .be-gap:hover, .be-gap:focus-visible { border-color: var(--border-strong); }
+    .be-gap.is-bar { color: var(--accent-amber); font-weight: 800; }
+    .be-gap.is-bar::after { content: "|"; }
+    .be-textbtn { flex: 0 0 auto; min-height: 36px; padding: 2px 8px; }
+    .be-textin { flex: 1; min-height: 36px; font: inherit; padding: 6px 8px; border-radius: 7px; border: 1px solid var(--border-strong); background: var(--bg-tab); color: var(--text-primary); }
+    .be-tools { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 6px; align-items: center; }
+    .be-tool.on { background: var(--accent-amber-bg); border-color: var(--accent-amber); color: var(--accent-amber); }
+    .be-tab { margin: 8px 0; }
+    .be-tab-label { font-size: 0.78rem; font-weight: 700; color: var(--text-secondary); margin-bottom: 3px; }
+    .be-grid {
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 1rem; line-height: 1.55; background: var(--bg-tab); border-radius: 7px;
+      padding: 6px; overflow-x: auto; white-space: pre; user-select: none; -webkit-user-select: none;
+    }
+    .be-line { display: block; min-height: 1.55em; }
+    .be-line span { display: inline-block; width: 0.75em; text-align: center; cursor: pointer; touch-action: manipulation; }
+    .be-line span.bar { color: var(--accent-amber); font-weight: 800; }
+    .be-line span.note { color: var(--accent-green); font-weight: 700; }
+    .be-line span.hot { background: var(--accent-amber-bg); }
+    .be-foot { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .be-msg { margin-top: 6px; font-size: 0.82rem; color: var(--accent-amber); min-height: 1.2em; }
+    @media print {
+      .bars-toggle, .bars-edit { display: none !important; }
+    }
+
+
     /* ---------- Progression player (inside each song card) ---------- */
     .prog-panel {
       margin-bottom: 14px;
@@ -2188,7 +2238,7 @@
         </svg>
         <span class="btn-label-desktop" id="setlistCountLabel">Setlist</span>
       </button>
-      <h1 class="brand-title">Bass Gig Guide <span class="brand-sub">• Concert Pitch <span id="appVersion" class="app-version">v2.1</span></span></h1>
+      <h1 class="brand-title">Bass Gig Guide <span class="brand-sub">• Concert Pitch <span id="appVersion" class="app-version">v2.2</span></span></h1>
     </div>
 
     <div class="header-controls">
@@ -2570,7 +2620,9 @@ E|-----------------|-1---1---1---1---|`
          3b. SAVED DATA (setlist order, notes, tempos, edited chords) + SETLIST HELPERS
          ---------------------------------------------------------------------- */
       const STORE_KEY = "bassGigGuideData";
-      const store = { order: [], hidden: [], notes: {}, bpm: {}, edits: {}, sync: {}, awake: false, ytMute: false, ytHide: false, countIn: 8, forms: {}, progView: "neck", slideMode: "scroll", startSpot: {}, transpose: {} };
+      const store = { order: [], hidden: [], notes: {}, bpm: {}, edits: {}, sync: {}, awake: false, ytMute: false, ytHide: false, countIn: 8, forms: {}, progView: "neck", slideMode: "scroll", startSpot: {}, transpose: {}, barFixes: {} };
+      const fixCache = new WeakMap();
+      let fixRev = 0;
       let storageWarned = false;
 
       function loadStore() {
@@ -2588,7 +2640,7 @@ E|-----------------|-1---1---1---1---|`
         if (!data || typeof data !== "object") return false;
         if (Array.isArray(data.order)) store.order = data.order.map(Number).filter(Number.isFinite);
         if (Array.isArray(data.hidden)) store.hidden = data.hidden.map(Number).filter(Number.isFinite);
-        ["notes", "bpm", "edits", "sync", "forms", "startSpot", "transpose"].forEach((k) => {
+        ["notes", "bpm", "edits", "sync", "forms", "startSpot", "transpose", "barFixes"].forEach((k) => {
           if (data[k] && typeof data[k] === "object" && !Array.isArray(data[k])) store[k] = data[k];
         });
         if (typeof data.awake === "boolean") store.awake = data.awake;
@@ -2750,6 +2802,30 @@ E|-----------------|-1---1---1---1---|`
         return html;
       }
 
+      function chordsHtmlFor(song) {
+        return song.chords
+          .map((c) => {
+            const formattedSeq = c.seq
+              .split(/(\(STOP\)|\(SKIP E IN SOLO\))/)
+              .map((part, i) => (i % 2 === 1 ? `<span class="cue-stop">${part.slice(1, -1)}</span>` : linkifyChords(part)))
+              .join("");
+            return `<div class="chord-row"><span class="section-label">${c.label}:</span><span class="chord-seq">${formattedSeq}</span></div>`;
+          })
+          .join("");
+      }
+
+      function tabsHtmlFor(song) {
+        return song.tabs
+          .map(
+            (t) => `
+              <div class="tab-block-item">
+                <div class="tab-block-label">${linkifyChords(t.label)}</div>
+                <pre class="bass-tab">${linkifyTabCode(t.code)}</pre>
+              </div>`
+          )
+          .join("");
+      }
+
       function renderSidebarAndCards() {
         navSongList.innerHTML = "";
         songsContainer.innerHTML = "";
@@ -2788,25 +2864,8 @@ E|-----------------|-1---1---1---1---|`
           card.className = "card song-card" + (song.hasTacit ? " has-tacit" : "") + (song.id === activeSongId ? " focused-song" : "");
 
           const hasModulation = song.concertKey.includes("→");
-          const chordsHtml = song.chords
-            .map((c) => {
-              const formattedSeq = c.seq
-                .split(/(\(STOP\)|\(SKIP E IN SOLO\))/)
-                .map((part, i) => (i % 2 === 1 ? `<span class="cue-stop">${part.slice(1, -1)}</span>` : linkifyChords(part)))
-                .join("");
-              return `<div class="chord-row"><span class="section-label">${c.label}:</span><span class="chord-seq">${formattedSeq}</span></div>`;
-            })
-            .join("");
-
-          const tabsHtml = song.tabs
-            .map(
-              (t) => `
-              <div class="tab-block-item">
-                <div class="tab-block-label">${linkifyChords(t.label)}</div>
-                <pre class="bass-tab">${linkifyTabCode(t.code)}</pre>
-              </div>`
-            )
-            .join("");
+          const chordsHtml = chordsHtmlFor(song);
+          const tabsHtml = tabsHtmlFor(song);
 
           card.innerHTML = `
             <div class="song-card-header">
@@ -2821,6 +2880,7 @@ E|-----------------|-1---1---1---1---|`
                 <span class="badge badge-capo">${song.capoLabel}</span>
                 <span class="badge ${hasModulation ? "badge-mod" : "badge-concert"}" role="button" tabindex="0" data-tr="${song.id}" style="cursor:pointer" title="Tap to transpose this song">Concert: ${song.concertKey}${transposeOf(song.id) ? " ♯♭" : ""}</span>
                 <button type="button" class="btn note-toggle" style="min-height: 32px; padding: 3px 9px; font-size: 0.78rem;" title="Add a note for this song">📝 Note</button>
+                <button type="button" class="btn bars-toggle" style="min-height: 32px; padding: 3px 9px; font-size: 0.78rem;" title="Fix wrong bar lines in this song's chords and TABs">✏️ Fix bars</button>
                 <button type="button" class="btn btn-primary prog-toggle" style="min-height: 32px; padding: 3px 9px; font-size: 0.78rem;" title="Follow the root notes on the neck at this song's tempo">▶ Show progression</button>
                 <button type="button" class="btn audio-btn" data-freq="${song.startFreq}" data-bpm="${song.bpm}" style="min-height: 32px; padding: 3px 9px; font-size: 0.78rem;" title="Hear Starting Pitch & Tempo Pulse">
                   🔊 Pitch &amp; Pulse
@@ -2842,6 +2902,8 @@ E|-----------------|-1---1---1---1---|`
             </div>
 
             ${buildProgressionPanel(song)}
+
+            <div class="bars-edit" hidden></div>
 
             <div class="chords-grid">
               ${chordsHtml}
@@ -2879,6 +2941,7 @@ E|-----------------|-1---1---1---1---|`
           card.querySelector(".gig-note").hidden = !noteText;
           card.querySelector(".gig-note-input").value = noteText;
           card.querySelector(".note-toggle").classList.toggle("has-note", Boolean(noteText));
+          card.querySelector(".bars-toggle").classList.toggle("has-fixes", fixCount(song.id) > 0);
 
           songsContainer.appendChild(card);
         });
@@ -3837,6 +3900,7 @@ E|-----------------|-1---1---1---1---|`
 
       function viewSong(base) {
         if (!base) return base;
+        base = withFixes(base);
         const n = transposeOf(base.id);
         if (!n) return base;
         const key = base.id + ":" + n;
@@ -4937,6 +5001,416 @@ E|-----------------|-1---1---1---1---|`
       });
 
       /* ----------------------------------------------------------------------
+         7c2. FIX BAR LINES: tap to add, remove or move bar lines in a song's
+              chord rows and TAB blocks. Fixes are saved on this device and go
+              into songs.enc / songs.json when you share with the band.
+         ---------------------------------------------------------------------- */
+      const BE_CHORD = /^[A-G][#b]?(?:maj7|m11|m7|m6|dim|sus2|sus4|m|7|6)?(?:\/[A-G][#b]?)?$/;
+      const BE_STRING_ROW = /^\s*[A-Ga-g]\s*\|/;
+      let barsEd = null; // { songId, undo: [], tool, changed, textSi }
+
+      function esc(t) {
+        return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+
+      // Apply this device's bar-line fixes on top of a song (original key).
+      function withFixes(base) {
+        const fx = base && store.barFixes && store.barFixes[base.id];
+        if (!fx) return base;
+        const hit = fixCache.get(base);
+        if (hit && hit.rev === fixRev) return hit.song;
+        const song = Object.assign({}, base);
+        song.chords = base.chords.map((c) => (fx.seq && typeof fx.seq[c.label] === "string" ? { label: c.label, seq: fx.seq[c.label] } : c));
+        song.tabs = (base.tabs || []).map((t, i) => {
+          const f = fx.tabs && fx.tabs[i];
+          return f && f.label === t.label && typeof f.code === "string" ? { label: t.label, code: f.code } : t;
+        });
+        song.hasTacit = song.chords.some((c) => /TACIT/.test(c.seq));
+        fixCache.set(base, { rev: fixRev, song });
+        return song;
+      }
+
+      function baseSong(songId) {
+        return SONGS.find((s) => s.id === songId);
+      }
+
+      function fixCount(songId) {
+        const fx = store.barFixes[songId];
+        if (!fx) return 0;
+        return Object.keys(fx.seq || {}).length + Object.keys(fx.tabs || {}).length;
+      }
+
+      function pruneFixes(songId) {
+        const fx = store.barFixes[songId];
+        if (!fx) return;
+        if (fx.seq && !Object.keys(fx.seq).length) delete fx.seq;
+        if (fx.tabs && !Object.keys(fx.tabs).length) delete fx.tabs;
+        if (!fx.seq && !fx.tabs) delete store.barFixes[songId];
+      }
+
+      function pushUndo(songId) {
+        barsEd.undo.push(JSON.stringify(store.barFixes[songId] || null));
+        if (barsEd.undo.length > 60) barsEd.undo.shift();
+      }
+
+      function setSeqFix(songId, label, text) {
+        const base = baseSong(songId);
+        const orig = base.chords.find((c) => c.label === label);
+        pushUndo(songId);
+        const fx = store.barFixes[songId] || (store.barFixes[songId] = {});
+        fx.seq = fx.seq || {};
+        if (orig && orig.seq === text) delete fx.seq[label];
+        else fx.seq[label] = text;
+        afterFix(songId);
+      }
+
+      function setTabFix(songId, ti, code) {
+        const base = baseSong(songId);
+        const orig = (base.tabs || [])[ti];
+        if (!orig) return;
+        pushUndo(songId);
+        const fx = store.barFixes[songId] || (store.barFixes[songId] = {});
+        fx.tabs = fx.tabs || {};
+        if (orig.code === code) delete fx.tabs[ti];
+        else fx.tabs[ti] = { label: orig.label, code };
+        afterFix(songId);
+      }
+
+      function afterFix(songId) {
+        pruneFixes(songId);
+        fixRev++;
+        barsEd.changed = true;
+        saveStore();
+        refreshCardCharts(songId);
+        renderBarsEditor(songId);
+      }
+
+      // Redraw the chord rows and TABs of one card so a fix shows at once.
+      function refreshCardCharts(songId) {
+        const card = document.getElementById(`song-${songId}`);
+        const song = getSong(songId);
+        if (!card || !song) return;
+        const grid = card.querySelector(".chords-grid");
+        if (grid) grid.innerHTML = chordsHtmlFor(song);
+        const tabs = card.querySelector(".tab-blocks-wrap");
+        if (tabs) tabs.innerHTML = tabsHtmlFor(song);
+        const btn = card.querySelector(".bars-toggle");
+        if (btn) btn.classList.toggle("has-fixes", fixCount(songId) > 0);
+      }
+
+      /* ---- chord rows: words with a gap (space or bar line) between each pair ---- */
+      function seqParts(text) {
+        const parts = text.trim().split(/(\s*\|\s*|\s+)/);
+        const words = [];
+        const seps = [];
+        let lead = false;
+        for (let i = 0; i < parts.length; i += 2) {
+          const w = parts[i];
+          const sep = i + 1 < parts.length ? (parts[i + 1].includes("|") ? "|" : " ") : null;
+          if (w === "") {
+            if (!words.length) {
+              if (sep === "|") lead = true;
+            } else if (sep === "|") {
+              seps[seps.length - 1] = "|";
+            }
+            continue;
+          }
+          words.push(w);
+          if (sep !== null) seps.push(sep);
+        }
+        let trail = false;
+        if (seps.length && seps.length === words.length) trail = seps.pop() === "|";
+        return { words, seps, lead, trail };
+      }
+
+      function seqJoin(p) {
+        let out = p.lead ? "| " : "";
+        p.words.forEach((w, i) => {
+          out += w;
+          if (i < p.seps.length) out += p.seps[i] === "|" ? " | " : " ";
+        });
+        return out + (p.trail ? " |" : "");
+      }
+
+      /* ---- TAB blocks ---- */
+      function tabRows(code) {
+        const lines = code.split("\n");
+        return { lines, strRows: lines.map((l, i) => (BE_STRING_ROW.test(l) ? i : -1)).filter((i) => i >= 0) };
+      }
+
+      function charAt(line, c) {
+        return c < line.length ? line[c] : "";
+      }
+
+      function setChar(line, c, ch, pad) {
+        while (line.length < c) line += pad;
+        return line.slice(0, c) + ch + line.slice(c + 1);
+      }
+
+      function isNoteChar(ch) {
+        return ch !== "" && ch !== "-" && ch !== "|" && ch !== " ";
+      }
+
+      // Returns { code } or { msg }.
+      function tabEdit(code, li, c, tool) {
+        const { lines, strRows } = tabRows(code);
+        if (!strRows.length) return { msg: "This TAB has no string lines (like G|---) to edit." };
+        const onString = strRows.includes(li);
+        const firstBar = Math.max(...strRows.map((r) => lines[r].indexOf("|")));
+        const chordRows = lines.map((_, i) => i).filter((i) => !strRows.includes(i) && i < strRows[0]);
+
+        if (tool === "bar") {
+          if (!onString) return { msg: "Tap a string line (G, D, A or E) to set a bar line." };
+          if (c <= firstBar) return { msg: "That's the start of the line. Tap further right." };
+          const col = strRows.map((r) => charAt(lines[r], c));
+          if (col.some(isNoteChar)) return { msg: "A note sits in that column. Use “+ Space” first to make room." };
+          const allBar = col.every((ch) => ch === "|");
+          strRows.forEach((r) => {
+            lines[r] = setChar(lines[r], c, allBar ? "-" : "|", "-");
+          });
+          return { code: lines.join("\n") };
+        }
+
+        if (tool === "ins") {
+          if (!onString) {
+            if (c > lines[li].length) return { msg: "Nothing to move there." };
+            lines[li] = lines[li].slice(0, c) + " " + lines[li].slice(c);
+            return { code: lines.join("\n") };
+          }
+          if (c <= firstBar) return { msg: "Tap further right, after the string name." };
+          strRows.forEach((r) => {
+            let l = lines[r];
+            while (l.length < c) l += "-";
+            lines[r] = l.slice(0, c) + "-" + l.slice(c);
+          });
+          chordRows.forEach((r) => {
+            if (c < lines[r].length) lines[r] = lines[r].slice(0, c) + " " + lines[r].slice(c);
+          });
+          return { code: lines.join("\n") };
+        }
+
+        if (tool === "del") {
+          if (!onString) {
+            if (charAt(lines[li], c) !== " ") return { msg: "Tap an empty spot next to a chord name to pull it left." };
+            lines[li] = lines[li].slice(0, c) + lines[li].slice(c + 1);
+            return { code: lines.join("\n") };
+          }
+          if (c <= firstBar) return { msg: "Tap further right, after the string name." };
+          const col = strRows.map((r) => charAt(lines[r], c));
+          if (col.some(isNoteChar)) return { msg: "That column has a note, so it stays. Tap a dash column." };
+          if (col.every((ch) => ch === "")) return { msg: "Nothing to remove there." };
+          strRows.forEach((r) => {
+            if (c < lines[r].length) lines[r] = lines[r].slice(0, c) + lines[r].slice(c + 1);
+          });
+          chordRows.forEach((r) => {
+            if (charAt(lines[r], c) === " ") lines[r] = lines[r].slice(0, c) + lines[r].slice(c + 1);
+          });
+          return { code: lines.join("\n") };
+        }
+        return { msg: "" };
+      }
+
+      function renderBarsEditor(songId, msg) {
+        const card = document.getElementById(`song-${songId}`);
+        if (!card || !barsEd || barsEd.songId !== songId) return;
+        const box = card.querySelector(".bars-edit");
+        const song = withFixes(baseSong(songId));
+        const tool = barsEd.tool;
+
+        let html = `<div class="be-head"><strong>✏️ Fix bar lines</strong>`;
+        const n = fixCount(songId);
+        html += `<span class="modal-sub">${n ? `${n} part${n === 1 ? "" : "s"} fixed, saved on this device` : "No fixes yet"}</span></div>`;
+        if (transposeOf(songId)) html += `<div class="be-help">Showing the original key while you fix bars. Your transpose stays on.</div>`;
+        html += `<div class="be-help"><b>Chords:</b> tap a dot between two chords to add a bar line there. Tap a bar line to remove it. To move one, remove it and add the new one.</div>`;
+
+        song.chords.forEach((c, si) => {
+          html += `<div class="be-sec" data-si="${si}"><span class="be-label">${esc(c.label)}</span>`;
+          if (barsEd.textSi === si) {
+            html += `<input class="be-textin" type="text" value="${esc(c.seq)}" autocomplete="off" spellcheck="false"><button type="button" class="btn btn-primary be-textsave be-textbtn">Save</button>`;
+          } else {
+            const p = seqParts(c.seq);
+            html += `<div class="be-row">`;
+            p.words.forEach((w, wi) => {
+              html += `<span class="be-word${BE_CHORD.test(w) ? "" : " other"}">${esc(w)}</span>`;
+              if (wi < p.words.length - 1) {
+                html += `<button type="button" class="be-gap${p.seps[wi] === "|" ? " is-bar" : ""}" data-gi="${wi}" aria-label="${p.seps[wi] === "|" ? "Remove bar line" : "Add bar line"}"></button>`;
+              }
+            });
+            html += `</div><button type="button" class="btn be-textbtn be-text" title="Type this row instead">✎</button>`;
+          }
+          html += `</div>`;
+        });
+
+        if ((song.tabs || []).length) {
+          html += `<div class="be-help" style="margin-top:10px;"><b>TABs:</b> pick a tool, then tap a column. <b>| Bar line</b> adds or removes a bar line in that column on all strings. <b>+ Space</b> pushes everything from there one step right, <b>− Space</b> pulls it one step left. On the chord-name line, + and − move only the chord names.</div>`;
+          html += `<div class="be-tools">`;
+          [["bar", "| Bar line"], ["ins", "+ Space"], ["del", "− Space"]].forEach(([k, label]) => {
+            html += `<button type="button" class="btn be-tool${tool === k ? " on" : ""}" data-tool="${k}">${label}</button>`;
+          });
+          html += `</div>`;
+          song.tabs.forEach((t, ti) => {
+            const { lines, strRows } = tabRows(t.code);
+            html += `<div class="be-tab" data-ti="${ti}"><div class="be-tab-label">${esc(t.label)}</div><div class="be-grid">`;
+            const width = Math.max(...lines.map((l) => l.length)) + 2;
+            lines.forEach((l, li) => {
+              const str = strRows.includes(li);
+              html += `<span class="be-line" data-li="${li}">`;
+              for (let c = 0; c < width; c++) {
+                const ch = c < l.length ? l[c] : " ";
+                const cls = str && ch === "|" ? "bar" : str && isNoteChar(ch) && c > 1 ? "note" : "";
+                html += `<span data-c="${c}"${cls ? ` class="${cls}"` : ""}>${ch === " " ? "&nbsp;" : esc(ch)}</span>`;
+              }
+              html += `</span>`;
+            });
+            html += `</div></div>`;
+          });
+        }
+
+        html += `<div class="be-foot">
+          <button type="button" class="btn be-undo"${barsEd.undo.length ? "" : " disabled"}>↶ Undo</button>
+          <button type="button" class="btn be-reset"${n ? "" : " disabled"}>${barsEd.resetArmed ? "Tap again to reset this song" : "Reset this song"}</button>
+          <button type="button" class="btn be-share" title="Put the fixes into the band's songs.enc">🔒 Share with band</button>
+          <button type="button" class="btn be-print" title="Print the gig sheet with the fixes">🖨 Print sheet</button>
+          <button type="button" class="btn btn-primary be-done">✓ Done</button>
+        </div><div class="be-msg">${esc(msg || "")}</div>`;
+        box.innerHTML = html;
+        box.hidden = false;
+        if (barsEd.textSi != null) {
+          const inp = box.querySelector(".be-textin");
+          if (inp) inp.focus();
+        }
+      }
+
+      function openBarsEditor(songId) {
+        if (barsEd && barsEd.songId !== songId) closeBarsEditor(true);
+        barsEd = { songId, undo: [], tool: "bar", changed: false, textSi: null, resetArmed: false };
+        renderBarsEditor(songId);
+      }
+
+      function closeBarsEditor(silent) {
+        if (!barsEd) return;
+        const { songId, changed } = barsEd;
+        const card = document.getElementById(`song-${songId}`);
+        if (card) {
+          const box = card.querySelector(".bars-edit");
+          box.hidden = true;
+          box.innerHTML = "";
+        }
+        barsEd = null;
+        if (changed) {
+          rebuildAll();
+          if (!silent) {
+            selectSong(songId, true);
+            showToast("Bar fixes saved on this device. Tap 🔒 Share with band to send them.");
+          }
+        }
+      }
+
+      songsContainer.addEventListener("click", (e) => {
+        const card = e.target.closest(".song-card");
+        if (!card) return;
+        const songId = Number(card.dataset.songId);
+        if (e.target.closest(".bars-toggle")) {
+          if (barsEd && barsEd.songId === songId && !card.querySelector(".bars-edit").hidden) closeBarsEditor();
+          else openBarsEditor(songId);
+          return;
+        }
+        const box = e.target.closest(".bars-edit");
+        if (!box || !barsEd || barsEd.songId !== songId) return;
+        const song = withFixes(baseSong(songId));
+        if (!e.target.closest(".be-reset")) barsEd.resetArmed = false;
+
+        const gap = e.target.closest(".be-gap");
+        if (gap) {
+          const sec = song.chords[Number(gap.closest(".be-sec").dataset.si)];
+          const p = seqParts(sec.seq);
+          const gi = Number(gap.dataset.gi);
+          p.seps[gi] = p.seps[gi] === "|" ? " " : "|";
+          setSeqFix(songId, sec.label, seqJoin(p));
+          return;
+        }
+        if (e.target.closest(".be-text")) {
+          barsEd.textSi = Number(e.target.closest(".be-sec").dataset.si);
+          renderBarsEditor(songId);
+          return;
+        }
+        if (e.target.closest(".be-textsave")) {
+          const secEl = e.target.closest(".be-sec");
+          const sec = song.chords[Number(secEl.dataset.si)];
+          const text = secEl.querySelector(".be-textin").value.replace(/[<>]/g, "").trim();
+          barsEd.textSi = null;
+          if (!text) {
+            renderBarsEditor(songId, "A row can't be empty.");
+            return;
+          }
+          if (text === sec.seq) renderBarsEditor(songId);
+          else setSeqFix(songId, sec.label, text);
+          return;
+        }
+        const toolBtn = e.target.closest(".be-tool");
+        if (toolBtn) {
+          barsEd.tool = toolBtn.dataset.tool;
+          renderBarsEditor(songId);
+          return;
+        }
+        const cell = e.target.closest(".be-line span[data-c]");
+        if (cell) {
+          const ti = Number(cell.closest(".be-tab").dataset.ti);
+          const li = Number(cell.closest(".be-line").dataset.li);
+          const c = Number(cell.dataset.c);
+          const r = tabEdit(song.tabs[ti].code, li, c, barsEd.tool);
+          if (r.code != null && r.code !== song.tabs[ti].code) setTabFix(songId, ti, r.code);
+          else renderBarsEditor(songId, r.msg || "");
+          return;
+        }
+        if (e.target.closest(".be-undo")) {
+          if (!barsEd.undo.length) return;
+          const prev = JSON.parse(barsEd.undo.pop());
+          if (prev) store.barFixes[songId] = prev;
+          else delete store.barFixes[songId];
+          fixRev++;
+          saveStore();
+          refreshCardCharts(songId);
+          renderBarsEditor(songId, "Undone.");
+          return;
+        }
+        if (e.target.closest(".be-reset")) {
+          if (!barsEd.resetArmed) {
+            barsEd.resetArmed = true;
+            renderBarsEditor(songId);
+            return;
+          }
+          barsEd.resetArmed = false;
+          pushUndo(songId);
+          delete store.barFixes[songId];
+          afterFix(songId);
+          renderBarsEditor(songId, "This song is back to its original bars. Undo brings the fixes back.");
+          return;
+        }
+        if (e.target.closest(".be-share")) {
+          closeBarsEditor(true);
+          openSongsModal();
+          setSongsMsg("Your bar fixes are included. Type the band passphrase and tap “Make encrypted file for the band”, then upload songs.enc.");
+          return;
+        }
+        if (e.target.closest(".be-print")) {
+          closeBarsEditor(true);
+          setTimeout(() => window.print(), 300);
+          return;
+        }
+        if (e.target.closest(".be-done")) closeBarsEditor();
+      });
+
+      songsContainer.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && e.target.classList && e.target.classList.contains("be-textin")) {
+          e.preventDefault();
+          const btn = e.target.closest(".be-sec").querySelector(".be-textsave");
+          if (btn) btn.click();
+        }
+      });
+
+
+      /* ----------------------------------------------------------------------
          7d. SETLIST EDITOR, NOTES, BACKUP, KEEP-AWAKE, INSTALL
          ---------------------------------------------------------------------- */
       const setlistModal = document.getElementById("setlistModal");
@@ -5419,7 +5893,7 @@ E|-----------------|-1---1---1---1---|`
           v: 1,
           setlist: { order: inOrder.map((x) => x.id), hidden: store.hidden.filter((id) => byId.has(id)) },
           songs: inOrder.map((x) => {
-            const copy = Object.assign({}, x);
+            const copy = Object.assign({}, withFixes(x));
             delete copy.src;
             const sy = cleanSync(store.sync[x.id] || x.sync);
             if (sy) copy.sync = sy;
