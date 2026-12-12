@@ -2221,6 +2221,17 @@
     .tr-step .btn { min-height: 52px; min-width: 76px; font-size: 1.1rem; font-weight: 800; }
     .tr-now { text-align: center; font-size: 1.5rem; font-weight: 800; }
     .app-version { font-weight: 800; color: var(--accent-amber); margin-left: 4px; }
+    /* ---------- How to use (help) ---------- */
+    .help-card { max-width: 760px; font-size: 1rem; line-height: 1.55; }
+    .help-sec { margin-top: 10px; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background-color: var(--bg-tab); }
+    .help-sec > summary { cursor: pointer; font-weight: 800; font-size: 1.05rem; padding: 12px 14px; min-height: 44px; list-style-position: inside; }
+    .help-sec[open] > summary { border-bottom: 1px solid var(--border-subtle); }
+    .help-sec > ul, .help-sec > ol, .help-sec > p, .help-sec > div { margin: 10px 14px; padding-left: 0; }
+    .help-sec > ul, .help-sec > ol { padding-left: 20px; }
+    .help-sec li { margin: 6px 0; }
+    #helpBtn.help-new { box-shadow: 0 0 0 3px var(--accent-amber); }
+    .help-hint { font-size: 0.8rem; color: var(--text-secondary); }
+    @media print { #helpBtn, #helpSideBtn { display: none !important; } }
   </style>
 </head>
 <body>
@@ -2238,7 +2249,7 @@
         </svg>
         <span class="btn-label-desktop" id="setlistCountLabel">Setlist</span>
       </button>
-      <h1 class="brand-title">Bass Gig Guide <span class="brand-sub">• Concert Pitch <span id="appVersion" class="app-version">v2.2</span></span></h1>
+      <h1 class="brand-title">Bass Gig Guide <span class="brand-sub">• Concert Pitch <span id="appVersion" class="app-version">v2.3</span></span></h1>
     </div>
 
     <div class="header-controls">
@@ -2260,6 +2271,10 @@
         <span>🖨️</span>
         <span class="btn-label-desktop">Print</span>
       </button>
+      <button id="helpBtn" class="btn btn-icon" type="button" title="How to use the guide (Shortcut: ?)" aria-label="How to use the guide">
+        <span>❓</span>
+        <span class="btn-label-desktop">Help</span>
+      </button>
     </div>
   </header>
 
@@ -2277,6 +2292,7 @@
           <button id="jumpNeckBtn" class="btn btn-primary" type="button">🎸 Neck Map 0–15</button>
           <button id="showAllTopBtn" class="btn" type="button">📋 Show All</button>
           <button id="editSetlistBtn" class="btn" type="button" style="grid-column: 1 / -1;">🗂 Edit setlist order</button>
+          <button id="helpSideBtn" class="btn" type="button" style="grid-column: 1 / -1;">❓ How to use the guide</button>
         </div>
       </div>
       <ul id="navSongList" class="nav-list">
@@ -2317,7 +2333,7 @@
       </section>
 
       <div id="demoBanner" class="gig-note" hidden>
-        <span style="flex:1; min-width:200px;">👋 Only the demo song is loaded. Tap 🔐 to unlock or import your band's songs.</span>
+        <span style="flex:1; min-width:200px;">👋 Only the demo song is loaded. Tap 🔐 to unlock or import your band's songs. New here? Tap ❓ for a quick guide.</span>
         <button type="button" class="btn btn-primary" id="demoBannerBtn">🔐 Open</button>
       </div>
 
@@ -2338,6 +2354,162 @@
     </div>
     <button id="nextSongBtn" class="btn btn-primary" type="button">Next Song ▶</button>
   </footer>
+
+  <!-- How to use (help) modal -->
+  <div id="helpModal" class="modal-backdrop" hidden>
+    <div class="modal-card help-card" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+      <div class="modal-head">
+        <div>
+          <h2 class="modal-title" id="helpTitle">❓ How to use the Bass Gig Guide</h2>
+          <div class="modal-sub">Tap a topic to open it. The icons here are the same as on the buttons.</div>
+        </div>
+        <button id="helpClose" class="btn btn-icon" type="button" aria-label="Close">✕</button>
+      </div>
+
+      <details class="help-sec" open>
+        <summary>🚀 Quick start</summary>
+        <ol>
+          <li>Tap <b>☰ Setlist</b> (top left) and pick a song, or scroll down the list.</li>
+          <li>Tap <b>🎯 Single Song</b> to see one song at a time. Use <b>◀ Prev Song</b> and <b>Next Song ▶</b> at the bottom to move through the set.</li>
+          <li>On a song, tap <b>▶ Show progression</b> and then <b>▶ Start</b> to follow the root notes on the neck at the song's tempo.</li>
+          <li>Tap <b>💡</b> so the screen doesn't go dark during the rehearsal.</li>
+        </ol>
+        <p>Only the demo song showing? Tap <b>🔐</b> to unlock or import the band's songs (see "Songs and the band" below).</p>
+      </details>
+
+      <details class="help-sec">
+        <summary>🔝 Buttons at the top</summary>
+        <ul>
+          <li><b>☰ Setlist</b>: opens the song list (key <b>M</b>).</li>
+          <li><b>🎯 Single Song / 📋 Show All</b>: one song at a time, or the whole list.</li>
+          <li><b>☀️ / 🌙</b>: dark stage look or light day look.</li>
+          <li><b>🔐</b>: the band's songs: unlock, import, share, add a song from a chart.</li>
+          <li><b>💡</b>: keeps the screen awake (lit up = on).</li>
+          <li><b>📲</b>: install the guide as an app. It only shows when the browser allows it.</li>
+          <li><b>⛶ Full Screen</b>: hides the browser bars (key <b>F</b>).</li>
+          <li><b>🖨️ Print</b>: prints the gig sheet, or saves it as a PDF. In Single Song view it prints only that song.</li>
+          <li><b>❓</b>: this help.</li>
+        </ul>
+      </details>
+
+      <details class="help-sec">
+        <summary>☰ The setlist menu</summary>
+        <ul>
+          <li><b>Filter box</b>: type part of a title, the Hebrew name or a key (like Bb or Am).</li>
+          <li><b>Tap a song</b> to jump to it.</li>
+          <li><b>Tap the key at the right of a song</b> to transpose it (see below).</li>
+          <li><b>🎸 Neck Map 0–15</b>: jumps to the big fretboard. Tap any chord root there to light up every place it sits on the neck. <b>Clear Highlight</b> turns it off.</li>
+          <li><b>📋 Show All</b>: back to the whole list.</li>
+          <li><b>🗂 Edit setlist order</b>: drag songs by the <b>⠿</b> handle (or use ▲ ▼), and untick a song to hide it from tonight's set. <b>Reset order</b> undoes it. The backup box for all your changes is at the bottom of this window.</li>
+        </ul>
+      </details>
+
+      <details class="help-sec">
+        <summary>🎵 Reading a song card</summary>
+        <ul>
+          <li><b>Capo</b> and <b>Concert</b> badges: the capo the band uses, and the real key you play in. Tap <b>Concert</b> to transpose.</li>
+          <li><b>Bass Start</b> strip: when you come in and on which note. An amber strip means the bass sits out (TACIT) somewhere in the song.</li>
+          <li><b>Chord names</b> (dotted underline): tap one to see its notes on the neck, and tap <b>🔊 Hear it</b> to hear it.</li>
+          <li><b>| in the chord rows</b> = a bar line. <b>Rhythm &amp; Plucking</b> says how to play it.</li>
+          <li><b>Neck Map</b>: where the notes are, frets 0–9. The green dot is the first note you play.</li>
+          <li><b>TAB</b>: strings from top to bottom are G, D, A, E. The numbers are frets.</li>
+          <li><b>🔊 Pitch &amp; Pulse</b>: plays the starting note and a few beats at the song's tempo.</li>
+          <li><b>📝 Note</b>: write your own reminder for the song. It saves as you type and shows above the song.</li>
+          <li><b>✏️ Fix bars</b>: fix wrong bar lines (see "Fixing bar lines").</li>
+        </ul>
+      </details>
+
+      <details class="help-sec">
+        <summary>♯♭ Transpose a song</summary>
+        <p>Tap the <b>Concert</b> badge on a song, or the key in the setlist menu. Use <b>−1</b> / <b>+1</b>, or tap the key you want. Chords, TABs and the neck all move with it. <b>↺ Back to the original key</b> undoes it. A transposed song shows <b>♯♭</b> on its badge.</p>
+      </details>
+
+      <details class="help-sec">
+        <summary>▶ Practise with the progression player</summary>
+        <p>Tap <b>▶ Show progression</b> on a song. The green box shows the chord and root note to play now, the amber box the next one, and the neck shows where to play it. At the end of the song, <b>Go ▶</b> takes you to the next song.</p>
+        <ul>
+          <li><b>Part buttons</b> (Verse, Chorus…) or <b>Full song</b>: choose what to play.</li>
+          <li><b>▶ Start</b>: counts you in, then runs. <b>⏸ Pause</b> freezes it so you can work on a spot, then carries on from there.</li>
+          <li><b>🔊 Notes</b>: the bass sound on or off. <b>🥁</b>: metronome on or off. The slider sets the metronome volume.</li>
+          <li><b>Loop</b>: start again at the end.</li>
+          <li><b>− BPM +</b>: tempo. <b>50% 75% 100%</b>: slow it down to learn a fast part. <b>↺</b> goes back to the song's tempo.</li>
+          <li><b>Start ▼ ▲</b>: move the first note higher or lower on the neck, and the rest follows. <b>↺</b> picks it by itself.</li>
+          <li><b>Count-in</b>: how many beats before it starts (2, 4, 8 or 12).</li>
+          <li><b>🧩 Form</b>: the order of the parts. One line per part, <b>x2</b> repeats a part, and a line like <b>Pause 2 bars</b> adds a rest.</li>
+          <li><b>✎ Edit</b>: change this part's chords or bars as text. To move a note, tap a chord in the strip, then a dotted fret on the neck.</li>
+          <li><b>🎚 Neck slide</b>: notes come toward you on a moving line. <b>Mode</b> switches between scrolling and whole pages. Tap a note to move it to another spot. <b>🎸 Neck</b> goes back.</li>
+          <li><b>⛶ Stage</b>: a big full-screen view for playing live. <b>✕ Exit stage</b> leaves it.</li>
+        </ul>
+      </details>
+
+      <details class="help-sec">
+        <summary>📺 Play along with a YouTube track</summary>
+        <ol>
+          <li>In the progression player tap <b>🎵 Track</b>, paste a YouTube link and tap <b>Load</b>.</li>
+          <li>Play the video and tap <b>⚡ Bar 1 is here</b> the moment the song's first bar starts. For songs with repeats, tap a part's button each time that part begins.</li>
+          <li>From then on <b>▶ Start</b> counts you in, starts the video on the downbeat, and the bars follow the video.</li>
+        </ol>
+        <p><b>◀ 0.1s / 0.1s ▶</b> nudge the sync. <b>Track BPM</b> and <b>Audio delay</b> fine-tune it. <b>0.5× 0.75× 1×</b> slow the video down. You can mute or hide the video. <b>Clear marks</b> starts the sync again. Needs internet and the https web address, and some videos can't be played inside other pages.</p>
+      </details>
+
+      <details class="help-sec">
+        <summary>✏️ Fixing bar lines</summary>
+        <p>Tap <b>✏️ Fix bars</b> on the song. The song shows in its original key while you edit.</p>
+        <ul>
+          <li><b>Chord rows</b>: tap a dot between two chords to add a bar line. Tap a bar line to remove it. To move one, remove it and add the new one. <b>✎</b> lets you type the whole row instead.</li>
+          <li><b>TABs</b>: pick a tool, then tap a column. <b>| Bar line</b> adds or removes a bar line on all strings. <b>+ Space</b> pushes everything from there one step right, <b>− Space</b> pulls it one step left.</li>
+          <li><b>↶ Undo</b> takes back the last change. <b>Reset this song</b> (tap twice) removes all its fixes.</li>
+          <li><b>🔒 Share with band</b>: opens 🔐 so you can make a new songs.enc with the fixes in it. <b>🖨 Print sheet</b>: print or save a corrected PDF. <b>✓ Done</b> closes the editor.</li>
+        </ul>
+        <p>Fixes save on this device straight away. The ✏️ button turns amber on songs that have fixes.</p>
+      </details>
+
+      <details class="help-sec" id="helpListen" hidden>
+        <summary>🎤 Listening coach</summary>
+        <div id="helpListenBody"></div>
+      </details>
+
+      <details class="help-sec">
+        <summary>🔐 Songs and the band</summary>
+        <p>The guide is on the internet, so the band's songs are not inside it. They are kept in an encrypted file, <b>songs.enc</b>, that only the band passphrase opens.</p>
+        <ul>
+          <li><b>Band member</b>: tap 🔐, type the passphrase and tap <b>🔓 Unlock from songs.enc</b>. Keep <b>Remember</b> ticked so new versions arrive by themselves.</li>
+          <li><b>Opened as a plain file</b>, not from the web address? Use <b>📂 Import a file…</b> with songs.enc or songs.json.</li>
+          <li><b>➕ Add song from chart</b>: copy the prompt into Claude (or another AI) with a photo, PDF or text of the chart, paste the answer back, tap <b>Check</b>, then <b>✔ Add to my songs</b>.</li>
+          <li><b>🔒 Make encrypted file for the band</b>: makes a new songs.enc with the passphrase in the box (your bar fixes go in too). Upload it to the GitHub repo in place of the old one.</li>
+          <li><b>Export plain songs.json</b> is not encrypted. Keep it private and never upload it.</li>
+        </ul>
+        <p>The 🔐 window has a step-by-step "Help: how does this work?" at the bottom.</p>
+      </details>
+
+      <details class="help-sec">
+        <summary>💾 What is saved, and backups</summary>
+        <p>Setlist order, notes, tempos, edits, transposes, bar fixes and YouTube syncs are saved in this browser on this device only. Clearing the browser's data removes them.</p>
+        <p>To keep them safe or move them to another device: <b>☰ Setlist → 🗂 Edit setlist order → Backup / restore all my changes</b>, then <b>Copy</b> or <b>Download file</b>. On the other device paste it into the same box and tap <b>Restore</b>.</p>
+      </details>
+
+      <details class="help-sec">
+        <summary>⌨️ Keys (with a keyboard)</summary>
+        <ul>
+          <li><b>M</b> setlist menu · <b>F</b> full screen · <b>←</b> / <b>→</b> previous or next song · <b>?</b> this help · <b>Esc</b> closes a window.</li>
+        </ul>
+      </details>
+
+      <details class="help-sec">
+        <summary>🛠 Problems</summary>
+        <ul>
+          <li><b>"songs.enc wasn't found"</b>: no songs.enc on the site yet, or the page was opened as a plain file.</li>
+          <li><b>"Wrong passphrase"</b>: check capitals and spaces. It must be the one used to make the file.</li>
+          <li><b>Songs are gone</b>: the browser cleared its data. Unlock or import again, and restore your backup.</li>
+          <li><b>No sound</b>: tap a sound button once more, turn the volume up, and check the tablet isn't on silent.</li>
+          <li><b>Screen still goes dark</b>: some browsers can't keep it awake. Raise the screen timeout in the tablet's settings.</li>
+          <li><b>Old version showing</b>: close the guide and open it again while online. The version number is next to "Concert Pitch" at the top.</li>
+        </ul>
+      </details>
+
+      <div style="display:flex; justify-content:flex-end; margin-top:12px;"><button id="helpDone" class="btn btn-primary" type="button">Got it</button></div>
+    </div>
+  </div>
 
   <!-- Songs library modal -->
   <div id="songsModal" class="modal-backdrop" hidden>
@@ -2451,7 +2623,7 @@
       <div id="setlistRows"></div>
       <details class="sl-backup">
         <summary>Backup / restore all my changes</summary>
-        <div class="modal-sub" id="backupInfo">Setlist order, notes, tempos and edited chords are saved in this browser. Copy or download this backup to keep them safe.</div>
+        <div class="modal-sub" id="backupInfo">Setlist order, notes, tempos, edited chords, transposes, bar fixes and YouTube syncs are saved in this browser. Copy or download this backup to keep them safe or move them to another device.</div>
         <textarea id="backupText" rows="5" spellcheck="false"></textarea>
         <div class="row">
           <button id="backupCopy" class="btn" type="button">Copy</button>
@@ -3096,6 +3268,11 @@ E|-----------------|-1---1---1---1---|`
 
       // Keyboard Shortcuts ('M' to toggle menu, 'Escape' to close drawer, Left/Right arrows)
       document.addEventListener("keydown", (e) => {
+        const helpModalEl = document.getElementById("helpModal");
+        if (helpModalEl && !helpModalEl.hidden) {
+          if (e.key === "Escape") closeHelp();
+          return;
+        }
         if (chordModal && !chordModal.hidden) {
           if (e.key === "Escape") closeChordModal();
           return;
@@ -3131,6 +3308,8 @@ E|-----------------|-1---1---1---1---|`
           nextSongBtn.click();
         } else if (e.key === "ArrowLeft") {
           prevSongBtn.click();
+        } else if (e.key === "?") {
+          openHelp();
         }
       });
 
@@ -7086,6 +7265,54 @@ Rules:
         }
         if (e.target.closest(".pf-done")) closeForm(panel);
       });
+
+      /* ----------------------------------------------------------------------
+         7z. HOW TO USE (HELP) PANEL
+         ---------------------------------------------------------------------- */
+      const HELP_SEEN_KEY = "bassGigGuideHelpSeen";
+      const helpModal = document.getElementById("helpModal");
+      const helpBtn = document.getElementById("helpBtn");
+      let helpOpener = null;
+      function openHelp(topic) {
+        helpOpener = document.activeElement;
+        if (typeof closeMobileSidebar === "function") closeMobileSidebar();
+        helpModal.hidden = false;
+        if (topic) {
+          const sec = document.getElementById(topic);
+          if (sec) {
+            sec.open = true;
+            sec.scrollIntoView({ block: "start" });
+          }
+        }
+        helpBtn.classList.remove("help-new");
+        try { localStorage.setItem(HELP_SEEN_KEY, "1"); } catch (err) {}
+        document.getElementById("helpClose").focus();
+      }
+      function closeHelp() {
+        helpModal.hidden = true;
+        if (helpOpener && helpOpener.focus) helpOpener.focus();
+      }
+      // A feature can add its own help topic: GigHelp.addTopic("helpListen", "<p>…</p>")
+      window.GigHelp = {
+        open: openHelp,
+        addTopic(id, html) {
+          const sec = document.getElementById(id);
+          if (!sec) return;
+          const body = sec.querySelector("div");
+          if (body && html) body.innerHTML = html;
+          sec.hidden = false;
+        }
+      };
+      helpBtn.addEventListener("click", () => openHelp());
+      document.getElementById("helpSideBtn").addEventListener("click", () => openHelp());
+      document.getElementById("helpClose").addEventListener("click", closeHelp);
+      document.getElementById("helpDone").addEventListener("click", closeHelp);
+      helpModal.addEventListener("click", (e) => {
+        if (e.target === helpModal) closeHelp();
+      });
+      try {
+        if (!localStorage.getItem(HELP_SEEN_KEY)) helpBtn.classList.add("help-new");
+      } catch (err) {}
 
       /* ----------------------------------------------------------------------
          8. INITIALIZE APP

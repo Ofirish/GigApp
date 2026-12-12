@@ -21,6 +21,12 @@ Change songs on your device, tap "Make encrypted file for the band" again, and r
 ## Backing track (YouTube)
 In a song's progression tap 🎵 Track, paste a YouTube link, play it and tap "Bar 1 is here" at the song's first bar. Then ▶ Start gives a count-in and starts the video on the downbeat, and the bars follow the video. Needs internet and the https address. Marks, BPM and audio delay are saved per song and travel inside songs.enc.
 
+## How to use
+Tap ❓ (top right) or "❓ How to use the guide" in the setlist menu for the in-app guide: every button, the progression player, YouTube sync, fixing bar lines, sharing songs and backups. Shortcut: `?`.
+
+## Fixing bar lines
+Tap ✏️ Fix bars on a song. Tap between chords to add or remove a bar line; on TABs pick | Bar line, + Space or − Space and tap a column. Fixes save on the device. "Share with band" puts them into a new songs.enc, and "Print sheet" makes a corrected PDF.
+
 ## Notes
 - Your notes, tempos, edits and setlist order stay on each device only (use Backup in the setlist editor).
 - Anyone who has `songs.enc` and guesses the passphrase can read the songs, so keep the passphrase long and private. Changing it means making a new `songs.enc`; devices that already unlocked keep their copy.
