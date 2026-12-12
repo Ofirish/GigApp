@@ -1,6 +1,6 @@
 // Network first, so a new index.html or songs.enc is picked up as soon as you are online.
 // The cached copy is used when offline.
-const CACHE = "bass-gig-guide-v8";
+const CACHE = "bass-gig-guide-v9";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./apple-touch-icon.png"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));

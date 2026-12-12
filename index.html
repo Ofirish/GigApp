@@ -241,8 +241,8 @@
       transform: translateX(0);
     }
 
-    /* Desktop persistent collapsible sidebar */
-    @media (min-width: 1024px) {
+    /* Desktop persistent collapsible sidebar (mouse screens only; tablets and phones use the slide-over drawer) */
+    @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
       .sidebar {
         position: sticky;
         top: var(--header-height);
@@ -255,6 +255,8 @@
 
       body.sidebar-collapsed .sidebar {
         margin-left: calc(var(--sidebar-width) * -1);
+        visibility: hidden;
+        transition: margin-left 0.24s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.24s;
       }
 
       .sidebar-backdrop.visible {
@@ -921,7 +923,7 @@
       gap: 10px;
     }
 
-    @media (min-width: 1024px) {
+    @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
       .bottom-stage-bar {
         left: var(--sidebar-width);
         transition: left 0.24s cubic-bezier(0.22, 1, 0.36, 1);
@@ -2348,7 +2350,7 @@
         </svg>
         <span class="btn-label-desktop" id="setlistCountLabel">Setlist</span>
       </button>
-      <h1 class="brand-title">Bass Gig Guide <span class="brand-sub">• Concert Pitch <span id="appVersion" class="app-version">v2.4</span></span></h1>
+      <h1 class="brand-title">Bass Gig Guide <span class="brand-sub">• Concert Pitch <span id="appVersion" class="app-version">v2.5</span></span></h1>
     </div>
 
     <div class="header-controls">
@@ -2479,7 +2481,7 @@
       <details class="help-sec">
         <summary>🔝 Buttons at the top</summary>
         <ul>
-          <li><b>☰ Setlist</b>: opens the song list (key <b>M</b>).</li>
+          <li><b>☰ Setlist</b>: opens the song list over the page. Tap ☰ again, tap outside the list or swipe it left to close it (key <b>M</b>).</li>
           <li><b>🎯 Single Song / 📋 Show All</b>: one song at a time, or the whole list.</li>
           <li><b>☀️ / 🌙</b>: dark stage look or light day look.</li>
           <li><b>🔐</b>: the band's songs: unlock, import, share, add a song from a chart.</li>
@@ -3283,8 +3285,10 @@ E|-----------------|-1---1---1---1---|`
         sidebarBackdrop.classList.remove("visible");
       }
 
+      // Must match the CSS media query for the desktop sidebar exactly.
+      const desktopSidebarMq = window.matchMedia ? window.matchMedia("(min-width: 1024px) and (hover: hover) and (pointer: fine)") : { matches: false };
       sidebarToggleBtn.addEventListener("click", () => {
-        if (window.innerWidth >= 1024) {
+        if (desktopSidebarMq.matches) {
           bodyEl.classList.toggle("sidebar-collapsed");
         } else {
           if (sidebarDrawer.classList.contains("open")) {
