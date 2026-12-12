@@ -1849,7 +1849,16 @@
     }
     .coach-meter i { display: block; height: 100%; width: 0; background-color: var(--accent-green); transition: width 80ms linear; }
     .coach-meter i.hot { background-color: var(--accent-red); }
-    .coach-live { display: flex; align-items: baseline; flex-wrap: wrap; gap: 12px; margin: 8px 0; min-height: 2.6rem; }
+    .coach-live { display: flex; align-items: baseline; flex-wrap: nowrap; gap: 12px; margin: 8px 0; height: 2.8rem; overflow: hidden; }
+    .coach-live .coach-verdict { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    /* While the coach listens to a run, keep its box short and fixed so the neck below never moves. */
+    .prog-panel.running.coaching .prog-coach .coach-intro,
+    .prog-panel.running.coaching .prog-coach .coach-setup,
+    .prog-panel.running.coaching .prog-coach .coach-msg { display: none; }
+    .prog-panel.running.coaching .prog-coach { padding: 6px 10px; }
+    .prog-panel.running.coaching .prog-coach .prog-transport { margin: 0; }
+    .coach-results:not(:empty) { margin-top: 10px; padding: 8px 10px; border-radius: var(--radius-md); border: 1px solid var(--accent-green); }
+    .prog-panel.stage .coach-results { max-height: 22vh; overflow-y: auto; flex-shrink: 0; }
     .coach-heard { font-family: "SFMono-Regular", Consolas, Menlo, monospace; font-size: 2.1rem; font-weight: 900; min-width: 3ch; }
     .coach-verdict { font-weight: 700; color: var(--text-secondary); }
     .coach-verdict.ok { color: var(--accent-green); }
@@ -1865,7 +1874,7 @@
     @keyframes coachFlashBad { from { outline: 3px solid var(--accent-red); } to { outline: 3px solid transparent; } }
     .prog-panel.coaching .prog-coach-toggle { border-color: var(--accent-green); }
     .prog-panel.stage .prog-coach { max-height: 30vh; overflow-y: auto; }
-    @media print { .prog-coach, .prog-coach-toggle { display: none !important; } }
+    @media print { .prog-coach, .prog-coach-toggle, .coach-results { display: none !important; } }
 
     .prog-panel.stage .prog-track {
       border: none;
@@ -2403,7 +2412,7 @@
         </svg>
         <span class="btn-label-desktop" id="setlistCountLabel">Setlist</span>
       </button>
-      <h1 class="brand-title">Bass Gig Guide <span class="brand-sub">• Concert Pitch <span id="appVersion" class="app-version">v2.7</span></span></h1>
+      <h1 class="brand-title">Bass Gig Guide <span class="brand-sub">• Concert Pitch <span id="appVersion" class="app-version">v2.8</span></span></h1>
     </div>
 
     <div class="header-controls">
@@ -2627,6 +2636,7 @@
             <li>Open the song's progression player and tap <b>🎤 Coach</b>, then <b>🎤 Listen</b> and allow the microphone. Pick your audio interface under <b>Input</b> if you have one, or put the tablet near the amp.</li>
             <li>Tap <b>⏱ Calibrate</b> once on a new setup and play one note on each of the 8 clicks. This measures the tablet's sound delay.</li>
             <li>Tap <b>▶ Start</b> and play. Each note shows as ✓ or ✗ and its bar flashes green or red.</li>
+            <li>While you play, the coach shrinks to one line (the note it hears) so the neck stays in place. Results show under the bar strip, below the neck.</li>
             <li>When you stop, the coach lists the bars with wrong notes, missed chord changes or notes off the click, and suggests a practice tempo. <b>🔁 Loop bars</b> plays the worst spot over and over at that tempo.</li>
           </ol>
           <p>Headphones or a soft click help, because a loud click can blur what the coach hears. <b>Timing grid</b> sets whether notes are judged on beats, 8ths or 16ths. Everything stays on the tablet.</p>
@@ -4097,20 +4107,19 @@ E|-----------------|-1---1---1---1---|`
                 <div class="songs-msg yt-msg"></div>
               </div>
               <div class="prog-coach" hidden>
-                <div class="modal-sub"><b>🎤 Listening coach:</b> it hears which note you play and when, checks it against this song's chords and the click, and lists the bars to practise with a slower tempo for them. It checks notes and timing, not your plucking technique. While it listens the app's own bass notes stay quiet; keep the click soft or use headphones so the mic mostly hears your bass.</div>
+                <div class="modal-sub coach-intro"><b>🎤 Listening coach:</b> it hears which note you play and when, checks it against this song's chords and the click, and lists the bars to practise with a slower tempo for them. It checks notes and timing, not your plucking technique. While it listens the app's own bass notes stay quiet; keep the click soft or use headphones so the mic mostly hears your bass.</div>
                 <div class="prog-transport">
                   <button type="button" class="btn btn-primary coach-listen">🎤 Listen</button>
                   <label class="yt-lab">Input <select class="coach-sel coach-dev" aria-label="Audio input"><option value="">Default input</option></select></label>
                   <span class="coach-meter" title="Input level: it should jump when you play, not turn red"><i></i></span>
                 </div>
                 <div class="coach-live"><span class="coach-heard">–</span><span class="coach-verdict"></span></div>
-                <div class="prog-transport">
+                <div class="prog-transport coach-setup">
                   <label class="yt-lab">Timing grid <select class="coach-sel coach-grid" aria-label="Timing grid"><option value="1">Beats</option><option value="2">8th notes</option><option value="4">16th notes</option></select></label>
                   <button type="button" class="btn coach-calib" title="Play 8 notes on the click so the coach knows this device's sound delay">⏱ Calibrate</button>
                   <label class="yt-lab">Delay ms <input type="number" class="yt-num coach-lat" min="0" max="600" step="5" inputmode="numeric" aria-label="Sound delay in milliseconds"></label>
                 </div>
                 <div class="songs-msg coach-msg"></div>
-                <div class="coach-results"></div>
               </div>
               <div class="prog-transport">
                 <button type="button" class="btn btn-primary prog-play">▶ Start</button>
@@ -4145,6 +4154,7 @@ E|-----------------|-1---1---1---1---|`
                 <div class="ns-viewport"><div class="ns-track"></div><div class="ns-head"></div><div class="ns-labels"></div></div>
               </div>
               <div class="prog-bars"></div>
+              <div class="coach-results"></div>
               <div class="prog-nextsong"><span class="ns-text"></span><button type="button" class="btn prog-nextsong-go">Go ▶</button></div>
             </div>`;
       }
