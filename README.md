@@ -27,6 +27,9 @@ Tap ❓ (top right) or "❓ How to use the guide" in the setlist menu for the in
 ## Fixing bar lines
 Tap ✏️ Fix bars on a song. Tap between chords to add or remove a bar line; on TABs pick | Bar line, + Space or − Space and tap a column. Fixes save on the device. "Share with band" puts them into a new songs.enc, and "Print sheet" makes a corrected PDF.
 
+## Chart view
+Above each song's chords, tap ▦ Chart to see them as a lead sheet (four bars a row, section boxes, % repeats, repeat signs), or ☰ Rows for the plain rows. In the chart, ✏️ Tap to edit lets you tap a bar to change its chords, set %, split or join bars, add or delete a bar, or type a whole section. Changes save as bar fixes, so "Share with band" puts them into songs.enc too.
+
 ## Notes
 - Your notes, tempos, edits and setlist order stay on each device only (use Backup in the setlist editor).
 - Anyone who has `songs.enc` and guesses the passphrase can read the songs, so keep the passphrase long and private. Changing it means making a new `songs.enc`; devices that already unlocked keep their copy.
