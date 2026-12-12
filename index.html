@@ -1819,6 +1819,54 @@
 
     .prog-panel.stage .prog-track { max-height: 38vh; overflow-y: auto; }
 
+    /* ---- Listening coach ---- */
+    .prog-coach {
+      margin-bottom: 10px;
+      padding: 10px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--accent-green);
+    }
+    .prog-coach[hidden] { display: none; }
+    .coach-sel {
+      min-height: 36px;
+      max-width: 220px;
+      padding: 4px 6px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      font-size: 0.9rem;
+    }
+    .coach-meter {
+      display: inline-block;
+      width: 120px;
+      height: 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-tab);
+      overflow: hidden;
+      vertical-align: middle;
+    }
+    .coach-meter i { display: block; height: 100%; width: 0; background-color: var(--accent-green); transition: width 80ms linear; }
+    .coach-meter i.hot { background-color: var(--accent-red); }
+    .coach-live { display: flex; align-items: baseline; flex-wrap: wrap; gap: 12px; margin: 8px 0; min-height: 2.6rem; }
+    .coach-heard { font-family: "SFMono-Regular", Consolas, Menlo, monospace; font-size: 2.1rem; font-weight: 900; min-width: 3ch; }
+    .coach-verdict { font-weight: 700; color: var(--text-secondary); }
+    .coach-verdict.ok { color: var(--accent-green); }
+    .coach-verdict.bad { color: var(--accent-red); }
+    .coach-results .coach-sum { margin: 6px 0; font-size: 0.9rem; line-height: 1.4; }
+    .coach-results .coach-warn { color: var(--accent-amber); font-weight: 700; }
+    .coach-list { margin: 4px 0 8px 22px; padding: 0; font-size: 0.88rem; line-height: 1.45; }
+    .prog-bar.coach-ok { box-shadow: inset 0 -3px 0 var(--accent-green); }
+    .prog-bar.coach-bad { box-shadow: inset 0 -3px 0 var(--accent-red); background-color: var(--accent-red-bg); }
+    .prog-bar.coach-flash-ok { animation: coachFlashOk 0.35s ease-out; }
+    .prog-bar.coach-flash-bad { animation: coachFlashBad 0.35s ease-out; }
+    @keyframes coachFlashOk { from { outline: 3px solid var(--accent-green); } to { outline: 3px solid transparent; } }
+    @keyframes coachFlashBad { from { outline: 3px solid var(--accent-red); } to { outline: 3px solid transparent; } }
+    .prog-panel.coaching .prog-coach-toggle { border-color: var(--accent-green); }
+    .prog-panel.stage .prog-coach { max-height: 30vh; overflow-y: auto; }
+    @media print { .prog-coach, .prog-coach-toggle { display: none !important; } }
+
     .prog-panel.stage .prog-track {
       border: none;
       padding: 0;
@@ -2350,7 +2398,7 @@
         </svg>
         <span class="btn-label-desktop" id="setlistCountLabel">Setlist</span>
       </button>
-      <h1 class="brand-title">Bass Gig Guide <span class="brand-sub">• Concert Pitch <span id="appVersion" class="app-version">v2.5</span></span></h1>
+      <h1 class="brand-title">Bass Gig Guide <span class="brand-sub">• Concert Pitch <span id="appVersion" class="app-version">v2.6</span></span></h1>
     </div>
 
     <div class="header-controls">
@@ -2566,9 +2614,18 @@
         <p>Fixes save on this device straight away. The ✏️ button turns amber on songs that have fixes.</p>
       </details>
 
-      <details class="help-sec" id="helpListen" hidden>
+      <details class="help-sec" id="helpListen">
         <summary>🎤 Listening coach</summary>
-        <div id="helpListenBody"></div>
+        <div id="helpListenBody">
+          <p>The coach listens to your bass while you play along with the click and shows which bars to practise. It checks the notes and the timing, not how you pluck.</p>
+          <ol>
+            <li>Open the song's progression player and tap <b>🎤 Coach</b>, then <b>🎤 Listen</b> and allow the microphone. Pick your audio interface under <b>Input</b> if you have one, or put the tablet near the amp.</li>
+            <li>Tap <b>⏱ Calibrate</b> once on a new setup and play one note on each of the 8 clicks. This measures the tablet's sound delay.</li>
+            <li>Tap <b>▶ Start</b> and play. Each note shows as ✓ or ✗ and its bar flashes green or red.</li>
+            <li>When you stop, the coach lists the bars with wrong notes, missed chord changes or notes off the click, and suggests a practice tempo. <b>🔁 Loop bars</b> plays the worst spot over and over at that tempo.</li>
+          </ol>
+          <p>Headphones or a soft click help, because a loud click can blur what the coach hears. <b>Timing grid</b> sets whether notes are judged on beats, 8ths or 16ths. Everything stays on the tablet.</p>
+        </div>
       </details>
 
       <details class="help-sec">
@@ -2894,7 +2951,7 @@ E|-----------------|-1---1---1---1---|`
          3b. SAVED DATA (setlist order, notes, tempos, edited chords) + SETLIST HELPERS
          ---------------------------------------------------------------------- */
       const STORE_KEY = "bassGigGuideData";
-      const store = { order: [], hidden: [], notes: {}, bpm: {}, edits: {}, sync: {}, awake: false, ytMute: false, ytHide: false, countIn: 8, forms: {}, progView: "neck", slideMode: "scroll", startSpot: {}, transpose: {}, barFixes: {}, chordView: "rows" };
+      const store = { order: [], hidden: [], notes: {}, bpm: {}, edits: {}, sync: {}, awake: false, ytMute: false, ytHide: false, countIn: 8, forms: {}, progView: "neck", slideMode: "scroll", startSpot: {}, transpose: {}, barFixes: {}, chordView: "rows", coach: { lat: null, grid: 2, deviceId: "" } };
       const fixCache = new WeakMap();
       let fixRev = 0;
       let storageWarned = false;
@@ -2924,6 +2981,7 @@ E|-----------------|-1---1---1---1---|`
         if (data.progView === "slide" || data.progView === "neck") store.progView = data.progView;
         if (data.slideMode === "page" || data.slideMode === "scroll") store.slideMode = data.slideMode;
         if (data.chordView === "chart" || data.chordView === "rows") store.chordView = data.chordView;
+        if (data.coach && typeof data.coach === "object" && !Array.isArray(data.coach)) store.coach = { lat: data.coach.lat, grid: data.coach.grid, deviceId: data.coach.deviceId };
         return true;
       }
 
@@ -3972,7 +4030,7 @@ E|-----------------|-1---1---1---1---|`
                 <span class="stage-title">${song.title}</span>
                 <button type="button" class="btn prog-stage-exit">✕ Exit stage</button>
               </div>
-              <div class="prog-chips">${chips}${allChip}<button type="button" class="btn prog-form-toggle" title="Set the order of the parts, repeats and pauses">🧩 Form</button><button type="button" class="btn prog-edit-toggle" title="Fix this section's bars or note positions">✎ Edit</button><button type="button" class="btn prog-track-toggle" title="Play along with a YouTube backing track">🎵 Track</button><button type="button" class="btn prog-view-btn" title="Switch between the neck and the Neck slide view">${store.progView === "slide" ? "🎸 Neck" : "🎚 Neck slide"}</button><button type="button" class="btn prog-stage-btn" title="Big full-screen view for the stage">⛶ Stage</button></div>
+              <div class="prog-chips">${chips}${allChip}<button type="button" class="btn prog-form-toggle" title="Set the order of the parts, repeats and pauses">🧩 Form</button><button type="button" class="btn prog-edit-toggle" title="Fix this section's bars or note positions">✎ Edit</button><button type="button" class="btn prog-track-toggle" title="Play along with a YouTube backing track">🎵 Track</button><button type="button" class="btn prog-coach-toggle" title="Let the app listen to your bass and tell you which bars to practise">🎤 Coach</button><button type="button" class="btn prog-view-btn" title="Switch between the neck and the Neck slide view">${store.progView === "slide" ? "🎸 Neck" : "🎚 Neck slide"}</button><button type="button" class="btn prog-stage-btn" title="Big full-screen view for the stage">⛶ Stage</button></div>
               <div class="prog-form" hidden>
                 <div class="modal-sub"><b>Song form:</b> one line per part, in the order it is played. Add <b>x2</b> to repeat a part, or add a line like <b>Pause 2 bars</b>. Tap a name below to add it.</div>
                 <div class="pf-adds"></div>
@@ -4028,6 +4086,22 @@ E|-----------------|-1---1---1---1---|`
                 </div>
                 <div class="songs-msg yt-msg"></div>
               </div>
+              <div class="prog-coach" hidden>
+                <div class="modal-sub"><b>🎤 Listening coach:</b> it hears which note you play and when, checks it against this song's chords and the click, and lists the bars to practise with a slower tempo for them. It checks notes and timing, not your plucking technique. While it listens the app's own bass notes stay quiet; keep the click soft or use headphones so the mic mostly hears your bass.</div>
+                <div class="prog-transport">
+                  <button type="button" class="btn btn-primary coach-listen">🎤 Listen</button>
+                  <label class="yt-lab">Input <select class="coach-sel coach-dev" aria-label="Audio input"><option value="">Default input</option></select></label>
+                  <span class="coach-meter" title="Input level: it should jump when you play, not turn red"><i></i></span>
+                </div>
+                <div class="coach-live"><span class="coach-heard">–</span><span class="coach-verdict"></span></div>
+                <div class="prog-transport">
+                  <label class="yt-lab">Timing grid <select class="coach-sel coach-grid" aria-label="Timing grid"><option value="1">Beats</option><option value="2">8th notes</option><option value="4">16th notes</option></select></label>
+                  <button type="button" class="btn coach-calib" title="Play 8 notes on the click so the coach knows this device's sound delay">⏱ Calibrate</button>
+                  <label class="yt-lab">Delay ms <input type="number" class="yt-num coach-lat" min="0" max="600" step="5" inputmode="numeric" aria-label="Sound delay in milliseconds"></label>
+                </div>
+                <div class="songs-msg coach-msg"></div>
+                <div class="coach-results"></div>
+              </div>
               <div class="prog-transport">
                 <button type="button" class="btn btn-primary prog-play">▶ Start</button>
                 <button type="button" class="btn prog-pause" title="Freeze everything so you can practise a part, then carry on from the same spot">⏸ Pause</button>
@@ -4081,8 +4155,10 @@ E|-----------------|-1---1---1---1---|`
         track: false,
         paused: false,
         pausedRem: 0,
-        lastKey: ""
+        lastKey: "",
+        endBeat: 0
       };
+      const coach = { listening: false, songId: null, session: null, stream: null, nodes: [], tap: null, listener: null, calib: null, workletReady: false };
 
       function getProgPanel(songId) {
         return document.querySelector(`#song-${songId} .prog-panel`);
@@ -4649,6 +4725,7 @@ E|-----------------|-1---1---1---1---|`
 
       // Show one beat (NOW/NEXT, neck, dots, clicks, notes). Used by the timer and by the track follower.
       function showBeat(panel, tl, b, beatMs, wrap, songId) {
+      if (!prog.track) coachBeat(b);
       const barIdx = Math.floor(b / BEATS_PER_BAR);
       const beatInBar = b % BEATS_PER_BAR;
       panel._tl = tl;
@@ -4684,7 +4761,7 @@ E|-----------------|-1---1---1---1---|`
       updateNextSong(panel, songId, barIdx === tl.bars.length - 1);
 
       if (prog.metroOn && prog.metroVol > 0) playClick(beatInBar === 0);
-      if (!prog.muted) {
+      if (!prog.muted && !coach.listening) {
         const onset = tl.events.find((ev) => ev.beat === b && !ev.rest);
         if (onset) {
           const str = NECK_STRINGS.find((s) => s.name === onset.pos.string);
@@ -4696,7 +4773,7 @@ E|-----------------|-1---1---1---1---|`
       function progTick() {
         if (!prog.running) return;
         const tl = prog.timeline;
-        if (prog.beat >= tl.totalBeats) {
+        if (prog.beat >= (prog.endBeat || tl.totalBeats)) {
           if (prog.loop) {
             prog.beat = prog.startBeat;
           } else {
@@ -4715,6 +4792,7 @@ E|-----------------|-1---1---1---1---|`
           const startBar = Math.floor(prog.startBeat / BEATS_PER_BAR);
           panel.querySelector(".pg-status").textContent = `Count-in… ${-b}  →  bar ${startBar + 1}`;
           panel.querySelectorAll(".prog-bar").forEach((el) => el.classList.toggle("active", Number(el.dataset.bar) === startBar));
+          coachBeat(b);
           if (prog.metroOn && prog.metroVol > 0) playClick((b + store.countIn) % BEATS_PER_BAR === 0);
           prog.lastKey = "";
         } else {
@@ -4803,6 +4881,7 @@ E|-----------------|-1---1---1---1---|`
         if (!prog.timeline.events.length) return;
         const bar = Math.max(0, Math.min(prog.timeline.bars.length - 1, startBar || 0));
         prog.startBeat = bar * BEATS_PER_BAR;
+        prog.endBeat = 0;
         prog.running = true;
         prog.beat = -store.countIn;
         prog.lastKey = "";
@@ -4823,6 +4902,7 @@ E|-----------------|-1---1---1---1---|`
         panel.querySelector(".px-chord").textContent = first.rest ? "REST" : first.chord;
         panel.querySelector(".px-len").textContent = first.len;
         panel.querySelector(".px-pos").textContent = posText(first);
+        coachSessionStart(songId);
         progTick();
       }
 
@@ -4839,6 +4919,7 @@ E|-----------------|-1---1---1---1---|`
         if (wasRunning && wasId != null && getProgPanel(wasId) && !getProgPanel(wasId).hidden) {
           renderProgIdle(wasId, statusText);
         }
+        if (wasRunning) coachSessionEnd();
       }
 
       songsContainer.addEventListener("click", (e) => {
@@ -4856,6 +4937,7 @@ E|-----------------|-1---1---1---1---|`
             exitStage();
             closeEdit(panel);
             destroyTrack();
+            if (coach.listening && coach.songId === songId) coachStop(true);
             panel.hidden = true;
             toggle.textContent = "▶ Show progression";
           }
@@ -5127,6 +5209,7 @@ E|-----------------|-1---1---1---1---|`
         const panel = getProgPanel(songId);
         if (prog.running) stopProgression();
         destroyTrack();
+        if (coach.listening && coach.songId !== songId) coachStop(true);
         document.querySelectorAll(".prog-panel").forEach((p) => {
           p.hidden = true;
           p.classList.remove("editing");
@@ -7837,6 +7920,940 @@ Rules:
           sy.latency = v >= -2000 && v <= 2000 ? v : 0;
           saveStore();
           refreshTrack(songId, card.querySelector(".prog-panel"));
+        }
+      });
+
+      /* ----------------------------------------------------------------------
+         7h. LISTENING COACH: hear the bass through the microphone (or an amp /
+         audio interface), check each note against the chart and the click,
+         and point to the bars that need practice. Runs fully in the browser.
+         ---------------------------------------------------------------------- */
+      /* COACH-DSP-START */
+      const COACH_NOTE_NAMES = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
+
+      function coachFreqToPc(hz) {
+        const midi = 69 + 12 * Math.log2(hz / 440);
+        const r = Math.round(midi);
+        return { pc: ((r % 12) + 12) % 12, midi: r, cents: Math.round((midi - r) * 100), octave: Math.floor(r / 12) - 1 };
+      }
+
+      // YIN pitch estimate (de Cheveigné & Kawahara). Returns { hz, conf } or null.
+      function coachYin(buf, start, len, sr, minHz, maxHz) {
+        const tauMin = Math.max(2, Math.floor(sr / maxHz));
+        const tauMax = Math.ceil(sr / minHz);
+        const W = len - tauMax;
+        if (W < Math.floor(sr * 0.012)) return null;
+        const d = new Float32Array(tauMax + 2);
+        for (let tau = 1; tau <= tauMax + 1; tau++) {
+          let s = 0;
+          for (let i = 0; i < W; i++) {
+            const v = buf[start + i] - buf[start + i + tau];
+            s += v * v;
+          }
+          d[tau] = s;
+        }
+        // cumulative mean normalised difference
+        const c = new Float32Array(tauMax + 2);
+        c[0] = 1;
+        let run = 0;
+        for (let tau = 1; tau <= tauMax + 1; tau++) {
+          run += d[tau];
+          c[tau] = run > 0 ? (d[tau] * tau) / run : 1;
+        }
+        let best = -1;
+        for (let tau = tauMin; tau <= tauMax; tau++) {
+          if (c[tau] < 0.2) {
+            while (tau + 1 <= tauMax && c[tau + 1] < c[tau]) tau++;
+            best = tau;
+            break;
+          }
+        }
+        if (best < 0) {
+          let m = 1;
+          for (let tau = tauMin; tau <= tauMax; tau++) {
+            if (c[tau] < m) {
+              m = c[tau];
+              best = tau;
+            }
+          }
+          if (best < 0 || m > 0.4) return null;
+        }
+        const a = c[best - 1];
+        const b = c[best];
+        const g = c[best + 1];
+        const den = a - 2 * b + g;
+        const shift = den !== 0 ? Math.max(-0.5, Math.min(0.5, (0.5 * (a - g)) / den)) : 0;
+        const hz = sr / (best + shift);
+        if (hz < minHz * 0.95 || hz > maxHz * 1.05) return null;
+        return { hz, conf: Math.max(0, 1 - b) };
+      }
+
+      // Turns a stream of (already low-passed) samples into note onsets with a pitch.
+      // feed(samples, timeOfFirstSample). Callbacks: onNote({t, hz, pc, cents, conf, level}),
+      // onLevel(rms), onTuner({hz, pc, cents}).
+      function makeBassListener(inRate, cb) {
+        const DEC = inRate >= 32000 ? 4 : inRate >= 16000 ? 2 : 1;
+        const sr = inRate / DEC;
+        const RING = Math.ceil(sr * 2);
+        const ring = new Float32Array(RING);
+        const HOP = Math.max(16, Math.round(sr * 0.004));
+        const MIN_HZ = 36;
+        const MAX_HZ = 420;
+        const NEED = Math.round(sr * 0.03) + Math.ceil(sr / MIN_HZ);
+        const SKIP = Math.round(sr * 0.018);
+        const WIN = Math.round(sr * 0.025);
+        const st = {
+          n: 0, // samples written (decimated)
+          decPhase: 0,
+          t0: null, // time of decimated sample 0
+          hopSum: 0,
+          hopCount: 0,
+          rmsHist: [],
+          floor: 0.0015,
+          lastOnsetN: -1e9,
+          prevOnsetN: -1e9,
+          pending: null,
+          lastTunerN: 0,
+          levelN: 0,
+          minLevel: 0.004,
+          glideN: 0, // last check for a new pitch without a new attack (legato, slides)
+          glide: null,
+          okEnd: 0
+        };
+        const at = (i) => ring[((i % RING) + RING) % RING];
+        function copyOut(from, len) {
+          const out = new Float32Array(len);
+          for (let i = 0; i < len; i++) out[i] = at(from + i);
+          return out;
+        }
+        function pitchAt(from, len) {
+          const seg = copyOut(from, len);
+          return coachYin(seg, 0, len, sr, MIN_HZ, MAX_HZ);
+        }
+        // Once ~30 ms of the attack is in, find where it began: a peak-hold envelope (instant rise,
+        // ~30 ms fall) climbs at a pluck while a fading tail only falls. Onset = 10% of the climb.
+        function refinePending() {
+          const p = st.pending;
+          const from = Math.max(st.prevOnsetN + WIN, p.trig - WIN - 2 * HOP);
+          const end = Math.min(st.n, p.trig + Math.round(sr * 0.03));
+          const fall = Math.exp(-1 / (sr * 0.03));
+          const env = [];
+          let ev = 0;
+          for (let i = from - Math.round(sr * 0.03); i < end; i++) {
+            ev = Math.max(Math.abs(at(i)), ev * fall);
+            if (i >= from) env.push(ev);
+          }
+          const pkFrom = Math.max(0, Math.min(env.length - 1, p.trig - WIN - from));
+          let pk = pkFrom;
+          for (let i = pkFrom; i < env.length; i++) if (env[i] > env[pk]) pk = i;
+          let im = 0;
+          for (let i = 1; i < pk; i++) if (env[i] <= env[im]) im = i;
+          let climb = 0;
+          for (let i = im + 1; i <= pk; i++) if (env[i] > env[i - 1]) climb += env[i] - env[i - 1];
+          let acc = 0;
+          let i0 = pk;
+          for (let i = im + 1; i <= pk; i++) {
+            if (env[i] > env[i - 1]) acc += env[i] - env[i - 1];
+            if (acc >= climb * 0.1) {
+              i0 = i;
+              break;
+            }
+          }
+          p.n = from + i0;
+          st.lastOnsetN = p.n;
+          // how far the loudness climbed once the attack was in
+          const h = st.rmsHist;
+          for (let i = h.length - 1; i >= 0 && h[i].n >= p.trig; i--) {
+            p.rise = Math.max(p.rise, h[i].v / p.minRef);
+            p.level = Math.max(p.level, h[i].v);
+          }
+        }
+        function finishPending(limitN) {
+          const p = st.pending;
+          st.pending = null;
+          const from = p.n + SKIP;
+          const len = Math.min(NEED, limitN - from);
+          const r = len > 0 ? pitchAt(from, len) : null;
+          const note = r ? coachFreqToPc(r.hz) : null;
+          // a small bump while the same pitch keeps ringing may be a re-pluck or just the string
+          // breathing; mark it weak and let the beat grid decide (it only counts near a click)
+          const weak = !!(note && st.lastNote && note.pc === st.lastNote.pc && p.rise < 1.4 && p.n - st.lastNote.n < sr * 0.6);
+          if (note) st.lastNote = { pc: note.pc, n: p.n };
+          st.glide = null;
+          st.okEnd = p.n + SKIP + NEED;
+          cb.onNote &&
+            cb.onNote({
+              t: st.t0 + p.n / sr,
+              hz: r ? r.hz : null,
+              pc: note ? note.pc : null,
+              cents: note ? note.cents : 0,
+              midi: note ? note.midi : null,
+              conf: r ? r.conf : 0,
+              level: p.level,
+              rise: p.rise,
+              weak
+            });
+        }
+        function onHop() {
+          // sliding loudness over ~25 ms (one period of low E), so a held note reads as one smooth level
+          let e = 0;
+          for (let i = st.n - WIN; i < st.n; i++) {
+            const v = at(i);
+            e += v * v;
+          }
+          const rms = Math.sqrt(e / WIN);
+          const hist = st.rmsHist;
+          // quietest level in the last 80 ms, counting only after the last note's attack
+          const after = st.lastOnsetN + WIN;
+          let minRecent = Infinity;
+          for (let i = hist.length - 1; i >= 0; i--) {
+            const h = hist[i];
+            if (st.n - h.n > sr * 0.08 || h.n <= after) break;
+            minRecent = Math.min(minRecent, h.v);
+          }
+          const prev = hist.length ? hist[hist.length - 1].v : 0;
+          hist.push({ v: rms, n: st.n });
+          if (hist.length > 64) hist.shift();
+          // slow noise floor: follows quiet levels, ignores notes
+          if (rms < st.floor * 2.5) st.floor = st.floor * 0.97 + rms * 0.03;
+          st.floor = Math.max(0.0004, Math.min(st.floor, 0.05));
+          const thresh = Math.max(st.minLevel, st.floor * 4);
+          const gapOk = st.n - st.lastOnsetN > sr * 0.075;
+          // a weak bump may not cut short a note whose pitch is still being measured
+          const busy = st.pending && (st.pending.n === null || st.n - WIN - (st.pending.n + SKIP) < NEED);
+          if (rms > thresh && rms > prev && isFinite(minRecent) && rms > minRecent * (busy ? 1.8 : 1.25) && gapOk) {
+            if (st.pending) {
+              if (st.pending.n === null) refinePending();
+              finishPending(Math.max(st.pending.n + 1, st.n - WIN));
+            }
+            st.prevOnsetN = st.lastOnsetN;
+            st.lastOnsetN = st.n - Math.round(WIN / 2);
+            st.pending = { trig: st.n, n: null, level: rms, rise: rms / minRecent, minRef: minRecent };
+          }
+          return rms;
+        }
+        function feed(samples, t) {
+          for (let i = 0; i < samples.length; i++) {
+            if (st.decPhase === 0) {
+              if (st.t0 === null) st.t0 = t + i / inRate - st.n / sr;
+              const v = samples[i];
+              ring[st.n % RING] = v;
+              st.n++;
+              st.hopSum += v * v;
+              st.hopCount++;
+              if (st.hopCount >= HOP) {
+                st.hopSum = 0;
+                st.hopCount = 0;
+                const rms = onHop();
+                if (cb.onLevel && st.n - st.levelN > sr * 0.08) {
+                  st.levelN = st.n;
+                  cb.onLevel(rms);
+                }
+              }
+              if (st.pending && st.pending.n === null && st.n - st.pending.trig >= sr * 0.03) refinePending();
+              if (st.pending && st.pending.n !== null && st.n - (st.pending.n + SKIP) >= NEED) finishPending(st.n);
+            }
+            st.decPhase = (st.decPhase + 1) % DEC;
+          }
+          // keep the clock honest: re-anchor to the block time (drops / glitches)
+          const expect = st.t0 + st.n / sr;
+          const now = t + samples.length / inRate;
+          if (Math.abs(expect - now) > 0.05) st.t0 += now - expect;
+          // a new pitch with no new attack (legato on another string, hammer-on, slide):
+          // two clear reads of the same new pitch in a row count as a note, without timing
+          if (!st.pending && st.lastNote && st.n - st.glideN > sr * 0.05 && st.n - st.lastOnsetN > SKIP + NEED + sr * 0.03) {
+            st.glideN = st.n;
+            const lvl = st.rmsHist.length ? st.rmsHist[st.rmsHist.length - 1].v : 0;
+            const r = lvl > Math.max(st.minLevel, st.floor * 4) ? pitchAt(st.n - NEED, NEED) : null;
+            const p = r && r.conf > 0.8 ? coachFreqToPc(r.hz) : null;
+            if (!p) st.glide = null;
+            else if (p.pc === st.lastNote.pc) {
+              st.glide = null;
+              st.okEnd = st.n;
+            } else if (st.glide && st.glide.pc === p.pc) {
+              const n0 = Math.round((st.okEnd + st.glide.n) / 2 - NEED / 2);
+              st.lastNote = { pc: p.pc, n: n0 };
+              st.glide = null;
+              st.okEnd = st.n;
+              cb.onNote &&
+                cb.onNote({ t: st.t0 + n0 / sr, hz: r.hz, pc: p.pc, cents: p.cents, midi: p.midi, conf: r.conf, level: lvl, rise: 1, weak: false, soft: true });
+            } else st.glide = { pc: p.pc, n: st.n };
+          }
+          if (cb.onTuner && !st.pending && st.n - st.lastTunerN > sr * 0.12) {
+            st.lastTunerN = st.n;
+            const last = st.rmsHist.length ? st.rmsHist[st.rmsHist.length - 1].v : 0;
+            if (last > Math.max(st.minLevel, st.floor * 3)) {
+              const r = pitchAt(st.n - NEED, NEED);
+              if (r && r.conf > 0.7) {
+                const p = coachFreqToPc(r.hz);
+                cb.onTuner({ hz: r.hz, pc: p.pc, cents: p.cents, midi: p.midi });
+              }
+            }
+          }
+        }
+        return { feed, sampleRate: sr, state: st };
+      }
+      /* COACH-DSP-END */
+
+      const COACH_TAP_SRC = `class GigBassTap extends AudioWorkletProcessor {
+  constructor() { super(); this.buf = new Float32Array(512); this.n = 0; this.t = 0; }
+  process(inputs) {
+    const ch = inputs[0] && inputs[0][0];
+    if (ch) {
+      if (this.n === 0) this.t = currentTime;
+      this.buf.set(ch, this.n);
+      this.n += ch.length;
+      if (this.n >= this.buf.length) {
+        this.port.postMessage({ t: this.t, d: this.buf.slice(0, this.n) });
+        this.n = 0;
+      }
+    }
+    return true;
+  }
+}
+registerProcessor("gig-bass-tap", GigBassTap);`;
+
+      function coachPrefs() {
+        if (!store.coach || typeof store.coach !== "object") store.coach = {};
+        const c = store.coach;
+        if (![1, 2, 4].includes(c.grid)) c.grid = 2;
+        if (typeof c.deviceId !== "string") c.deviceId = "";
+        if (!(typeof c.lat === "number" && c.lat >= 0 && c.lat <= 600)) c.lat = null;
+        return c;
+      }
+
+      function coachLatSec() {
+        const p = coachPrefs();
+        if (p.lat !== null) return p.lat / 1000;
+        const ctx = audioCtx;
+        const est = ctx ? (ctx.outputLatency || 0) + (ctx.baseLatency || 0) * 2 + 0.02 : 0.06;
+        return Math.min(0.4, Math.max(0.02, est));
+      }
+
+      function coachPanel() {
+        return coach.songId != null ? getProgPanel(coach.songId) : null;
+      }
+
+      function coachMsg(text) {
+        const panel = coachPanel();
+        if (panel) panel.querySelector(".coach-msg").textContent = text || "";
+      }
+
+      function coachNoteName(pc, preferTones) {
+        if (pc === null || pc === undefined) return "?";
+        const t = preferTones && preferTones.find((x) => x.pc === pc);
+        return t ? t.name : COACH_NOTE_NAMES[pc];
+      }
+
+      function coachTolMs(beatMs) {
+        return Math.max(30, Math.min(60, beatMs * 0.09));
+      }
+
+      function coachSyncUi() {
+        document.querySelectorAll(".prog-panel").forEach((panel) => {
+          const box = panel.querySelector(".prog-coach");
+          if (!box) return;
+          const songId = Number(panel.closest(".song-card").dataset.songId);
+          const mine = coach.listening && coach.songId === songId;
+          box.querySelector(".coach-listen").textContent = mine ? "⏹ Stop listening" : "🎤 Listen";
+          box.querySelector(".coach-listen").classList.toggle("btn-primary", !mine);
+          box.querySelector(".coach-calib").disabled = !mine;
+          box.querySelector(".coach-grid").value = String(coachPrefs().grid);
+          const lat = coachPrefs().lat;
+          box.querySelector(".coach-lat").value = lat === null ? "" : String(Math.round(lat));
+          box.querySelector(".coach-lat").placeholder = `auto ${Math.round(coachLatSec() * 1000)}`;
+          panel.classList.toggle("coaching", mine);
+          const tog = panel.querySelector(".prog-coach-toggle");
+          if (tog) tog.classList.toggle("btn-primary", mine);
+          if (!mine) {
+            box.querySelector(".coach-meter i").style.width = "0%";
+          }
+        });
+      }
+
+      async function coachFillDevices(panel) {
+        const sel = panel.querySelector(".coach-dev");
+        if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+        try {
+          const list = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === "audioinput");
+          const want = coachPrefs().deviceId;
+          sel.innerHTML =
+            `<option value="">Default input</option>` +
+            list
+              .filter((d) => d.deviceId && d.deviceId !== "default")
+              .map((d, i) => `<option value="${esc(d.deviceId)}">${esc(d.label || "Input " + (i + 1))}</option>`)
+              .join("");
+          sel.value = list.some((d) => d.deviceId === want) ? want : "";
+        } catch (err) {
+          /* ignore */
+        }
+      }
+
+      async function coachStart(songId) {
+        const panel = getProgPanel(songId);
+        if (coach.listening) coachStop(true);
+        coach.songId = songId;
+        if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          coachMsg("This browser can't use the microphone here. Open the guide from its https web address (the GitHub link) in Chrome.");
+          return;
+        }
+        try {
+          if (!audioCtx) {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            audioCtx = new AudioContextClass();
+          }
+          if (audioCtx.state === "suspended") await audioCtx.resume();
+          coachMsg("Asking for the microphone… allow it in the browser's question.");
+          const dev = coachPrefs().deviceId;
+          const stream = await navigator.mediaDevices.getUserMedia({
+            audio: Object.assign({ echoCancellation: false, noiseSuppression: false, autoGainControl: false }, dev ? { deviceId: { exact: dev } } : {})
+          });
+          const ctx = audioCtx;
+          const src = ctx.createMediaStreamSource(stream);
+          const hp = ctx.createBiquadFilter();
+          hp.type = "highpass";
+          hp.frequency.value = 32;
+          const lp1 = ctx.createBiquadFilter();
+          lp1.type = "lowpass";
+          lp1.frequency.value = 450;
+          const lp2 = ctx.createBiquadFilter();
+          lp2.type = "lowpass";
+          lp2.frequency.value = 450;
+          const sink = ctx.createGain();
+          sink.gain.value = 0;
+          src.connect(hp);
+          hp.connect(lp1);
+          lp1.connect(lp2);
+          const listener = makeBassListener(ctx.sampleRate, {
+            onNote: coachOnNote,
+            onLevel: coachOnLevel,
+            onTuner: coachOnTuner
+          });
+          let tap = null;
+          if (ctx.audioWorklet && window.AudioWorkletNode) {
+            try {
+              if (!coach.workletReady) {
+                const url = URL.createObjectURL(new Blob([COACH_TAP_SRC], { type: "application/javascript" }));
+                await ctx.audioWorklet.addModule(url);
+                URL.revokeObjectURL(url);
+                coach.workletReady = true;
+              }
+              tap = new AudioWorkletNode(ctx, "gig-bass-tap", { numberOfInputs: 1, numberOfOutputs: 1, channelCount: 1, channelCountMode: "explicit" });
+              tap.port.onmessage = (ev) => {
+                if (coach.listener === listener) listener.feed(ev.data.d, ev.data.t);
+              };
+            } catch (err) {
+              tap = null;
+            }
+          }
+          if (!tap) {
+            tap = ctx.createScriptProcessor(1024, 1, 1);
+            tap.onaudioprocess = (ev) => {
+              if (coach.listener !== listener) return;
+              const d = ev.inputBuffer.getChannelData(0);
+              listener.feed(new Float32Array(d), ev.playbackTime - d.length / ctx.sampleRate);
+            };
+          }
+          lp2.connect(tap);
+          tap.connect(sink);
+          sink.connect(ctx.destination);
+          coach.stream = stream;
+          coach.nodes = [src, hp, lp1, lp2, tap, sink];
+          coach.tap = tap;
+          coach.listener = listener;
+          coach.listening = true;
+          coach.songId = songId;
+          coachSyncUi();
+          coachFillDevices(panel);
+          const label = (stream.getAudioTracks()[0] && stream.getAudioTracks()[0].label) || "the microphone";
+          coachMsg(
+            `Listening on ${label}. Play a note to check it, then tap ▶ Start and play along with the click.` +
+              (coachPrefs().lat === null ? " First time on this device? Tap ⏱ Calibrate once so the timing is fair." : "")
+          );
+        } catch (err) {
+          coach.listening = false;
+          coachSyncUi();
+          const name = err && err.name;
+          coachMsg(
+            name === "NotAllowedError"
+              ? "The microphone was blocked. Allow it for this site in the browser's site settings, then tap 🎤 Listen again."
+              : name === "NotFoundError" || name === "OverconstrainedError"
+              ? "No microphone found for that input. Pick another input, or Default input."
+              : "Couldn't start listening: " + (err && err.message ? err.message : String(err))
+          );
+        }
+      }
+
+      function coachStop(quiet) {
+        if (coach.calib) coachEndCalib(true);
+        if (coach.stream) coach.stream.getTracks().forEach((tr) => tr.stop());
+        (coach.nodes || []).forEach((n) => {
+          try {
+            n.disconnect();
+          } catch (err) {
+            /* ignore */
+          }
+        });
+        if (coach.tap && coach.tap.port) coach.tap.port.onmessage = null;
+        if (coach.tap && "onaudioprocess" in coach.tap) coach.tap.onaudioprocess = null;
+        coach.stream = null;
+        coach.nodes = [];
+        coach.tap = null;
+        coach.listener = null;
+        const was = coach.listening;
+        coach.listening = false;
+        coachSyncUi();
+        if (was && !quiet) coachMsg("Stopped listening.");
+      }
+
+      function coachOnLevel(rms) {
+        const panel = coachPanel();
+        if (!panel) return;
+        const db = 20 * Math.log10(Math.max(1e-5, rms));
+        const pct = Math.max(0, Math.min(100, ((db + 60) / 54) * 100));
+        const bar = panel.querySelector(".coach-meter i");
+        bar.style.width = pct.toFixed(0) + "%";
+        bar.classList.toggle("hot", db > -8);
+      }
+
+      function coachOnTuner(p) {
+        const panel = coachPanel();
+        if (!panel || (prog.running && prog.songId === coach.songId)) return;
+        panel.querySelector(".coach-heard").textContent = `${COACH_NOTE_NAMES[p.pc]}${p.midi !== null ? Math.floor(p.midi / 12) - 1 : ""}`;
+        panel.querySelector(".coach-verdict").textContent = `${p.cents > 0 ? "+" : ""}${p.cents} cents ${Math.abs(p.cents) <= 8 ? "• in tune" : p.cents > 0 ? "• a bit sharp" : "• a bit flat"}`;
+        panel.querySelector(".coach-verdict").className = "coach-verdict" + (Math.abs(p.cents) <= 8 ? " ok" : "");
+      }
+
+      /* ---- one practice run (from ▶ Start to ⏹ Stop) ---- */
+      function coachSessionStart(songId) {
+        if (!coach.listening || coach.songId !== songId || prog.track) {
+          coach.session = null;
+          return;
+        }
+        const tl = prog.timeline;
+        const evStart = new Map();
+        tl.events.forEach((ev, i) => evStart.set(ev.beat, i));
+        coach.session = { songId, tl, evStart, beats: [], bars: {}, notes: 0, closedAt: null, lastPaintBar: -1 };
+        const panel = getProgPanel(songId);
+        panel.querySelector(".coach-heard").textContent = "–";
+        panel.querySelector(".coach-verdict").textContent = "Play along. Results show up bar by bar.";
+        panel.querySelector(".coach-verdict").className = "coach-verdict";
+      }
+
+      function coachBar(s, bar) {
+        if (!s.bars[bar]) s.bars[bar] = { passes: 0, changes: 0, hits: 0, notes: 0, root: 0, tone: 0, approach: 0, wrong: 0, rest: 0, unclear: 0, off: 0, devs: [], wrongPcs: {}, changeDevs: [], shifts: {} };
+        return s.bars[bar];
+      }
+
+      // Called on every click (count-in beats are negative).
+      function coachBeat(b) {
+        const s = coach.session;
+        if (!s || !audioCtx || prog.track || s.closedAt !== null) return;
+        s.beats.push({ b, t: audioCtx.currentTime });
+        if (s.beats.length > 96) s.beats.shift();
+        if (b < 0) return;
+        const bar = Math.floor(b / BEATS_PER_BAR);
+        if (b % BEATS_PER_BAR === 0) {
+          coachBar(s, bar).passes++;
+          if (bar !== s.lastPaintBar) {
+            s.lastPaintBar = bar;
+            coachPaintBars();
+            coachRenderSummary(false);
+          }
+        }
+        const ei = s.evStart.get(b);
+        if (ei !== undefined && !s.tl.events[ei].rest) coachBar(s, bar).changes++;
+      }
+
+      function coachOnNote(o) {
+        const panel = coachPanel();
+        if (!panel) return;
+        if (o.weak && !coach.calib && !(coach.session && prog.running)) return;
+        if (coach.calib) {
+          coach.calib.hits.push(o.t);
+          panel.querySelector(".coach-heard").textContent = o.pc !== null ? COACH_NOTE_NAMES[o.pc] : "♪";
+          return;
+        }
+        const s = coach.session;
+        const heardEl = panel.querySelector(".coach-heard");
+        const verdictEl = panel.querySelector(".coach-verdict");
+        const running = s && prog.running && prog.songId === s.songId && !prog.paused;
+        const res = s && (running || s.closedAt !== null) ? coachGrade(s, o, coachLatSec(), coachPrefs().grid, 60000 / effectiveBpm(s.songId)) : null;
+        if (!res) {
+          if (o.pc !== null && !running) {
+            heardEl.textContent = `${COACH_NOTE_NAMES[o.pc]}${o.midi !== null ? Math.floor(o.midi / 12) - 1 : ""}`;
+            verdictEl.textContent = `${o.cents > 0 ? "+" : ""}${o.cents} cents`;
+            verdictEl.className = "coach-verdict";
+          }
+          return;
+        }
+        heardEl.textContent = res.heard;
+        verdictEl.textContent = res.text;
+        verdictEl.className = "coach-verdict " + (res.good ? "ok" : "bad");
+        const barEl = panel.querySelector(`.prog-bar[data-bar="${res.bar}"]`);
+        if (barEl) {
+          barEl.classList.remove("coach-flash-ok", "coach-flash-bad");
+          void barEl.offsetWidth;
+          barEl.classList.add(res.good ? "coach-flash-ok" : "coach-flash-bad");
+        }
+      }
+
+      // Place one heard note on the beat grid and judge it. Pure apart from writing into s.
+      function coachGrade(s, o, lat, grid, beatMs) {
+        if (!s.beats.length) return null;
+        const t = o.t - lat;
+        if (s.closedAt !== null && t > s.closedAt + beatMs / 2000) return null;
+        let ri = 0;
+        let bestD = Infinity;
+        s.beats.forEach((r, i) => {
+          const d = Math.abs(t - r.t);
+          if (d < bestD) {
+            bestD = d;
+            ri = i;
+          }
+        });
+        const beatSec = beatMs / 1000;
+        const rec = s.beats[ri];
+        const rel = (t - rec.t) / beatSec;
+        if (Math.abs(rel) > 0.75) return null;
+        const snap = Math.round(rel * grid) / grid;
+        let B;
+        let pos;
+        if (snap < 0) {
+          const prev = s.beats[ri - 1];
+          if (!prev || prev.b < 0) return null;
+          B = prev.b;
+          pos = 1 + snap;
+        } else {
+          if (rec.b < 0) return null;
+          B = rec.b;
+          pos = snap;
+        }
+        const dev = (rel - snap) * beatMs;
+        const tol = coachTolMs(beatMs);
+        if (o.weak && Math.abs(dev) > tol) return null;
+        const tl = s.tl;
+        let ei = -1;
+        tl.events.forEach((ev, i) => {
+          if (ev.beat <= B) ei = i;
+        });
+        if (ei < 0) return null;
+        const ev = tl.events[ei];
+        const bar = Math.floor(B / BEATS_PER_BAR);
+        if (o.pc === null) return { bar, good: false, heard: "?", text: "couldn't hear the pitch clearly" };
+        const st = coachBar(s, bar);
+        const isChange = pos === 0 && B === ev.beat;
+        const soft = !!o.soft; // heard without a fresh attack: the time is only a rough guess
+        const timing = soft ? "smooth change" : Math.abs(dev) <= tol ? "on time" : `${Math.round(Math.abs(dev))} ms ${dev < 0 ? "early" : "late"}`;
+        st.notes++;
+        s.notes++;
+        if (!soft) st.devs.push(dev);
+        if (!soft && Math.abs(dev) > tol) st.off++;
+        if (ev.rest) {
+          st.rest++;
+          return { bar, good: false, heard: coachNoteName(o.pc), text: "✗ this bar is a rest, sit out" };
+        }
+        const ch = parseChord(ev.chord);
+        const rootPc = ch.bass ? ch.bass.pc : ch.rootPc;
+        const tones = buildChordTones(ch);
+        let kind;
+        if (o.pc === rootPc) kind = "root";
+        else if (tones.some((x) => x.pc === o.pc)) kind = "tone";
+        else {
+          kind = "wrong";
+          const nx = tl.events.slice(ei + 1).find((x) => !x.rest);
+          if (nx && nx.beat - (B + pos) <= 0.51) {
+            const nch = parseChord(nx.chord);
+            const npc = nch.bass ? nch.bass.pc : nch.rootPc;
+            const dist = Math.min((o.pc - npc + 12) % 12, (npc - o.pc + 12) % 12);
+            if (dist <= 2) kind = "approach";
+          }
+        }
+        st[kind]++;
+        if (kind === "wrong") st.wrongPcs[o.pc] = (st.wrongPcs[o.pc] || 0) + 1;
+        if (isChange) {
+          st.hits++;
+          if (!soft) st.changeDevs.push(dev);
+          const sh = (o.pc - rootPc + 12) % 12;
+          st.shifts[sh] = (st.shifts[sh] || 0) + 1;
+        }
+        const heard = coachNoteName(o.pc, tones);
+        const want = ch.bass ? ch.bass.name : ch.rootName;
+        const timeOk = soft || Math.abs(dev) <= tol;
+        let text;
+        if (kind === "wrong") text = `✗ not in ${ev.chord} (root ${want}) • ${timing}`;
+        else if (kind === "approach") text = `${timeOk ? "✓" : "~"} lead-in to the next chord • ${timing}`;
+        else if (isChange && kind !== "root") text = `~ ${ev.chord} starts on ${want} • ${timing}`;
+        else text = `${timeOk ? "✓" : "~"} ${kind === "root" ? "root" : "chord note"} of ${ev.chord} • ${timing}`;
+        return { bar, good: timeOk && (kind === "root" || kind === "tone" || kind === "approach") && !(isChange && kind !== "root"), heard, text, kind, dev, B, pos };
+      }
+
+      function coachBarProblems(st, tol) {
+        const missed = Math.max(0, st.changes - st.hits);
+        const wrong = st.wrong + st.rest;
+        const off = st.devs.filter((d) => Math.abs(d) > tol).length;
+        const changeOff = st.changeDevs.filter((d) => Math.abs(d) > tol).length;
+        return { missed, wrong, off, changeOff, total: missed + wrong + off };
+      }
+
+      function coachSuggestBpm(cleanRate, cur, orig) {
+        if (cleanRate < 0.6) return Math.round(cur * 0.7);
+        if (cleanRate < 0.8) return Math.round(cur * 0.8);
+        if (cleanRate < 0.92) return Math.round(cur * 0.9);
+        return cur < orig ? Math.min(orig, cur + 5) : cur;
+      }
+
+      function coachSummary(s) {
+        const beatMs = 60000 / effectiveBpm(s.songId);
+        const tol = coachTolMs(beatMs);
+        const tl = s.tl;
+        let notes = 0;
+        let problems = 0;
+        let missedAll = 0;
+        const devAll = [];
+        const shifts = {};
+        let changeNotes = 0;
+        const rows = [];
+        Object.keys(s.bars).forEach((k) => {
+          const bar = Number(k);
+          const st = s.bars[k];
+          if (!st.passes && !st.notes) return;
+          const p = coachBarProblems(st, tol);
+          notes += st.notes;
+          problems += p.total;
+          missedAll += p.missed;
+          devAll.push(...st.devs);
+          Object.keys(st.shifts).forEach((sh) => {
+            shifts[sh] = (shifts[sh] || 0) + st.shifts[sh];
+            changeNotes += st.shifts[sh];
+          });
+          const denom = Math.max(1, st.notes + p.missed);
+          const rate = p.total / denom;
+          const flagged = p.missed > 0 || p.wrong > 0 || rate >= 0.25;
+          const info = tl.bars[bar] || { chords: [], section: "" };
+          const parts = [];
+          if (p.wrong) {
+            const top = Object.keys(st.wrongPcs).sort((a, b) => st.wrongPcs[b] - st.wrongPcs[a])[0];
+            parts.push(`${p.wrong} wrong note${p.wrong > 1 ? "s" : ""}${top !== undefined && st.wrong ? ` (heard ${COACH_NOTE_NAMES[top]})` : ""}${st.rest ? " in a rest" : ""}`);
+          }
+          if (p.missed) parts.push(`missed the chord change ${p.missed === 1 ? "once" : p.missed + " times"}`);
+          if (st.changeDevs.length) {
+            const avg = st.changeDevs.reduce((a, b) => a + b, 0) / st.changeDevs.length;
+            if (Math.abs(avg) > tol) parts.push(`change ${Math.round(Math.abs(avg))} ms ${avg < 0 ? "early" : "late"}`);
+          }
+          if (p.off && st.devs.length) {
+            const avgOff = st.devs.reduce((a, b) => a + b, 0) / st.devs.length;
+            parts.push(`${p.off} of ${st.notes} notes off the click${Math.abs(avgOff) > tol / 2 ? ` (${avgOff < 0 ? "rushing" : "dragging"})` : ""}`);
+          }
+          rows.push({ bar, st, p, rate, flagged, label: `Bar ${bar + 1}${info.section ? " • " + info.section : ""} • ${info.rest ? "rest" : info.chords.join(" ")}`, text: parts.join(", ") });
+        });
+        const flagged = rows.filter((r) => r.flagged).sort((a, b) => b.p.total - a.p.total || b.rate - a.rate);
+        const cleanRate = notes + missedAll ? Math.max(0, 1 - problems / (notes + missedAll)) : 0;
+        const meanDev = devAll.length ? devAll.reduce((a, b) => a + b, 0) / devAll.length : 0;
+        let keyHint = "";
+        if (changeNotes >= 4) {
+          const topSh = Object.keys(shifts).sort((a, b) => shifts[b] - shifts[a])[0];
+          if (Number(topSh) !== 0 && shifts[topSh] / changeNotes >= 0.5) {
+            const n = Number(topSh) > 6 ? Number(topSh) - 12 : Number(topSh);
+            keyHint = `Most chord changes were ${Math.abs(n)} semitone${Math.abs(n) > 1 ? "s" : ""} ${n > 0 ? "above" : "below"} the chart. Check the key: are you playing in another key or with a different capo/transpose than the guide shows?`;
+          }
+        }
+        return { rows, flagged, notes, cleanRate, meanDev, tol, keyHint, played: rows.length };
+      }
+
+      function coachPaintBars() {
+        const s = coach.session;
+        if (!s) return;
+        const panel = getProgPanel(s.songId);
+        if (!panel) return;
+        const sum = coachSummary(s);
+        const byBar = new Map(sum.rows.map((r) => [r.bar, r]));
+        panel.querySelectorAll(".prog-bar").forEach((el) => {
+          const r = byBar.get(Number(el.dataset.bar));
+          const done = r && (r.st.notes || r.p.missed) && (Number(el.dataset.bar) !== s.lastPaintBar || s.closedAt !== null);
+          el.classList.toggle("coach-ok", Boolean(done && !r.flagged));
+          el.classList.toggle("coach-bad", Boolean(done && r.flagged));
+        });
+      }
+
+      function coachRenderSummary(final) {
+        const s = coach.session;
+        if (!s) return;
+        const panel = getProgPanel(s.songId);
+        if (!panel) return;
+        const box = panel.querySelector(".coach-results");
+        const sum = coachSummary(s);
+        if (!sum.notes && !sum.flagged.length) {
+          box.innerHTML = final ? `<div class="coach-sum">I didn't hear any notes. Check the level meter moves when you play, or pick another input.</div>` : "";
+          return;
+        }
+        const cur = effectiveBpm(s.songId);
+        const orig = getSong(s.songId).bpm;
+        const nextBpm = coachSuggestBpm(sum.cleanRate, cur, orig);
+        const pct = Math.round(sum.cleanRate * 100);
+        const lines = [];
+        lines.push(`<div class="coach-sum"><b>${final ? "This run" : "So far"}:</b> ${sum.notes} notes heard, ${pct}% clean at ${cur} BPM.` + (Math.abs(sum.meanDev) > sum.tol / 2 ? ` On average you're <b>${Math.round(Math.abs(sum.meanDev))} ms ${sum.meanDev < 0 ? "ahead of" : "behind"}</b> the click${sum.meanDev < 0 ? " (rushing): sit back a little" : " (dragging): push a little"}.` : " Overall your timing sits well with the click.") + `</div>`);
+        if (sum.keyHint) lines.push(`<div class="coach-sum coach-warn">${esc(sum.keyHint)}</div>`);
+        if (sum.flagged.length) {
+          lines.push(`<div class="coach-sum"><b>Bars to practise</b> (most trouble first):</div><ol class="coach-list">` + sum.flagged.slice(0, 5).map((r) => `<li><b>${esc(r.label)}</b>: ${esc(r.text || "a few notes off")}</li>`).join("") + `</ol>`);
+        } else if (final) {
+          lines.push(`<div class="coach-sum">No problem bars. 👏</div>`);
+        }
+        if (final) {
+          const acts = [];
+          if (sum.flagged.length) {
+            const worst = sum.flagged[0];
+            // loop the trouble bar with a neighbour: the bar before when that one is also flagged or
+            // the problem is getting into the bar (missed change), otherwise the bar after
+            const prevFlagged = sum.flagged.some((r) => r.bar === worst.bar - 1);
+            const startBar = worst.bar > 0 && (prevFlagged || worst.p.missed > 0) ? worst.bar - 1 : worst.bar;
+            const endBar = Math.min(s.tl.bars.length, startBar + 2);
+            const sub = { notes: worst.st.notes, total: worst.p.total, missed: worst.p.missed };
+            const subRate = Math.max(0, 1 - sub.total / Math.max(1, sub.notes + sub.missed));
+            const loopBpm = Math.max(30, Math.min(nextBpm, coachSuggestBpm(subRate, cur, orig)));
+            acts.push(`<button type="button" class="btn btn-primary coach-loop" data-start="${startBar}" data-end="${endBar}" data-bpm="${loopBpm}">🔁 Loop bar${endBar - startBar > 1 ? "s" : ""} ${startBar + 1}${endBar - startBar > 1 ? "–" + endBar : ""} at ${loopBpm} BPM</button>`);
+          }
+          if (nextBpm !== cur) acts.push(`<button type="button" class="btn coach-setbpm" data-bpm="${nextBpm}">${nextBpm < cur ? "Slow the whole song to" : "Next run at"} ${nextBpm} BPM</button>`);
+          lines.push(
+            `<div class="coach-sum">${nextBpm < cur ? `Suggested practice tempo: <b>${nextBpm} BPM</b>. Play it clean there 3 times in a row, then go up 5 BPM.` : nextBpm > cur ? `Clean enough to go up: try <b>${nextBpm} BPM</b>.` : "Clean at full tempo. Keep it there."}</div>`
+          );
+          if (acts.length) lines.push(`<div class="prog-transport">${acts.join("")}</div>`);
+        }
+        box.innerHTML = lines.join("");
+      }
+
+      function coachSessionEnd() {
+        const s = coach.session;
+        if (!s || s.closedAt !== null) return;
+        s.closedAt = audioCtx ? audioCtx.currentTime : 0;
+        // notes still on their way (pitch takes ~70 ms + the input delay)
+        setTimeout(() => {
+          if (coach.session !== s) return;
+          coachPaintBars();
+          coachRenderSummary(true);
+        }, 450);
+      }
+
+      /* ---- calibration: play on 8 clicks, the middle of your timing becomes the delay ---- */
+      function coachClickAt(when, accent) {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "square";
+        osc.frequency.setValueAtTime(accent ? 1800 : 1200, when);
+        gain.gain.setValueAtTime(Math.max(0.0002, (accent ? 0.16 : 0.1) * Math.max(0.3, prog.metroVol)), when);
+        gain.gain.exponentialRampToValueAtTime(0.001, when + 0.04);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(when);
+        osc.stop(when + 0.05);
+      }
+
+      function coachCalibrate() {
+        if (!coach.listening || !audioCtx) return;
+        if (prog.running) stopProgression();
+        const beat = 0.75;
+        const t0 = audioCtx.currentTime + 0.4;
+        const clicks = [];
+        for (let i = 0; i < 12; i++) {
+          coachClickAt(t0 + i * beat, i % 4 === 0);
+          if (i >= 4) clicks.push(t0 + i * beat);
+        }
+        coach.calib = { clicks, hits: [], timer: null };
+        coachMsg("Calibrating: 4 clicks to count in, then play one short note exactly on each of the next 8 clicks (any open string).");
+        coach.calib.timer = setTimeout(() => coachEndCalib(false), (0.4 + 12 * beat + 0.6) * 1000);
+      }
+
+      function coachEndCalib(cancel) {
+        const c = coach.calib;
+        if (!c) return;
+        clearTimeout(c.timer);
+        coach.calib = null;
+        if (cancel) return;
+        const diffs = [];
+        c.clicks.forEach((ct) => {
+          let best = null;
+          c.hits.forEach((h) => {
+            const d = h - ct;
+            if (d > -0.15 && d < 0.5 && (best === null || Math.abs(d) < Math.abs(best))) best = d;
+          });
+          if (best !== null) diffs.push(best);
+        });
+        if (diffs.length < 5) {
+          coachMsg(`I only caught ${diffs.length} of the 8 notes. Play a bit louder or move closer to the mic, then tap ⏱ Calibrate again.`);
+          return;
+        }
+        diffs.sort((a, b) => a - b);
+        const med = diffs[Math.floor(diffs.length / 2)];
+        const spread = diffs[diffs.length - 1] - diffs[0];
+        const ms = Math.max(0, Math.min(600, Math.round(med * 1000)));
+        coachPrefs().lat = ms;
+        saveStore();
+        coachSyncUi();
+        coachMsg(`Calibrated: this device adds about ${ms} ms between the click and what the mic hears. Saved for next time.` + (spread > 0.12 ? " Your 8 notes were quite spread out, so you may want to run it once more." : ""));
+      }
+
+      songsContainer.addEventListener("click", (e) => {
+        const card = e.target.closest(".song-card");
+        if (!card) return;
+        const songId = Number(card.dataset.songId);
+        const panel = card.querySelector(".prog-panel");
+        if (e.target.closest(".prog-coach-toggle")) {
+          const box = panel.querySelector(".prog-coach");
+          box.hidden = !box.hidden;
+          if (box.hidden && coach.listening && coach.songId === songId) coachStop(true);
+          if (!box.hidden) {
+            coach.songId = coach.listening ? coach.songId : songId;
+            coachSyncUi();
+            coachFillDevices(panel);
+            if (!coach.listening) panel.querySelector(".coach-msg").textContent = "Tap 🎤 Listen and allow the microphone. Best results: plug the bass (or the amp's line out) into the tablet through an audio interface, or put the tablet close to the amp.";
+          }
+          return;
+        }
+        if (!e.target.closest(".prog-coach")) return;
+        if (e.target.closest(".coach-listen")) {
+          if (coach.listening && coach.songId === songId) coachStop();
+          else coachStart(songId);
+          return;
+        }
+        if (e.target.closest(".coach-calib")) {
+          coachCalibrate();
+          return;
+        }
+        const loopBtn = e.target.closest(".coach-loop");
+        if (loopBtn) {
+          const startBar = Number(loopBtn.dataset.start);
+          const endBar = Number(loopBtn.dataset.end);
+          setSongBpm(songId, Number(loopBtn.dataset.bpm));
+          prog.loop = true;
+          syncProgControls();
+          startProgression(songId, startBar);
+          prog.endBeat = endBar * BEATS_PER_BAR;
+          return;
+        }
+        const setBtn = e.target.closest(".coach-setbpm");
+        if (setBtn) {
+          setSongBpm(songId, Number(setBtn.dataset.bpm));
+          coachMsg(`Tempo set to ${setBtn.dataset.bpm} BPM. Tap ▶ Start when ready.`);
+        }
+      });
+
+      songsContainer.addEventListener("change", (e) => {
+        if (!e.target.closest(".prog-coach")) return;
+        const songId = Number(e.target.closest(".song-card").dataset.songId);
+        if (e.target.classList.contains("coach-grid")) {
+          coachPrefs().grid = Number(e.target.value);
+          saveStore();
+        }
+        if (e.target.classList.contains("coach-lat")) {
+          const v = e.target.value.trim();
+          coachPrefs().lat = v === "" ? null : Math.max(0, Math.min(600, Math.round(Number(v) || 0)));
+          saveStore();
+          coachSyncUi();
+        }
+        if (e.target.classList.contains("coach-dev")) {
+          coachPrefs().deviceId = e.target.value;
+          saveStore();
+          if (coach.listening) coachStart(songId);
         }
       });
 
