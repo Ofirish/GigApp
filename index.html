@@ -2370,6 +2370,11 @@
     .tr-step .btn { min-height: 52px; min-width: 76px; font-size: 1.1rem; font-weight: 800; }
     .tr-now { text-align: center; font-size: 1.5rem; font-weight: 800; }
     .app-version { font-weight: 800; color: var(--accent-amber); margin-left: 4px; }
+    /* ---------- New version bar ---------- */
+    .update-bar { position: fixed; left: 50%; transform: translateX(-50%); top: calc(var(--header-height) + 8px); z-index: 70; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; max-width: 94vw; padding: 10px 14px; border-radius: 12px; background-color: var(--bg-surface-elevated); border: 2px solid var(--accent-green); box-shadow: var(--shadow-lg); font-weight: 700; }
+    .update-bar .ub-text { flex: 1 1 220px; }
+    @media print { .update-bar { display: none !important; } }
+
     /* ---------- How to use (help) ---------- */
     .help-card { max-width: 760px; font-size: 1rem; line-height: 1.55; }
     .help-sec { margin-top: 10px; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background-color: var(--bg-tab); }
@@ -2398,7 +2403,7 @@
         </svg>
         <span class="btn-label-desktop" id="setlistCountLabel">Setlist</span>
       </button>
-      <h1 class="brand-title">Bass Gig Guide <span class="brand-sub">• Concert Pitch <span id="appVersion" class="app-version">v2.6</span></span></h1>
+      <h1 class="brand-title">Bass Gig Guide <span class="brand-sub">• Concert Pitch <span id="appVersion" class="app-version">v2.7</span></span></h1>
     </div>
 
     <div class="header-controls">
@@ -2642,6 +2647,11 @@
       </details>
 
       <details class="help-sec">
+        <summary>⟳ Updates</summary>
+        <p>When a new version is on the site, a green bar appears at the top as you open the guide or come back to it: tap <b>⟳ Update now</b>. This works the same in the browser and in the installed app. Your songs, notes, fixes and other changes stay.</p>
+      </details>
+
+      <details class="help-sec">
         <summary>💾 What is saved, and backups</summary>
         <p>Setlist order, notes, tempos, edits, transposes, bar fixes and YouTube syncs are saved in this browser on this device only. Clearing the browser's data removes them.</p>
         <p>To keep them safe or move them to another device: <b>☰ Setlist → 🗂 Edit setlist order → Backup / restore all my changes</b>, then <b>Copy</b> or <b>Download file</b>. On the other device paste it into the same box and tap <b>Restore</b>.</p>
@@ -2662,7 +2672,7 @@
           <li><b>Songs are gone</b>: the browser cleared its data. Unlock or import again, and restore your backup.</li>
           <li><b>No sound</b>: tap a sound button once more, turn the volume up, and check the tablet isn't on silent.</li>
           <li><b>Screen still goes dark</b>: some browsers can't keep it awake. Raise the screen timeout in the tablet's settings.</li>
-          <li><b>Old version showing</b>: close the guide and open it again while online. The version number is next to "Concert Pitch" at the top.</li>
+          <li><b>Old version showing</b>: wait for the green "New version" bar and tap <b>⟳ Update now</b>. No bar? Close the app fully (swipe it away from your recent apps) and open it again while online. The version number is next to "Concert Pitch" at the top.</li>
         </ul>
       </details>
 
@@ -6692,9 +6702,63 @@ E|-----------------|-1---1---1---1---|`
         deferredInstall = null;
         installBtn.hidden = true;
       });
+      let swReg = null;
       if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
-        navigator.serviceWorker.register("sw.js").catch(() => {});
+        navigator.serviceWorker.register("sw.js").then((r) => (swReg = r)).catch(() => {});
       }
+
+      // New version check: when the guide (or the installed app) comes back on screen,
+      // look at the version on the site and offer a one-tap update if it is newer.
+      const CUR_VERSION = (document.getElementById("appVersion").textContent || "").trim();
+      const verNum = (v) => String(v || "").replace(/^v/, "").split(".").map((n) => parseInt(n, 10) || 0);
+      const isNewer = (a, b) => {
+        const x = verNum(a), y = verNum(b);
+        for (let i = 0; i < Math.max(x.length, y.length); i++) {
+          if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0);
+        }
+        return false;
+      };
+      let lastUpdateCheck = 0;
+      let updateDismissed = "";
+      async function checkForUpdate(force) {
+        if (!/^https?:$/.test(location.protocol) || !navigator.onLine) return;
+        if (!force && Date.now() - lastUpdateCheck < 5 * 60 * 1000) return;
+        lastUpdateCheck = Date.now();
+        try {
+          if (swReg) swReg.update().catch(() => {});
+          const res = await fetch("index.html?check=" + Date.now(), { cache: "no-store" });
+          if (!res.ok) return;
+          const m = (await res.text()).match(/id="appVersion"[^>]*>\s*(v[0-9.]+)/);
+          if (m && isNewer(m[1], CUR_VERSION) && m[1] !== updateDismissed) showUpdateBar(m[1]);
+        } catch (err) {
+          /* offline or blocked: try again later */
+        }
+      }
+      function showUpdateBar(ver) {
+        let bar = document.getElementById("updateBar");
+        if (!bar) {
+          bar = document.createElement("div");
+          bar.id = "updateBar";
+          bar.className = "update-bar";
+          bar.setAttribute("role", "status");
+          bar.innerHTML = '<span class="ub-text"></span><button type="button" class="btn btn-primary ub-go">⟳ Update now</button><button type="button" class="btn ub-later" aria-label="Later">Later</button>';
+          document.body.appendChild(bar);
+          bar.querySelector(".ub-go").addEventListener("click", () => location.reload());
+          bar.querySelector(".ub-later").addEventListener("click", () => {
+            updateDismissed = bar.dataset.ver;
+            bar.remove();
+          });
+        }
+        bar.dataset.ver = ver;
+        bar.querySelector(".ub-text").textContent = `New version ${ver} is ready (you have ${CUR_VERSION}). Your songs and changes stay.`;
+      }
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") checkForUpdate(false);
+      });
+      window.addEventListener("online", () => checkForUpdate(true));
+      setInterval(() => checkForUpdate(false), 30 * 60 * 1000);
+      setTimeout(() => checkForUpdate(true), 4000);
+      window.GigUpdate = { check: () => checkForUpdate(true) };
 
       /* ----------------------------------------------------------------------
          7e. SONG LIBRARY: UNLOCK / IMPORT / EXPORT / ADD FROM CHART

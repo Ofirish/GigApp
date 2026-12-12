@@ -24,6 +24,9 @@ In a song's progression tap 🎵 Track, paste a YouTube link, play it and tap "B
 ## How to use
 Tap ❓ (top right) or "❓ How to use the guide" in the setlist menu for the in-app guide: every button, the progression player, YouTube sync, fixing bar lines, sharing songs and backups. Shortcut: `?`.
 
+## Updates
+After a push, an open guide (browser or installed app) checks the site's version when it comes back on screen and shows a green "New version" bar; tap ⟳ Update now. Versions before v2.7 don't have the bar: close the app fully and open it again while online.
+
 ## Fixing bar lines
 Tap ✏️ Fix bars on a song. Tap between chords to add or remove a bar line; on TABs pick | Bar line, + Space or − Space and tap a column. Fixes save on the device. "Share with band" puts them into a new songs.enc, and "Print sheet" makes a corrected PDF.
 
