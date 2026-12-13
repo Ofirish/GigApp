@@ -2426,6 +2426,8 @@
     body[data-view="practice"] #demoBanner, body[data-view="glossary"] #demoBanner,
     body[data-view="practice"] #songsContainer, body[data-view="glossary"] #songsContainer,
     body[data-view="practice"] .bottom-stage-bar, body[data-view="glossary"] .bottom-stage-bar { display: none !important; }
+    .pr-paste { width: 100%; box-sizing: border-box; font: 0.85rem ui-monospace, Menlo, Consolas, monospace; background: var(--bg-tab); color: var(--text-primary); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 8px; }
+    #practiceView.pr-empty > .pr-tab, #practiceView.pr-empty > .pr-neckbox, #practiceView.pr-empty > .pr-side { display: none; }
     .pr-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
     .view-tabs { display: flex; gap: 6px; }
     .view-tabs .view-tab { flex: 1 1 0; min-width: 0; padding-inline: 4px; }
@@ -2505,6 +2507,7 @@
         grid-template-areas: "modes how" "pickers pickers" "head head" "tab tab" "neck side"; align-content: start; }
       #practiceView > .pr-tabs { grid-area: modes; align-self: start; }
       #practiceView > .pr-how { grid-area: how; margin: 0; align-self: start; }
+      #practiceView > .pr-add { grid-column: 1 / -1; margin: 0; }
       .pr-how > summary { padding: 8px 12px; min-height: 40px; font-size: 0.95rem; }
       #practiceView > .pr-pickers { grid-area: pickers; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-columns: none; }
       .pr-pickers label { flex-direction: row; align-items: center; }
@@ -2540,7 +2543,7 @@
         </svg>
         <span class="btn-label-desktop" id="setlistCountLabel">Setlist</span>
       </button>
-      <h1 class="brand-title">Bass Gig Guide <span class="brand-sub">• Concert Pitch <span id="appVersion" class="app-version">v3.11</span></span></h1>
+      <h1 class="brand-title">Bass Gig Guide <span class="brand-sub">• Concert Pitch <span id="appVersion" class="app-version">v3.12</span></span></h1>
     </div>
 
     <div class="header-controls">
@@ -2609,6 +2612,7 @@
         <div class="pr-tabs">
           <button type="button" class="btn" data-prtab="scales">🎼 Scales</button>
           <button type="button" class="btn" data-prtab="triads">🔺 Triads</button>
+          <button type="button" class="btn" data-prtab="mine">📋 My exercises</button>
         </div>
 
         <details class="help-sec pr-how" open>
@@ -2626,14 +2630,27 @@
         </details>
 
         <div class="pr-pickers">
-          <label>Root <select class="pr-root"></select></label>
+          <label data-only="gen">Root <select class="pr-root"></select></label>
           <label data-only="scales">Scale <select class="pr-scale"></select></label>
           <label data-only="triads">Triad <select class="pr-triad"></select></label>
           <label data-only="shape">Position <select class="pr-inv"><option value="0">Root position</option><option value="1">1st inversion</option><option value="2">2nd inversion</option></select></label>
           <label data-only="key">Key type <select class="pr-mode"><option value="major">Major key</option><option value="minor">Minor key</option></select></label>
+          <label data-only="mine">Exercise <select class="pr-mine"></select></label>
+          <label data-only="mine">Bars <select class="pr-bars"></select></label>
           <label data-only="string">Shape starts on <select class="pr-string"><option value="0">E string</option><option value="1">A string</option></select></label>
-          <label>Direction <select class="pr-dir"><option value="updown">Up and down</option><option value="up">Up</option><option value="down">Down</option></select></label>
+          <label data-only="gen">Direction <select class="pr-dir"><option value="updown">Up and down</option><option value="up">Up</option><option value="down">Down</option></select></label>
         </div>
+
+        <details class="help-sec pr-add" data-only="mine">
+          <summary>➕ Add an exercise from a video</summary>
+          <p class="help-hint">Ask Gemini to write out the video's notes, then paste its whole answer here. Lines look like <b>Bar 1: E5(1) E7(3) A4(1)</b>: string, fret, and the finger in brackets. <b>*2</b> after a note holds it twice as long, and <b>A5+G7</b> plays two strings together. It is saved on this device only.</p>
+          <textarea class="pr-paste" rows="6" spellcheck="false" placeholder="TITLE: My exercise&#10;Bar 1: E5(1) E7(3) A4(1) A5(2)"></textarea>
+          <div class="pr-controls">
+            <button type="button" class="btn btn-primary pr-addbtn">Add</button>
+            <button type="button" class="btn pr-delbtn">🗑 Delete this exercise</button>
+          </div>
+          <div class="pr-addmsg" aria-live="polite"></div>
+        </details>
 
         <div class="pr-head">
           <h2 class="pr-title"></h2>
@@ -2643,7 +2660,7 @@
         <div class="pr-neckbox">
         <div class="pr-nownote">&nbsp;</div>
         <div class="pr-neckwrap"></div>
-        <p class="help-hint">On the neck: R and 8 are the root; other numbers are the step of the scale.</p>
+        <p class="help-hint" data-only="gen">On the neck: R and 8 are the root; other numbers are the step of the scale.</p>
         <p class="help-hint pr-tip"></p>
         </div>
 
@@ -3216,6 +3233,7 @@ E|-----------------|-1---1---1---1---|`
           if (data[k] && typeof data[k] === "object" && !Array.isArray(data[k])) store[k] = data[k];
         });
         if (data.practice && typeof data.practice === "object" && !Array.isArray(data.practice)) store.practice = data.practice;
+        if (Array.isArray(data.exercises)) store.exercises = data.exercises.filter((x) => x && typeof x.name === "string" && typeof x.text === "string").slice(0, 40);
         if (TEXT_SIZES_OK.includes(data.textSize)) store.textSize = data.textSize;
         if (typeof data.awake === "boolean") store.awake = data.awake;
         if (typeof data.loopRest === "boolean") store.loopRest = data.loopRest;
@@ -9700,12 +9718,78 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
         const invName = ["root position", "1st inversion (3rd lowest)", "2nd inversion (5th lowest)"][o.inv];
         return { title: `${o.root} ${tr.name.toLowerCase()} triad, ${invName}`, about: `${tr.about} Formula: ${tr.formula}.`, seq: prDirection(seq, o.dir), shape: seq };
       }
+      // A pasted exercise: lines like "Bar 1: E5(1) G7(3)". Without "Bar" lines, every line of notes is a bar.
+      // "*2" after a note holds it for two 16ths; "A5+G7" plays two strings together.
+      function prParse(text) {
+        const names = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
+        const lines = String(text || "")
+          .replace(/[\u200B-\u200D\uFEFF`]|\*\*/g, "")
+          .split("\n")
+          .map((l) => l.replace(/\([^()]*[a-z]{3}[^()]*\)/gi, "").trim());
+        const marked = lines.filter((l) => /^(bar\s*\d+|pick-?up)\b[^:]*:/i.test(l));
+        const bars = [];
+        let pickup = [];
+        (marked.length ? marked : lines).forEach((line) => {
+          const notes = [];
+          const re = /\b([EADG])(\d{1,2})(?!\d)(?:\((\d|-)\))?(?:\*(\d{1,2}))?/g;
+          const body = marked.length ? line.slice(line.indexOf(":") + 1) : line;
+          let m;
+          while ((m = re.exec(body))) {
+            const string = PR_STR.findIndex((x) => x.name === m[1]);
+            const fret = Number(m[2]);
+            if (fret > 20) continue;
+            const midi = PR_STR[string].midi + fret;
+            const name = names[midi % 12];
+            const finger = fret === 0 ? 0 : m[3] && m[3] !== "-" ? Number(m[3]) : "";
+            const note = { string, fret, midi, pc: midi % 12, name, label: name, finger, chord: "" };
+            if (m[4]) note.units = Math.max(1, Math.min(16, Number(m[4])));
+            if (body[m.index - 1] === "+" && notes.length) {
+              const first = notes[notes.length - 1];
+              (first.also = first.also || []).push(note);
+              if (note.units) first.units = note.units;
+            } else notes.push(note);
+          }
+          if (!notes.length) return;
+          if (/^pick-?up/i.test(line)) pickup = notes;
+          else bars.push(notes);
+        });
+        const title = /^\W*TITLE\s*:\s*(.+)$/im.exec(String(text || "").replace(/[\u200B-\u200D\uFEFF*]/g, ""));
+        return { name: title ? title[1].trim().slice(0, 80) : "", bars, pickup };
+      }
+
+      // Note lengths in beats. A bar is filled with 16ths (8ths or quarters if it has few notes);
+      // where there are fewer notes than that, the last ones are held twice as long.
+      function prTimeBars(parsed, only) {
+        const seq = [];
+        parsed.bars.forEach((notes, bi) => {
+          if (only && only !== bi + 1) return;
+          const n = notes.length;
+          const slots = n <= 4 ? 4 : n <= 8 ? 8 : n <= 16 ? 16 : n;
+          const unit = 4 / slots;
+          const lens = notes.map(() => unit);
+          for (let k = 0; k < slots - n; k++) lens[n - 1 - (k % n)] += unit;
+          // written lengths win over the automatic ones
+          if (notes.some((x) => x.units)) notes.forEach((x, i) => (lens[i] = (x.units || 1) * 0.25));
+          let at = only || !seq.length ? 0 : Math.max(bi * 4, seq[seq.length - 1].at + seq[seq.length - 1].len);
+          if (bi === 0) {
+            parsed.pickup.forEach((note, i) => seq.push(Object.assign({}, note, { chord: "Bar 1", at: at - (parsed.pickup.length - i) * 0.25, len: 0.25 })));
+          }
+          notes.forEach((note, i) => {
+            seq.push(Object.assign({}, note, { chord: `Bar ${bi + 1}`, at, len: lens[i] }));
+            at += lens[i];
+          });
+        });
+        return seq;
+      }
       /* PRACTICE-DATA-END */
 
       const PR_DEFAULTS = { tab: "scales", root: "G", onString: 0, scale: "major", triad: "maj", inv: 0, mode: "major", dir: "updown", bpm: 60 };
       function prPrefs() {
         const p = Object.assign({}, PR_DEFAULTS, store.practice || {});
-        if (p.tab !== "triads") p.tab = "scales";
+        if (p.tab !== "triads" && p.tab !== "mine") p.tab = "scales";
+        const list = store.exercises || [];
+        if (!(Number.isInteger(p.mine) && p.mine >= 0 && p.mine < list.length)) p.mine = 0;
+        if (!(Number.isInteger(p.bars) && p.bars >= 0)) p.bars = 1;
         if (!PR_ROOTS.includes(p.root)) p.root = "G";
         if (p.onString !== 1) p.onString = 0;
         if (!PR_SCALES[p.scale]) p.scale = "major";
@@ -9730,7 +9814,10 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
           const newChord = n.chord && (i === 0 || seq[i - 1].chord !== n.chord);
           html += `<button type="button" class="pt-col${newChord ? " pt-newchord" : ""}" data-i="${i}" aria-label="Note ${i + 1}: ${n.name}, ${PR_STR[n.string].name} string, fret ${n.fret}. Tap to hear">`;
           html += `<span class="pt-chord">${newChord ? n.chord : "&nbsp;"}</span>`;
-          for (let s = 3; s >= 0; s--) html += `<span class="pt-line">${s === n.string ? `<b>${n.fret}</b>` : ""}</span>`;
+          for (let s = 3; s >= 0; s--) {
+            const at = [n].concat(n.also || []).find((x) => x.string === s);
+            html += `<span class="pt-line">${at ? `<b>${at.fret}</b>` : ""}</span>`;
+          }
           html += `<span class="pt-name">${n.name}</span><span class="pt-finger">${n.finger}</span></button>`;
         });
         return html;
@@ -9849,11 +9936,21 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
         const p = prPrefs();
         prStop();
         pr.marks = [];
-        pr.ex = prBuild(p);
+        const list = store.exercises || [];
+        const parsed = p.tab === "mine" && list[p.mine] ? prParse(list[p.mine].text) : null;
+        if (parsed && p.bars > parsed.bars.length) p.bars = 0;
+        const empty = p.tab === "mine" && !(parsed && parsed.bars.length);
+        practiceView.classList.toggle("pr-empty", empty);
+        if (p.tab !== "mine") pr.ex = prBuild(p);
+        else if (empty) pr.ex = { title: "No exercises yet", about: "Open ➕ Add an exercise below and paste one in.", seq: [], shape: [] };
+        else {
+          const seq = prTimeBars(parsed, p.bars);
+          pr.ex = { title: list[p.mine].name, about: "Start slowly, one bar at a time. Note lengths are approximate, so check them against the video.", seq, shape: seq };
+        }
         practiceView.querySelectorAll("[data-prtab]").forEach((b) => b.classList.toggle("btn-primary", b.dataset.prtab === p.tab));
         practiceView.querySelectorAll("[data-only]").forEach((el) => {
           const want = el.dataset.only;
-          el.hidden = !(want === p.tab || (want === "shape" && p.tab === "triads" && p.triad !== "key") || (want === "key" && p.tab === "triads" && p.triad === "key") || (want === "string" && (p.tab === "scales" || (p.triad !== "key" && p.inv === 0))));
+          el.hidden = !(want === p.tab || (want === "gen" && p.tab !== "mine") || (want === "shape" && p.tab === "triads" && p.triad !== "key") || (want === "key" && p.tab === "triads" && p.triad === "key") || (want === "string" && (p.tab === "scales" || (p.tab === "triads" && p.triad !== "key" && p.inv === 0))));
         });
         $pr(".pr-root").value = p.root;
         $pr(".pr-scale").value = p.scale;
@@ -9865,6 +9962,16 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
         $pr(".pr-bpm").textContent = p.bpm;
         $pr(".pr-title").textContent = pr.ex.title;
         $pr(".pr-about").textContent = pr.ex.about;
+        $pr(".pr-mine").innerHTML = list.length ? list.map((x, i) => `<option value="${i}">${esc(x.name)}</option>`).join("") : "<option>none yet</option>";
+        $pr(".pr-mine").value = String(p.mine);
+        $pr(".pr-bars").innerHTML = '<option value="0">All bars</option>' + (parsed ? parsed.bars.map((b, i) => `<option value="${i + 1}">Bar ${i + 1}</option>`).join("") : "");
+        $pr(".pr-bars").value = String(p.bars);
+        $pr(".pr-delbtn").disabled = !list.length;
+        if (empty) {
+          $pr(".pr-add").open = true;
+          $pr(".pr-tab").innerHTML = "";
+          return;
+        }
         $pr(".pr-tab").innerHTML = prTabHtml();
         $pr(".pr-neckwrap").innerHTML = "";
         $pr(".pr-result").innerHTML = "";
@@ -9879,6 +9986,11 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
         return 440 * Math.pow(2, (midi - 69) / 12);
       }
 
+      // When each note starts and how long it lasts, in beats (scales and triads: one note a beat).
+      const prAt = (n, i) => (n.at === undefined ? i : n.at);
+      const prLen = (n) => n.len || 1;
+      const prEnd = (seq) => prAt(seq[seq.length - 1], seq.length - 1) + prLen(seq[seq.length - 1]);
+
       function prDemo() {
         if (pr.run && pr.run.type === "demo") return prStop("Stopped.");
         prStop();
@@ -9887,14 +9999,16 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
         pr.run = { type: "demo" };
         prSetRunning("pr-hear");
         playSeqNotes(pr.ex.seq, beat);
-        pr.ex.seq.forEach((n, i) => pr.timers.push(setTimeout(() => { pr.pos = i; prPaint(); }, i * beat * 1000)));
-        pr.timers.push(setTimeout(() => prStop(""), pr.ex.seq.length * beat * 1000));
+        const lead = prAt(pr.ex.seq[0], 0); // below zero when there is a pickup
+        pr.ex.seq.forEach((n, i) => pr.timers.push(setTimeout(() => { pr.pos = i; prPaint(); }, (prAt(n, i) - lead) * beat * 1000)));
+        pr.timers.push(setTimeout(() => prStop(""), (prEnd(pr.ex.seq) - lead) * beat * 1000));
         prStatus("Listen and follow the highlighted note.");
       }
 
       // Notes scheduled one by one through timers, so ⏹ Stop silences the rest.
       function playSeqNotes(seq, beat) {
-        seq.forEach((n, i) => pr.timers.push(setTimeout(() => playToneSequence([prHz(n.midi)], Math.min(beat * 0.95, 1)), i * beat * 1000)));
+        const lead = prAt(seq[0], 0);
+        seq.forEach((n, i) => pr.timers.push(setTimeout(() => [n].concat(n.also || []).forEach((x) => playToneSequence([prHz(x.midi)], Math.min(prLen(n) * beat * 0.95, 1))), (prAt(n, i) - lead) * beat * 1000)));
       }
 
       const prClient = {
@@ -9958,10 +10072,18 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
         const beat = 60 / bpm;
         const n = pr.ex.seq.length;
         const t0 = audioCtx.currentTime + 0.3 + 4 * beat; // first note, after 4 count-in clicks
-        pr.run = { type: "time", t0, beat, bpm, got: new Array(n).fill(null) };
+        const seq = pr.ex.seq;
+        const times = seq.map((x, i) => t0 + prAt(x, i) * beat);
+        const gap = Math.min(...seq.map(prLen)) * beat;
+        pr.run = { type: "time", t0, beat, bpm, times, gap, got: new Array(n).fill(null) };
         prSetRunning("pr-time");
-        prStatus("Count-in… one note per click.");
-        for (let i = -4; i < n; i++) {
+        prStatus(seq[0].len ? "Count-in… the clicks are the beat." : "Count-in… one note per click.");
+        seq.forEach((x, i) => pr.timers.push(setTimeout(() => {
+          pr.pos = i;
+          prPaint();
+        }, Math.max(0, (times[i] - audioCtx.currentTime) * 1000))));
+        const end = prEnd(seq);
+        for (let i = -4; i < end; i++) {
           const when = t0 + i * beat;
           // schedule each click shortly before it is due, so Stop silences the rest
           pr.timers.push(setTimeout(() => {
@@ -9969,12 +10091,10 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
           }, Math.max(0, (when - audioCtx.currentTime - 0.1) * 1000)));
           pr.timers.push(setTimeout(() => {
             if (i < 0) return prStatus(`Count-in: ${i + 5}`);
-            pr.pos = i;
             prStatus("Play!");
-            prPaint();
           }, Math.max(0, (when - audioCtx.currentTime) * 1000)));
         }
-        pr.timers.push(setTimeout(prFinishTime, (t0 + n * beat + coachLatSec() + 0.25 - audioCtx.currentTime) * 1000));
+        pr.timers.push(setTimeout(prFinishTime, (t0 + end * beat + coachLatSec() + 0.25 - audioCtx.currentTime) * 1000));
       }
 
       function prOnNote(o) {
@@ -10016,10 +10136,13 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
         }
         // play in time: put the note on its click
         const t = o.t - coachLatSec();
-        const i = Math.round((t - run.t0) / run.beat);
-        if (i < 0 || i >= pr.ex.seq.length) return;
-        const dev = (t - (run.t0 + i * run.beat)) * 1000;
-        const tol = coachTolMs(run.beat * 1000);
+        let i = 0;
+        run.times.forEach((at, k) => {
+          if (Math.abs(t - at) < Math.abs(t - run.times[i])) i = k;
+        });
+        if (Math.abs(t - run.times[i]) > run.beat / 2) return;
+        const dev = (t - run.times[i]) * 1000;
+        const tol = coachTolMs(run.gap * 1000);
         if (o.weak && Math.abs(dev) > tol) return;
         const right = o.pc === pr.ex.seq[i].pc;
         const had = run.got[i];
@@ -10035,7 +10158,7 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
         const run = pr.run;
         if (!run || run.type !== "time") return;
         const seq = pr.ex.seq;
-        const tol = coachTolMs(run.beat * 1000);
+        const tol = coachTolMs(run.gap * 1000);
         let right = 0;
         let onTime = 0;
         const devs = [];
@@ -10084,6 +10207,35 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
           playToneSequence([prHz(pr.ex.seq[pr.pos].midi)], 0.9);
           return;
         }
+        if (e.target.closest(".pr-addbtn")) {
+          const box = $pr(".pr-paste");
+          const found = prParse(box.value);
+          if (!found.bars.length) {
+            $pr(".pr-addmsg").textContent = "I found no notes there. Each note is a string and a fret, like E5 or G7.";
+            return;
+          }
+          store.exercises = store.exercises || [];
+          const name = found.name || `Exercise ${store.exercises.length + 1}`;
+          store.exercises.push({ name, text: box.value.slice(0, 12000) });
+          p.mine = store.exercises.length - 1;
+          p.bars = 1;
+          saveStore();
+          box.value = "";
+          $pr(".pr-add").open = false;
+          prRender();
+          prStatus(`Added: ${found.bars.length} bars, ${found.bars.reduce((a, b) => a + b.length, found.pickup.length)} notes.`, "ok");
+          $pr(".pr-addmsg").textContent = "";
+          return;
+        }
+        if (e.target.closest(".pr-delbtn")) {
+          const x = (store.exercises || [])[p.mine];
+          if (!x || !window.confirm(`Delete "${x.name}" from this device?`)) return;
+          store.exercises.splice(p.mine, 1);
+          p.mine = 0;
+          saveStore();
+          prRender();
+          return;
+        }
         if (e.target.closest(".pr-hear")) return prDemo();
         if (e.target.closest(".pr-wait")) return prWait();
         if (e.target.closest(".pr-time")) return prTime();
@@ -10117,7 +10269,10 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
           if (coach.listening && coach.client === prClient) coachStart(null, prClient);
           return;
         }
-        if (t.classList.contains("pr-root")) p.root = t.value;
+        if (t.classList.contains("pr-paste")) return;
+        if (t.classList.contains("pr-mine")) p.mine = Number(t.value);
+        else if (t.classList.contains("pr-bars")) p.bars = Number(t.value);
+        else if (t.classList.contains("pr-root")) p.root = t.value;
         else if (t.classList.contains("pr-scale")) p.scale = t.value;
         else if (t.classList.contains("pr-triad")) p.triad = t.value;
         else if (t.classList.contains("pr-inv")) p.inv = Number(t.value);
