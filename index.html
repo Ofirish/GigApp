@@ -1371,7 +1371,7 @@
     .lead-chart:not(.editing) .lc-bar { cursor: pointer; -webkit-tap-highlight-color: transparent; }
     .lc-bar.pv-range { box-shadow: inset 0 -5px 0 #38bdf8; background: rgba(56, 189, 248, 0.14); }
     .lc-bar.pv-wait { outline: 3px dashed #d97706; outline-offset: -3px; }
-    .cv-range.on { border-color: var(--accent-amber); background: var(--accent-amber-bg); color: var(--accent-amber); }
+    .cv-range.on, .cv-compact.on { border-color: var(--accent-amber); background: var(--accent-amber-bg); color: var(--accent-amber); }
     .lc-bar.pv-now { background: rgba(251, 191, 36, 0.45); box-shadow: inset 0 0 0 3px #d97706; }
     .chord-row.pv-now { background: var(--accent-amber-bg); border-radius: 8px; }
     .chord-link.pv-now { background: var(--accent-amber); color: #06121f; }
@@ -2534,7 +2534,7 @@
         </svg>
         <span class="btn-label-desktop" id="setlistCountLabel">Setlist</span>
       </button>
-      <h1 class="brand-title">Bass Gig Guide <span class="brand-sub">• Concert Pitch <span id="appVersion" class="app-version">v3.7</span></span></h1>
+      <h1 class="brand-title">Bass Gig Guide <span class="brand-sub">• Concert Pitch <span id="appVersion" class="app-version">v3.8</span></span></h1>
     </div>
 
     <div class="header-controls">
@@ -2850,7 +2850,7 @@
 
       <details class="help-sec">
         <summary>🎼 Practice and 📖 Glossary</summary>
-        <p><b>▶ Play</b> next to Rows and Chart plays the written chords at the song's tempo and highlights where you are. In the chart, tap a bar to hear it from there after 4 counts, or use <b>🔁 Loop range</b> and tap a first and last bar.</p>
+        <p><b>▶ Play</b> next to Rows and Chart plays the written chords at the song's tempo and highlights where you are. In the chart, tap a bar to hear it from there after 4 counts, or use <b>🔁 Loop range</b> and tap a first and last bar. <b>🤏 Compact</b> moves the note positions close together so your hand travels less.</p>
         <p>In a song's progression player, tick <b>4-beat get-ready</b> next to <b>Loop</b> to get 4 clicks between passes, with the first note shown as a dashed ghost.</p>
         <p><b>A−</b> / <b>A+</b> next to the tabs make the text smaller or bigger. Turn the tablet sideways and the whole practice page fits on one screen.</p>
         <p>The tabs at the top switch between <b>🎵 Songs</b>, <b>🎼 Practice</b> (scales and triads, with tab, note names and a neck map) and <b>📖 Glossary</b> (bass words explained, with search).</p>
@@ -3185,7 +3185,7 @@ E|-----------------|-1---1---1---1---|`
          3b. SAVED DATA (setlist order, notes, tempos, edited chords) + SETLIST HELPERS
          ---------------------------------------------------------------------- */
       const STORE_KEY = "bassGigGuideData";
-      const store = { order: [], hidden: [], notes: {}, bpm: {}, edits: {}, sync: {}, awake: false, loopRest: false, ytMute: false, ytHide: false, countIn: 8, forms: {}, progView: "neck", slideMode: "scroll", startSpot: {}, transpose: {}, barFixes: {}, chordView: "rows", coach: { lat: null, grid: 2, deviceId: "" } };
+      const store = { order: [], hidden: [], notes: {}, bpm: {}, edits: {}, sync: {}, awake: false, loopRest: false, compact: false, ytMute: false, ytHide: false, countIn: 8, forms: {}, progView: "neck", slideMode: "scroll", startSpot: {}, transpose: {}, barFixes: {}, chordView: "rows", coach: { lat: null, grid: 2, deviceId: "" } };
       const fixCache = new WeakMap();
       let fixRev = 0;
       let storageWarned = false;
@@ -3213,6 +3213,7 @@ E|-----------------|-1---1---1---1---|`
         if (TEXT_SIZES_OK.includes(data.textSize)) store.textSize = data.textSize;
         if (typeof data.awake === "boolean") store.awake = data.awake;
         if (typeof data.loopRest === "boolean") store.loopRest = data.loopRest;
+        if (typeof data.compact === "boolean") store.compact = data.compact;
         if (typeof data.ytMute === "boolean") store.ytMute = data.ytMute;
         if (typeof data.ytHide === "boolean") store.ytHide = data.ytHide;
         if ([2, 4, 8, 12].includes(Number(data.countIn))) store.countIn = Number(data.countIn);
@@ -6288,7 +6289,72 @@ E|-----------------|-1---1---1---1---|`
             }));
           });
         });
-        return map;
+        return store.compact ? compactPositions(song, map) : map;
+      }
+
+      // Compact: one spot for each note, chosen so the notes sit as close together as possible
+      // on the neck and the hand travels little from one to the next, in the order they are played.
+      function compactPositions(song, map) {
+        const pcOf = (sym) => {
+          const ch = parseChord(sym) || parseChord((/^[A-G][#b]?m?(?!aj)/.exec(sym) || [""])[0]);
+          return ch ? (ch.bass ? ch.bass.pc : ch.rootPc) : null;
+        };
+        const order = previewSteps(song, map).map((st) => pcOf(st.chord)).filter((pc) => pc !== null);
+        const pcs = Array.from(new Set(order));
+        if (!pcs.length) return map;
+        const cands = new Map(pcs.map((pc) => {
+          const list = [];
+          NECK_STRINGS.forEach((st, row) => {
+            for (let f = 0; f <= NECK_MAX_FRET; f++) if ((st.pc + f) % 12 === pc) list.push({ string: st.name, row, fret: f });
+          });
+          return [pc, list];
+        }));
+        const dist = (a, b) => Math.abs(a.fret - b.fret) + 0.5 * Math.abs(a.row - b.row);
+        const cost = (pick) => {
+          let travel = 0;
+          for (let i = 1; i < order.length; i++) travel += dist(pick.get(order[i - 1]), pick.get(order[i]));
+          const spots = Array.from(pick.values());
+          const frets = spots.map((x) => x.fret);
+          const span = Math.max(...frets) - Math.min(...frets);
+          // a small box first, then short moves, then the lower end of the neck
+          return span * (order.length + 4) + travel + frets.reduce((a, b) => a + b, 0) * 0.01;
+        };
+        let best = null;
+        let bestCost = Infinity;
+        // try a hand placed at every fret, then move single notes while that helps
+        for (let anchor = 0; anchor <= NECK_MAX_FRET; anchor++) {
+          const home = { fret: anchor, row: 2 };
+          const pick = new Map(pcs.map((pc) => [pc, cands.get(pc).reduce((a, b) => (dist(b, home) < dist(a, home) ? b : a))]));
+          let now = cost(pick);
+          for (let moved = true; moved; ) {
+            moved = false;
+            pcs.forEach((pc) => cands.get(pc).forEach((c) => {
+              const was = pick.get(pc);
+              pick.set(pc, c);
+              const next = cost(pick);
+              if (next < now - 1e-9) {
+                now = next;
+                moved = true;
+              } else pick.set(pc, was);
+            }));
+          }
+          if (now < bestCost) {
+            bestCost = now;
+            best = new Map(pick);
+          }
+        }
+        const out = new Map();
+        song.chords.forEach((c, si) => {
+          lcItems(c.seq).forEach((it) => {
+            const key = `${si}:${it.gi}`;
+            if (it.type !== "bar" || !map.has(key) || it.ghost || it.rest) return;
+            out.set(key, it.chords.map((sym) => {
+              const at = best.get(pcOf(sym));
+              return at ? { string: at.string, fret: at.fret } : null;
+            }));
+          });
+        });
+        return out;
       }
 
       function lcPosHtml(map, si, gi, ci) {
@@ -6440,6 +6506,9 @@ E|-----------------|-1---1---1---1---|`
         html += `<button type="button" class="btn cv-btn${chart ? " on" : ""}" data-cv="chart" aria-pressed="${chart}">▦ Chart</button></div>`;
         const playing = preview.songId === songId;
         html += `<button type="button" class="btn cv-play${playing ? " on" : ""}" title="Hear the chart and follow along">${playing ? "⏹ Stop" : "▶ Play"}</button>`;
+        if (chart) {
+          html += `<button type="button" class="btn cv-compact${store.compact ? " on" : ""}" aria-pressed="${store.compact}" title="Play each note where it is closest to the others">🤏 Compact</button>`;
+        }
         if (chart && !editing) {
           const picking = rangePick && rangePick.songId === songId;
           html += `<button type="button" class="btn cv-range${picking ? " on" : ""}" title="Choose a first and last bar to practise in a loop">🔁 Loop range</button>`;
@@ -10268,9 +10337,8 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
       let rangePick = null; // while choosing a range: { songId, from: null or a bar }
 
       // The written chart in playing order, with its repeats played out.
-      function previewSteps(song) {
+      function previewSteps(song, spots = chartPositions(song)) {
         const steps = [];
-        const spots = chartPositions(song);
         song.chords.forEach((c, si) => {
           const bars = [];
           let ghostN = 0;
@@ -10512,6 +10580,17 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
           setRangePick(null);
           if (preview.songId === songId) stopPreview();
           else startPreview(songId);
+          return;
+        }
+        if (e.target.closest(".cv-compact")) {
+          stopPreview();
+          store.compact = !store.compact;
+          saveStore();
+          document.querySelectorAll("#songsContainer .song-card").forEach((el) => {
+            const s = getSong(Number(el.dataset.songId));
+            if (s) renderChordArea(el, s);
+          });
+          previewPaint(false);
           return;
         }
         if (e.target.closest(".cv-range")) {
