@@ -2401,7 +2401,14 @@
     body[data-view="practice"] #demoBanner, body[data-view="glossary"] #demoBanner,
     body[data-view="practice"] #songsContainer, body[data-view="glossary"] #songsContainer,
     body[data-view="practice"] .bottom-stage-bar, body[data-view="glossary"] .bottom-stage-bar { display: none !important; }
-    .view-tabs, .pr-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
+    .pr-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
+    .view-tabs { display: flex; gap: 6px; }
+    .view-tabs .view-tab { flex: 1 1 0; min-width: 0; padding-inline: 4px; }
+    .text-size { display: flex; gap: 4px; }
+    .text-size .btn { min-width: 40px; padding-inline: 6px; }
+    .text-size .btn:disabled { opacity: 0.4; }
+    .pr-neckbox, .pr-side, .pr-head { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+    .pr-neckbox > *, .pr-side > *, .pr-head > * { margin-block: 0; }
     #practiceView, #glossaryView { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
     #practiceView > *, #glossaryView > * { min-width: 0; margin-block: 0; }
     .pr-pickers { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
@@ -2409,9 +2416,9 @@
     #practiceView select { min-height: 40px; border-radius: 8px; border: 1px solid var(--border-subtle); background: var(--bg-surface-elevated); color: var(--text-primary); font-size: 0.95rem; padding: 4px 8px; max-width: 100%; }
     .pr-title { font-size: 1.15rem; }
     .pr-tab { display: flex; flex-wrap: wrap; row-gap: 12px; background: var(--bg-tab); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 8px; }
-    .pt-col { display: flex; flex-direction: column; align-items: stretch; width: 38px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--text-primary); font: inherit; font-family: ui-monospace, Menlo, Consolas, monospace; cursor: pointer; }
-    .pt-col > span { display: flex; align-items: center; justify-content: center; height: 22px; white-space: nowrap; }
-    .pt-head { width: 46px; font-size: 0.7rem; color: var(--text-muted); cursor: default; }
+    .pt-col { display: flex; flex-direction: column; align-items: stretch; width: 2.375rem; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--text-primary); font: inherit; font-family: ui-monospace, Menlo, Consolas, monospace; cursor: pointer; }
+    .pt-col > span { display: flex; align-items: center; justify-content: center; height: 1.375rem; white-space: nowrap; }
+    .pt-head { width: 2.875rem; font-size: 0.7rem; color: var(--text-muted); cursor: default; }
     .pt-chord { font-size: 0.72rem; font-weight: 800; color: var(--accent-amber); }
     .pt-newchord .pt-line, .pt-newchord .pt-name { box-shadow: inset 2px 0 0 var(--border-strong); }
     .pt-line { position: relative; }
@@ -2430,9 +2437,9 @@
     .pr-chordname { text-align: center; font-weight: 800; color: var(--accent-amber); }
     .pr-neck { border-collapse: collapse; margin: 0 auto; }
     .pr-neck th { font-size: 0.72rem; color: var(--text-muted); padding: 2px 4px; }
-    .pr-neck td { width: 44px; height: 34px; text-align: center; border-left: 2px solid var(--fret-wire); border-right: 2px solid var(--fret-wire); background: linear-gradient(var(--fret-wood), var(--fret-wood)) padding-box; position: relative; }
+    .pr-neck td { width: 2.75rem; height: 2.125rem; text-align: center; border-left: 2px solid var(--fret-wire); border-right: 2px solid var(--fret-wire); background: linear-gradient(var(--fret-wood), var(--fret-wood)) padding-box; position: relative; }
     .pr-neck td::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 2px solid var(--string-wire); }
-    .pr-dot { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: var(--bg-surface-elevated); border: 2px solid var(--accent-primary); font-size: 0.8rem; font-weight: 800; }
+    .pr-dot { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--bg-surface-elevated); border: 2px solid var(--accent-primary); font-size: 0.8rem; font-weight: 800; }
     .pr-dot.is-root { border-color: var(--accent-amber); color: var(--accent-amber); }
     .pr-dot.now { background: var(--accent-green); border-color: var(--accent-green); color: #06121f; }
     .pr-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
@@ -2452,6 +2459,45 @@
     .gl-term dt { font-weight: 800; }
     .gl-term dd { margin: 2px 0 0; color: var(--text-secondary); }
     @media print { .view-tabs { display: none !important; } }
+    @media (max-width: 480px) { .view-tabs .view-tab { font-size: 0.75rem; gap: 2px; } .text-size .btn { min-width: 34px; } }
+    /* The top bar and the moving neck have fixed heights, so their text keeps one size. */
+    .top-header .btn { font-size: 13.6px; }
+    .top-header .brand-title { font-size: 16px; }
+    .top-header .brand-sub { font-size: 12.5px; }
+    .ns-note .nf { font-size: 20.8px; }
+    .ns-note .nl, .ns-note .nh { font-size: 11px; }
+    .ns-chord { font-size: 12.8px; }
+    .ns-bar b { font-size: 11.2px; }
+    .ns-labels span { font-size: 13.6px; }
+    .prog-panel.stage .ns-note .nf { font-size: 25.6px; }
+    .prog-panel.stage .ns-labels span { font-size: 20.8px; }
+
+    /* ---------- Practice in landscape: everything on one screen ---------- */
+    @media screen and (orientation: landscape) and (min-width: 640px) {
+      body[data-view="practice"] { --header-height: 50px; }
+      body[data-view="practice"] .main-content { padding: 6px 10px; gap: 6px; max-width: 1280px; }
+      #practiceView { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 14px; padding: 8px 12px;
+        grid-template-areas: "modes how" "pickers pickers" "head head" "tab tab" "neck side"; align-content: start; }
+      #practiceView > .pr-tabs { grid-area: modes; align-self: start; }
+      #practiceView > .pr-how { grid-area: how; margin: 0; align-self: start; }
+      .pr-how > summary { padding: 8px 12px; min-height: 40px; font-size: 0.95rem; }
+      #practiceView > .pr-pickers { grid-area: pickers; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-columns: none; }
+      .pr-pickers label { flex-direction: row; align-items: center; }
+      .pr-pickers select { flex: 1; min-width: 0; }
+      #practiceView > .pr-head { grid-area: head; flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
+      .pr-head .pr-title { font-size: 1.05rem; }
+      .pr-head .pr-about { flex: 1 1 320px; font-size: 0.85rem; }
+      #practiceView > .pr-tab { grid-area: tab; overflow-y: auto; align-content: flex-start; row-gap: 6px; padding: 4px 8px; }
+      .pt-col > span { height: 1.2rem; }
+      #practiceView > .pr-neckbox { grid-area: neck; gap: 4px; }
+      .pr-neckbox .help-hint { display: none; }
+      .pr-neck td { height: 1.9rem; }
+      .pr-dot { width: 1.6rem; height: 1.6rem; }
+      #practiceView > .pr-side { grid-area: side; gap: 6px; align-self: start; }
+      .pr-coach { gap: 6px; padding-top: 6px; }
+      .pr-coach label { flex-direction: row; align-items: center; }
+      .pr-result { flex-direction: row; flex-wrap: wrap; align-items: center; }
+    }
   </style>
 </head>
 <body>
@@ -2469,7 +2515,7 @@
         </svg>
         <span class="btn-label-desktop" id="setlistCountLabel">Setlist</span>
       </button>
-      <h1 class="brand-title">Bass Gig Guide <span class="brand-sub">• Concert Pitch <span id="appVersion" class="app-version">v2.9</span></span></h1>
+      <h1 class="brand-title">Bass Gig Guide <span class="brand-sub">• Concert Pitch <span id="appVersion" class="app-version">v3.0</span></span></h1>
     </div>
 
     <div class="header-controls">
@@ -2528,6 +2574,10 @@
         <button type="button" class="btn view-tab btn-primary" data-view="songs">🎵 Songs</button>
         <button type="button" class="btn view-tab" data-view="practice">🎼 Practice</button>
         <button type="button" class="btn view-tab" data-view="glossary">📖 Glossary</button>
+        <span class="text-size" role="group" aria-label="Text size">
+          <button type="button" class="btn" id="textSmaller" aria-label="Smaller text" title="Smaller text">A−</button>
+          <button type="button" class="btn" id="textBigger" aria-label="Bigger text" title="Bigger text">A+</button>
+        </span>
       </nav>
 
       <section id="practiceView" class="card" hidden>
@@ -2560,13 +2610,19 @@
           <label>Direction <select class="pr-dir"><option value="updown">Up and down</option><option value="up">Up</option><option value="down">Down</option></select></label>
         </div>
 
-        <h2 class="pr-title"></h2>
-        <p class="pr-about"></p>
+        <div class="pr-head">
+          <h2 class="pr-title"></h2>
+          <p class="pr-about"></p>
+        </div>
         <div class="pr-tab"></div>
+        <div class="pr-neckbox">
         <div class="pr-nownote">&nbsp;</div>
         <div class="pr-neckwrap"></div>
         <p class="help-hint">On the neck: R and 8 are the root; other numbers are the step of the scale.</p>
         <p class="help-hint pr-tip"></p>
+        </div>
+
+        <div class="pr-side">
 
         <div class="pr-controls">
           <button type="button" class="btn pr-run pr-hear" data-idle="🔊 Hear it">🔊 Hear it</button>
@@ -2586,6 +2642,7 @@
           <div class="coach-meter" aria-hidden="true"><i></i></div>
           <div>Heard: <b class="pr-heard">–</b></div>
           <div class="pr-micmsg help-hint">The coach checks which note you play and when. Headphones help, so it doesn't hear the click.</div>
+        </div>
         </div>
       </section>
 
@@ -2774,6 +2831,7 @@
 
       <details class="help-sec">
         <summary>🎼 Practice and 📖 Glossary</summary>
+        <p><b>A−</b> / <b>A+</b> next to the tabs make the text smaller or bigger. Turn the tablet sideways and the whole practice page fits on one screen.</p>
         <p>The tabs at the top switch between <b>🎵 Songs</b>, <b>🎼 Practice</b> (scales and triads, with tab, note names and a neck map) and <b>📖 Glossary</b> (bass words explained, with search).</p>
         <p>On the practice page <b>👂 Wait for me</b> moves on when the coach hears the right note, and <b>🥁 Play in time</b> scores notes and timing against a click. The coach matches note names, so the right note in another octave also counts.</p>
       </details>
@@ -3122,6 +3180,7 @@ E|-----------------|-1---1---1---1---|`
         }
       }
 
+      const TEXT_SIZES_OK = [85, 100, 115, 130];
       function mergeStore(data) {
         if (!data || typeof data !== "object") return false;
         if (Array.isArray(data.order)) store.order = data.order.map(Number).filter(Number.isFinite);
@@ -3130,6 +3189,7 @@ E|-----------------|-1---1---1---1---|`
           if (data[k] && typeof data[k] === "object" && !Array.isArray(data[k])) store[k] = data[k];
         });
         if (data.practice && typeof data.practice === "object" && !Array.isArray(data.practice)) store.practice = data.practice;
+        if (TEXT_SIZES_OK.includes(data.textSize)) store.textSize = data.textSize;
         if (typeof data.awake === "boolean") store.awake = data.awake;
         if (typeof data.ytMute === "boolean") store.ytMute = data.ytMute;
         if (typeof data.ytHide === "boolean") store.ytHide = data.ytHide;
@@ -9435,11 +9495,45 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
         });
         $pr(".pr-nownote").innerHTML = n ? `<b>${n.name}</b> · ${PR_STR[n.string].name} string · ${n.fret === 0 ? "open" : "fret " + n.fret}${n.finger ? " · finger " + n.finger : ""}` : "&nbsp;";
         const cur = n && practiceView.querySelector(`.pt-col[data-i="${pr.pos}"]`);
-        if (cur && pr.run && pr.run.type !== "wait") {
+        if (cur && prFitMq.matches) {
+          // the tab may scroll inside its own box: keep the current note in sight
+          cur.scrollIntoView({ block: "nearest" });
+        } else if (cur && pr.run && pr.run.type !== "wait") {
           const r = cur.getBoundingClientRect();
           if (r.bottom > window.innerHeight - 8 || r.top < 70) cur.scrollIntoView({ block: "center", behavior: "smooth" });
         }
       }
+
+      // Landscape: first let the tab scroll in a shorter box, then shrink the page a little if it still doesn't fit.
+      const prFitMq = window.matchMedia("screen and (orientation: landscape) and (min-width: 640px)");
+      let prFitFrame = 0;
+      function prFit() {
+        cancelAnimationFrame(prFitFrame);
+        prFitFrame = requestAnimationFrame(() => {
+          const tab = $pr(".pr-tab");
+          const keep = tab.scrollTop;
+          practiceView.style.zoom = "";
+          tab.style.maxHeight = "";
+          const col = tab.querySelector(".pt-col");
+          // with the instructions open the page is for reading, so it scrolls as usual
+          if (!prFitMq.matches || practiceView.hidden || $pr(".pr-how").open || !col) return;
+          const room = window.innerHeight - (practiceView.getBoundingClientRect().top + window.scrollY) - 6;
+          let height = practiceView.getBoundingClientRect().height;
+          if (height <= room) return;
+          const oneRow = col.offsetHeight + 12;
+          tab.style.maxHeight = `${Math.max(oneRow, tab.offsetHeight - (height - room))}px`;
+          tab.scrollTop = keep;
+          height = practiceView.getBoundingClientRect().height;
+          if (height > room) practiceView.style.zoom = String(Math.max(0.55, room / height));
+        });
+      }
+      window.addEventListener("resize", prFit);
+      document.addEventListener("fullscreenchange", prFit);
+      $pr(".pr-how").addEventListener("toggle", prFit);
+      prFitMq.addEventListener && prFitMq.addEventListener("change", () => {
+        $pr(".pr-how").open = !prFitMq.matches;
+        prFit();
+      });
 
       function prStatus(text, cls) {
         const el = $pr(".pr-status");
@@ -9496,6 +9590,7 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
         $pr(".pr-tip").textContent = low < 5 ? "Low on the neck the frets are wide: it's fine to use fingers 1, 2 and 4 and to move your whole hand instead of stretching." : "Keep one finger per fret and leave your thumb behind the neck.";
         prPaint();
         prStatus("");
+        prFit();
       }
 
       function prHz(midi) {
@@ -9522,7 +9617,10 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
 
       const prClient = {
         el: practiceView,
-        msg: (text) => { $pr(".pr-micmsg").textContent = text || ""; },
+        msg: (text) => {
+          $pr(".pr-micmsg").textContent = text || "";
+          prFit();
+        },
         sync: () => {
           const on = coach.listening && coach.client === prClient;
           $pr(".pr-mic").textContent = on ? "⏹ Stop listening" : "🎤 Listen";
@@ -9622,6 +9720,7 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
               prPaint();
               prStatus(`Done: ${clean} of ${total} notes right first time.`, "ok");
               $pr(".pr-result").innerHTML = `<div>${clean >= total * 0.9 ? "Now try <b>🥁 Play in time</b>." : "Go once more and watch the orange notes."}</div>`;
+              prFit();
               return;
             }
           } else {
@@ -9683,6 +9782,7 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
           (Math.abs(mean) > tol / 2 ? `<div>On average you're ${Math.round(Math.abs(mean))} ms ${mean < 0 ? "early (rushing): sit back a little" : "late (dragging): push a little"}.</div>` : "") +
           (names.length ? `<div>Practise: <b>${names.join(", ")}</b> (red on the tab).</div>` : "") +
           (next !== run.bpm ? `<button type="button" class="btn btn-primary pr-setbpm" data-bpm="${next}">${next < run.bpm ? "Slow down to" : "Step up to"} ${next} BPM</button>` : "<div>Stay at this tempo until it's clean.</div>");
+        prFit();
       }
 
       practiceView.addEventListener("click", (e) => {
@@ -9951,6 +10051,24 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
       });
       glSearch.addEventListener("input", glRender);
 
+      const TEXT_SIZES = [85, 100, 115, 130];
+      function applyTextSize(step) {
+        let i = TEXT_SIZES.indexOf(store.textSize || 100);
+        if (i < 0) i = 1;
+        if (step) {
+          i = Math.max(0, Math.min(TEXT_SIZES.length - 1, i + step));
+          store.textSize = TEXT_SIZES[i];
+          saveStore();
+          showToast(`Text size ${TEXT_SIZES[i]}%`);
+        }
+        htmlEl.style.fontSize = TEXT_SIZES[i] === 100 ? "" : `${TEXT_SIZES[i]}%`;
+        document.getElementById("textSmaller").disabled = i === 0;
+        document.getElementById("textBigger").disabled = i === TEXT_SIZES.length - 1;
+        prFit();
+      }
+      document.getElementById("textSmaller").addEventListener("click", () => applyTextSize(-1));
+      document.getElementById("textBigger").addEventListener("click", () => applyTextSize(1));
+
       let currentView = "songs";
       function setView(view) {
         if (view !== "practice" && view !== "glossary") view = "songs";
@@ -9964,7 +10082,10 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
         practiceView.hidden = view !== "practice";
         glossaryView.hidden = view !== "glossary";
         document.querySelectorAll(".view-tab").forEach((b) => b.classList.toggle("btn-primary", b.dataset.view === view));
-        if (view === "practice") prRender();
+        if (view === "practice") {
+          $pr(".pr-how").open = !prFitMq.matches;
+          prRender();
+        }
         if (view === "glossary") glRender();
         try {
           history.replaceState(null, "", view === "songs" ? location.pathname + location.search : "#" + view);
@@ -10039,6 +10160,7 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
       renderSidebarAndCards();
       selectSong(visibleSongs()[0].id, false);
       autoUpdateSongs();
+      applyTextSize(0);
       setView(location.hash.slice(1));
     })();
   </script>
