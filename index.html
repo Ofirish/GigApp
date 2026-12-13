@@ -2515,7 +2515,7 @@
         </svg>
         <span class="btn-label-desktop" id="setlistCountLabel">Setlist</span>
       </button>
-      <h1 class="brand-title">Bass Gig Guide <span class="brand-sub">• Concert Pitch <span id="appVersion" class="app-version">v3.0</span></span></h1>
+      <h1 class="brand-title">Bass Gig Guide <span class="brand-sub">• Concert Pitch <span id="appVersion" class="app-version">v3.1</span></span></h1>
     </div>
 
     <div class="header-controls">
@@ -6858,36 +6858,49 @@ E|-----------------|-1---1---1---1---|`
         return store.awake || prog.running || Boolean(stagePanel);
       }
 
-      async function updateWakeLock() {
+      let wakePending = null;
+      function updateWakeLock() {
         awakeBtn.classList.toggle("btn-primary", store.awake);
-        if (!("wakeLock" in navigator)) return;
-        try {
-          if (wantAwake() && !wakeLock && document.visibilityState === "visible") {
-            wakeLock = await navigator.wakeLock.request("screen");
-            wakeLock.addEventListener("release", () => {
+        if (!("wakeLock" in navigator)) return Promise.resolve();
+        // one request at a time, so a lock is never left behind
+        wakePending = (wakePending || Promise.resolve()).then(async () => {
+          try {
+            if (wantAwake() && !wakeLock && document.visibilityState === "visible") {
+              const lock = await navigator.wakeLock.request("screen");
+              wakeLock = lock;
+              lock.addEventListener("release", () => {
+                if (wakeLock === lock) wakeLock = null;
+                // the system can drop the lock while the app stays on screen: ask again shortly
+                setTimeout(updateWakeLock, 2000);
+              });
+            } else if (!wantAwake() && wakeLock) {
+              const lock = wakeLock;
               wakeLock = null;
-            });
-          } else if (!wantAwake() && wakeLock) {
-            await wakeLock.release();
+              await lock.release();
+            }
+          } catch (err) {
             wakeLock = null;
           }
-        } catch (err) {
-          wakeLock = null;
-        }
+        });
+        return wakePending;
       }
 
-      awakeBtn.addEventListener("click", () => {
+      awakeBtn.addEventListener("click", async () => {
         store.awake = !store.awake;
         saveStore();
-        if (!("wakeLock" in navigator)) {
-          showToast("This browser can't keep the screen awake. Raise the screen timeout in the device settings.");
-        } else {
-          showToast(store.awake ? "Screen will stay awake." : "Screen can sleep again.");
-        }
-        updateWakeLock();
+        const supported = "wakeLock" in navigator;
+        await updateWakeLock();
+        if (!supported) showToast("This browser can't keep the screen awake. Raise the screen timeout in the device settings.");
+        else if (!store.awake) showToast("Screen can sleep again.");
+        else if (wakeLock) showToast("Screen will stay awake.");
+        else showToast("The device refused to stay awake. Turn off battery saver, then tap anywhere to try again.");
       });
       document.addEventListener("visibilitychange", () => {
         if (document.visibilityState === "visible") updateWakeLock();
+      });
+      // if a request was refused (battery saver, no tap yet), try again on the next tap
+      document.addEventListener("pointerup", () => {
+        if (wantAwake() && !wakeLock) updateWakeLock();
       });
 
       // Install as an app (only offered by the browser when the guide is hosted over HTTPS)
@@ -10161,6 +10174,7 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
       selectSong(visibleSongs()[0].id, false);
       autoUpdateSongs();
       applyTextSize(0);
+      updateWakeLock(); // keep awake is remembered, so switch it on again at start
       setView(location.hash.slice(1));
     })();
   </script>
