@@ -33,6 +33,9 @@ Tap ✏️ Fix bars on a song. Tap between chords to add or remove a bar line; o
 ## Chart view
 Above each song's chords, tap ▦ Chart to see them as a lead sheet (four bars a row, section boxes, % repeats, repeat signs), or ☰ Rows for the plain rows. In the chart, ✏️ Tap to edit lets you tap a bar to change its chords, set %, split or join bars, add or delete a bar, or type a whole section. Changes save as bar fixes, so "Share with band" puts them into songs.enc too.
 
+## Practice and glossary
+The tabs at the top switch between Songs, Practice and Glossary. Practice has scales (major, minors, pentatonics, blues, Dorian, Mixolydian) and triads (with inversions and all triads in a key) as tab, note names, fingering and a neck map. "Wait for me" and "Play in time" use the listening coach. The glossary explains bass terms and has a search box.
+
 ## Listening coach
 In a song's progression player tap 🎤 Coach, then 🎤 Listen and allow the microphone (pick an audio interface under Input if you have one). Tap ⏱ Calibrate once per device, then ▶ Start and play along. The coach checks each note's pitch against the chord and its timing against the click, and when you stop it lists the bars to practise, suggests a slower tempo, and offers 🔁 Loop bars for the worst spot. It runs fully in the browser, needs the https address (or localhost), and checks notes and timing, not plucking technique.
 

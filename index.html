@@ -2395,6 +2395,63 @@
     #helpBtn.help-new { box-shadow: 0 0 0 3px var(--accent-amber); }
     .help-hint { font-size: 0.8rem; color: var(--text-secondary); }
     @media print { #helpBtn, #helpSideBtn { display: none !important; } }
+    /* ---------- Practice and glossary pages ---------- */
+    [hidden][data-only], #practiceView[hidden], #glossaryView[hidden] { display: none !important; }
+    body[data-view="practice"] #master-neck-section, body[data-view="glossary"] #master-neck-section,
+    body[data-view="practice"] #demoBanner, body[data-view="glossary"] #demoBanner,
+    body[data-view="practice"] #songsContainer, body[data-view="glossary"] #songsContainer,
+    body[data-view="practice"] .bottom-stage-bar, body[data-view="glossary"] .bottom-stage-bar { display: none !important; }
+    .view-tabs, .pr-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
+    #practiceView, #glossaryView { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+    #practiceView > *, #glossaryView > * { min-width: 0; margin-block: 0; }
+    .pr-pickers { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+    .pr-pickers label, .pr-coach label { display: flex; flex-direction: column; gap: 3px; font-size: 0.75rem; font-weight: 700; color: var(--text-secondary); }
+    #practiceView select { min-height: 40px; border-radius: 8px; border: 1px solid var(--border-subtle); background: var(--bg-surface-elevated); color: var(--text-primary); font-size: 0.95rem; padding: 4px 8px; max-width: 100%; }
+    .pr-title { font-size: 1.15rem; }
+    .pr-tab { display: flex; flex-wrap: wrap; row-gap: 12px; background: var(--bg-tab); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 8px; }
+    .pt-col { display: flex; flex-direction: column; align-items: stretch; width: 38px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--text-primary); font: inherit; font-family: ui-monospace, Menlo, Consolas, monospace; cursor: pointer; }
+    .pt-col > span { display: flex; align-items: center; justify-content: center; height: 22px; white-space: nowrap; }
+    .pt-head { width: 46px; font-size: 0.7rem; color: var(--text-muted); cursor: default; }
+    .pt-chord { font-size: 0.72rem; font-weight: 800; color: var(--accent-amber); }
+    .pt-newchord .pt-line, .pt-newchord .pt-name { box-shadow: inset 2px 0 0 var(--border-strong); }
+    .pt-line { position: relative; }
+    .pt-line::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 1px solid var(--string-wire); opacity: 0.6; }
+    .pt-line b { position: relative; background: var(--bg-tab); padding: 0 3px; font-size: 1.05rem; }
+    .pt-name { font-weight: 800; font-size: 0.85rem; color: var(--accent-primary); }
+    .pt-finger { font-size: 0.72rem; color: var(--text-muted); }
+    .pt-col.ok { background: var(--accent-green-bg); }
+    .pt-col.near { background: var(--accent-amber-bg); }
+    .pt-col.bad { background: var(--accent-red-bg); }
+    .pt-col.now { outline: 2px solid var(--accent-green); }
+    .pt-col.ok .pt-line b, .pt-col.near .pt-line b, .pt-col.bad .pt-line b, .pt-col.now .pt-line b { background: transparent; }
+    .pt-col.now .pt-line b { color: var(--accent-green); }
+    .pr-nownote { text-align: center; font-size: 1.05rem; }
+    .pr-neckwrap { overflow-x: auto; }
+    .pr-chordname { text-align: center; font-weight: 800; color: var(--accent-amber); }
+    .pr-neck { border-collapse: collapse; margin: 0 auto; }
+    .pr-neck th { font-size: 0.72rem; color: var(--text-muted); padding: 2px 4px; }
+    .pr-neck td { width: 44px; height: 34px; text-align: center; border-left: 2px solid var(--fret-wire); border-right: 2px solid var(--fret-wire); background: linear-gradient(var(--fret-wood), var(--fret-wood)) padding-box; position: relative; }
+    .pr-neck td::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 2px solid var(--string-wire); }
+    .pr-dot { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: var(--bg-surface-elevated); border: 2px solid var(--accent-primary); font-size: 0.8rem; font-weight: 800; }
+    .pr-dot.is-root { border-color: var(--accent-amber); color: var(--accent-amber); }
+    .pr-dot.now { background: var(--accent-green); border-color: var(--accent-green); color: #06121f; }
+    .pr-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .pr-run.on { border-color: var(--accent-red); color: var(--accent-red); }
+    .pr-bpmctl { display: inline-flex; align-items: center; gap: 8px; }
+    .pr-status { min-height: 1.45em; font-weight: 700; }
+    .pr-status.ok { color: var(--accent-green); }
+    .pr-status.bad { color: var(--accent-amber); }
+    .pr-result { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+    .pr-coach { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--border-subtle); padding-top: 12px; }
+    .pr-calib:disabled { opacity: 0.5; }
+    .gl-cats { display: flex; flex-wrap: wrap; gap: 6px; }
+    .gl-cats .btn { min-height: 34px; font-size: 0.78rem; }
+    #glList { margin: 0; }
+    .gl-cat { margin: 18px 0 4px; font-size: 1rem; color: var(--accent-amber); }
+    .gl-term { padding: 8px 0; border-bottom: 1px solid var(--border-subtle); }
+    .gl-term dt { font-weight: 800; }
+    .gl-term dd { margin: 2px 0 0; color: var(--text-secondary); }
+    @media print { .view-tabs { display: none !important; } }
   </style>
 </head>
 <body>
@@ -2412,7 +2469,7 @@
         </svg>
         <span class="btn-label-desktop" id="setlistCountLabel">Setlist</span>
       </button>
-      <h1 class="brand-title">Bass Gig Guide <span class="brand-sub">• Concert Pitch <span id="appVersion" class="app-version">v2.8</span></span></h1>
+      <h1 class="brand-title">Bass Gig Guide <span class="brand-sub">• Concert Pitch <span id="appVersion" class="app-version">v2.9</span></span></h1>
     </div>
 
     <div class="header-controls">
@@ -2467,6 +2524,78 @@
          MAIN STAGE VIEWPORT
          ====================================================================== -->
     <main class="main-content" id="mainContent">
+      <nav id="viewTabs" class="view-tabs" aria-label="Pages">
+        <button type="button" class="btn view-tab btn-primary" data-view="songs">🎵 Songs</button>
+        <button type="button" class="btn view-tab" data-view="practice">🎼 Practice</button>
+        <button type="button" class="btn view-tab" data-view="glossary">📖 Glossary</button>
+      </nav>
+
+      <section id="practiceView" class="card" hidden>
+        <div class="pr-tabs">
+          <button type="button" class="btn" data-prtab="scales">🎼 Scales</button>
+          <button type="button" class="btn" data-prtab="triads">🔺 Triads</button>
+        </div>
+
+        <details class="help-sec pr-how" open>
+          <summary>How to practise (read once)</summary>
+          <ol>
+            <li><b>Pick</b> a root note and a scale or triad below.</li>
+            <li><b>Read the tab</b> from left to right. The four lines are your strings (G on top, E at the bottom), the number is the fret, and under it are the note name and the finger (1 index, 2 middle, 3 ring, 4 little, 0 open). Tap any note to hear it.</li>
+            <li><b>🔊 Hear it</b> once, and sing or hum along.</li>
+            <li><b>Play it slowly</b> with no help. Pluck with index and middle in turn, and say the note names out loud.</li>
+            <li><b>👂 Wait for me</b>: the coach listens and moves on only when you play the right note. No clock.</li>
+            <li><b>🥁 Play in time</b>: 4 count-in clicks, then one note per click. You get a score for notes and timing.</li>
+            <li>Start at 60 BPM. After 3 clean runs, go up 5 BPM. Then move the same shape to a new root.</li>
+          </ol>
+          <p class="pr-only-triads" data-only="triads"><b>Triads</b> are the three notes of a chord: root, 3rd and 5th. Learn root position in major and minor first, then "All triads in a key", then the inversions.</p>
+        </details>
+
+        <div class="pr-pickers">
+          <label>Root <select class="pr-root"></select></label>
+          <label data-only="scales">Scale <select class="pr-scale"></select></label>
+          <label data-only="triads">Triad <select class="pr-triad"></select></label>
+          <label data-only="shape">Position <select class="pr-inv"><option value="0">Root position</option><option value="1">1st inversion</option><option value="2">2nd inversion</option></select></label>
+          <label data-only="key">Key type <select class="pr-mode"><option value="major">Major key</option><option value="minor">Minor key</option></select></label>
+          <label data-only="string">Shape starts on <select class="pr-string"><option value="0">E string</option><option value="1">A string</option></select></label>
+          <label>Direction <select class="pr-dir"><option value="updown">Up and down</option><option value="up">Up</option><option value="down">Down</option></select></label>
+        </div>
+
+        <h2 class="pr-title"></h2>
+        <p class="pr-about"></p>
+        <div class="pr-tab"></div>
+        <div class="pr-nownote">&nbsp;</div>
+        <div class="pr-neckwrap"></div>
+        <p class="help-hint">On the neck: R and 8 are the root; other numbers are the step of the scale.</p>
+        <p class="help-hint pr-tip"></p>
+
+        <div class="pr-controls">
+          <button type="button" class="btn pr-run pr-hear" data-idle="🔊 Hear it">🔊 Hear it</button>
+          <button type="button" class="btn pr-run pr-wait" data-idle="👂 Wait for me">👂 Wait for me</button>
+          <button type="button" class="btn pr-run pr-time" data-idle="🥁 Play in time">🥁 Play in time</button>
+          <span class="pr-bpmctl"><button type="button" class="btn" data-bpmstep="-5" aria-label="Slower">−</button><span><b class="pr-bpm">60</b> BPM</span><button type="button" class="btn" data-bpmstep="5" aria-label="Faster">+</button></span>
+        </div>
+        <div class="pr-status" aria-live="polite"></div>
+        <div class="pr-result"></div>
+
+        <div class="pr-coach">
+          <div class="pr-controls">
+            <button type="button" class="btn btn-primary pr-mic">🎤 Listen</button>
+            <button type="button" class="btn pr-calib" disabled title="Play 8 notes on the click so the coach knows this device's sound delay">⏱ Calibrate</button>
+            <label>Input <select class="coach-dev"><option value="">Default input</option></select></label>
+          </div>
+          <div class="coach-meter" aria-hidden="true"><i></i></div>
+          <div>Heard: <b class="pr-heard">–</b></div>
+          <div class="pr-micmsg help-hint">The coach checks which note you play and when. Headphones help, so it doesn't hear the click.</div>
+        </div>
+      </section>
+
+      <section id="glossaryView" class="card" hidden>
+        <h2 class="pr-title">📖 Bass glossary</h2>
+        <input id="glSearch" class="search-input" type="search" placeholder="Search a word, e.g. root, mute, bar…" aria-label="Search the glossary" />
+        <div id="glCats" class="gl-cats"></div>
+        <div id="glCount" class="help-hint"></div>
+        <dl id="glList"></dl>
+      </section>
       <!-- Master Interactive Concert-Pitch Fretboard Reference (Frets 0–15) -->
       <section id="master-neck-section" class="card">
         <div class="master-neck-header">
@@ -2641,6 +2770,12 @@
           </ol>
           <p>Headphones or a soft click help, because a loud click can blur what the coach hears. <b>Timing grid</b> sets whether notes are judged on beats, 8ths or 16ths. Everything stays on the tablet.</p>
         </div>
+      </details>
+
+      <details class="help-sec">
+        <summary>🎼 Practice and 📖 Glossary</summary>
+        <p>The tabs at the top switch between <b>🎵 Songs</b>, <b>🎼 Practice</b> (scales and triads, with tab, note names and a neck map) and <b>📖 Glossary</b> (bass words explained, with search).</p>
+        <p>On the practice page <b>👂 Wait for me</b> moves on when the coach hears the right note, and <b>🥁 Play in time</b> scores notes and timing against a click. The coach matches note names, so the right note in another octave also counts.</p>
       </details>
 
       <details class="help-sec">
@@ -2994,6 +3129,7 @@ E|-----------------|-1---1---1---1---|`
         ["notes", "bpm", "edits", "sync", "forms", "startSpot", "transpose", "barFixes"].forEach((k) => {
           if (data[k] && typeof data[k] === "object" && !Array.isArray(data[k])) store[k] = data[k];
         });
+        if (data.practice && typeof data.practice === "object" && !Array.isArray(data.practice)) store.practice = data.practice;
         if (typeof data.awake === "boolean") store.awake = data.awake;
         if (typeof data.ytMute === "boolean") store.ytMute = data.ytMute;
         if (typeof data.ytHide === "boolean") store.ytHide = data.ytHide;
@@ -3457,6 +3593,7 @@ E|-----------------|-1---1---1---1---|`
           if (e.key === "Escape") closeHelp();
           return;
         }
+        if (bodyEl.dataset.view && bodyEl.dataset.view !== "songs" && (e.key === "ArrowLeft" || e.key === "ArrowRight")) return;
         if (chordModal && !chordModal.hidden) {
           if (e.key === "Escape") closeChordModal();
           return;
@@ -4178,7 +4315,7 @@ E|-----------------|-1---1---1---1---|`
         lastKey: "",
         endBeat: 0
       };
-      const coach = { listening: false, songId: null, session: null, stream: null, nodes: [], tap: null, listener: null, calib: null, workletReady: false };
+      const coach = { listening: false, songId: null, session: null, stream: null, nodes: [], tap: null, listener: null, calib: null, workletReady: false, client: null };
 
       function getProgPanel(songId) {
         return document.querySelector(`#song-${songId} .prog-panel`);
@@ -8309,6 +8446,7 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
       }
 
       function coachMsg(text) {
+        if (coach.client) return coach.client.msg(text);
         const panel = coachPanel();
         if (panel) panel.querySelector(".coach-msg").textContent = text || "";
       }
@@ -8324,6 +8462,7 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
       }
 
       function coachSyncUi() {
+        if (coach.client) coach.client.sync();
         document.querySelectorAll(".prog-panel").forEach((panel) => {
           const box = panel.querySelector(".prog-coach");
           if (!box) return;
@@ -8363,10 +8502,11 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
         }
       }
 
-      async function coachStart(songId) {
-        const panel = getProgPanel(songId);
+      async function coachStart(songId, client) {
+        const panel = client ? client.el : getProgPanel(songId);
         if (coach.listening) coachStop(true);
         coach.songId = songId;
+        coach.client = client || null;
         if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
           coachMsg("This browser can't use the microphone here. Open the guide from its https web address (the GitHub link) in Chrome.");
           return;
@@ -8382,6 +8522,10 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
           const stream = await navigator.mediaDevices.getUserMedia({
             audio: Object.assign({ echoCancellation: false, noiseSuppression: false, autoGainControl: false }, dev ? { deviceId: { exact: dev } } : {})
           });
+          if (client && practiceView.hidden) {
+            stream.getTracks().forEach((tr) => tr.stop());
+            return;
+          }
           const ctx = audioCtx;
           const src = ctx.createMediaStreamSource(stream);
           const hp = ctx.createBiquadFilter();
@@ -8399,9 +8543,9 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
           hp.connect(lp1);
           lp1.connect(lp2);
           const listener = makeBassListener(ctx.sampleRate, {
-            onNote: coachOnNote,
-            onLevel: coachOnLevel,
-            onTuner: coachOnTuner
+            onNote: client ? client.onNote : coachOnNote,
+            onLevel: client ? client.onLevel : coachOnLevel,
+            onTuner: client ? client.onTuner : coachOnTuner
           });
           let tap = null;
           if (ctx.audioWorklet && window.AudioWorkletNode) {
@@ -8441,7 +8585,7 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
           coachFillDevices(panel);
           const label = (stream.getAudioTracks()[0] && stream.getAudioTracks()[0].label) || "the microphone";
           coachMsg(
-            `Listening on ${label}. Play a note to check it, then tap ▶ Start and play along with the click.` +
+            `Listening on ${label}. Play a note to check it, then ${client ? "choose 👂 Wait for me or 🥁 Play in time." : "tap ▶ Start and play along with the click."}` +
               (coachPrefs().lat === null ? " First time on this device? Tap ⏱ Calibrate once so the timing is fair." : "")
           );
         } catch (err) {
@@ -8478,6 +8622,8 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
         coach.listening = false;
         coachSyncUi();
         if (was && !quiet) coachMsg("Stopped listening.");
+        else if (coach.client) coachMsg("");
+        coach.client = null;
       }
 
       function coachOnLevel(rms) {
@@ -9080,6 +9226,764 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
       });
 
       /* ----------------------------------------------------------------------
+         7p. PRACTICE: SCALES AND TRIADS (tab, note names, neck map and coach)
+         ---------------------------------------------------------------------- */
+      /* PRACTICE-DATA-START */
+      const PR_ROOTS = ["C", "Db", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
+      const PR_STR = [
+        { name: "E", midi: 28 },
+        { name: "A", midi: 33 },
+        { name: "D", midi: 38 },
+        { name: "G", midi: 43 }
+      ];
+      // A shape note is [string above the root string, frets from the root fret, scale degree, semitones, label].
+      const prN = (s, f, deg, semis, label) => ({ s, f, deg, semis, label });
+      const PR_SCALES = {
+        major: { name: "Major", about: "The bright \"do re mi\" scale. Learn this one first: every other scale is described by comparing it with this.",
+          notes: [prN(0,0,1,0,"R"), prN(0,2,2,2,"2"), prN(1,-1,3,4,"3"), prN(1,0,4,5,"4"), prN(1,2,5,7,"5"), prN(2,-1,6,9,"6"), prN(2,1,7,11,"7"), prN(2,2,8,12,"8")] },
+        minor: { name: "Natural minor", about: "The darker, sadder sound. Compared with major, the 3rd, 6th and 7th are one fret lower.",
+          notes: [prN(0,0,1,0,"R"), prN(0,2,2,2,"2"), prN(0,3,3,3,"♭3"), prN(1,0,4,5,"4"), prN(1,2,5,7,"5"), prN(1,3,6,8,"♭6"), prN(2,0,7,10,"♭7"), prN(2,2,8,12,"8")] },
+        majPent: { name: "Major pentatonic", about: "Five notes from the major scale with no clashing ones. Great for happy fills.",
+          notes: [prN(0,0,1,0,"R"), prN(0,2,2,2,"2"), prN(1,-1,3,4,"3"), prN(1,2,5,7,"5"), prN(2,-1,6,9,"6"), prN(2,2,8,12,"8")] },
+        minPent: { name: "Minor pentatonic", about: "The rock, blues and funk workhorse. Five notes that almost always sound right over a minor chord.",
+          notes: [prN(0,0,1,0,"R"), prN(0,3,3,3,"♭3"), prN(1,0,4,5,"4"), prN(1,2,5,7,"5"), prN(2,0,7,10,"♭7"), prN(2,2,8,12,"8")] },
+        blues: { name: "Blues", about: "Minor pentatonic plus the \"blue note\" (♭5). Pass through the blue note, don't stop on it.",
+          notes: [prN(0,0,1,0,"R"), prN(0,3,3,3,"♭3"), prN(1,0,4,5,"4"), prN(1,1,5,6,"♭5"), prN(1,2,5,7,"5"), prN(2,0,7,10,"♭7"), prN(2,2,8,12,"8")] },
+        dorian: { name: "Dorian", about: "Natural minor with a brighter 6th. Common in funk and soul grooves.",
+          notes: [prN(0,0,1,0,"R"), prN(0,2,2,2,"2"), prN(0,3,3,3,"♭3"), prN(1,0,4,5,"4"), prN(1,2,5,7,"5"), prN(1,4,6,9,"6"), prN(2,0,7,10,"♭7"), prN(2,2,8,12,"8")] },
+        mixo: { name: "Mixolydian", about: "Major with a lowered 7th. It fits \"7\" chords such as G7, so it's everywhere in blues and rock.",
+          notes: [prN(0,0,1,0,"R"), prN(0,2,2,2,"2"), prN(1,-1,3,4,"3"), prN(1,0,4,5,"4"), prN(1,2,5,7,"5"), prN(2,-1,6,9,"6"), prN(2,0,7,10,"♭7"), prN(2,2,8,12,"8")] },
+        harm: { name: "Harmonic minor", about: "Natural minor with a raised 7th that pulls strongly back to the root. Sounds Middle Eastern or classical.",
+          notes: [prN(0,0,1,0,"R"), prN(0,2,2,2,"2"), prN(0,3,3,3,"♭3"), prN(1,0,4,5,"4"), prN(1,2,5,7,"5"), prN(1,3,6,8,"♭6"), prN(2,1,7,11,"7"), prN(2,2,8,12,"8")] }
+      };
+      // Triads: root position, then the two inversions built by moving the lowest note up an octave.
+      const PR_TRIADS = {
+        maj: { name: "Major", formula: "R · 3 · 5", about: "Root, major 3rd, perfect 5th. The bright chord.",
+          inv: [[prN(0,0,1,0,"R"), prN(1,-1,3,4,"3"), prN(1,2,5,7,"5"), prN(2,2,8,12,"8")],
+                [prN(1,-1,3,4,"3"), prN(1,2,5,7,"5"), prN(2,2,8,12,"R"), prN(3,1,10,16,"3")],
+                [prN(1,2,5,7,"5"), prN(2,2,8,12,"R"), prN(3,1,10,16,"3"), prN(3,4,12,19,"5")]] },
+        min: { name: "Minor", formula: "R · ♭3 · 5", about: "Root, minor 3rd, perfect 5th. Only the 3rd differs from major, by one fret.",
+          inv: [[prN(0,0,1,0,"R"), prN(0,3,3,3,"♭3"), prN(1,2,5,7,"5"), prN(2,2,8,12,"8")],
+                [prN(0,3,3,3,"♭3"), prN(1,2,5,7,"5"), prN(2,2,8,12,"R"), prN(3,0,10,15,"♭3")],
+                [prN(1,2,5,7,"5"), prN(2,2,8,12,"R"), prN(3,0,10,15,"♭3"), prN(3,4,12,19,"5")]] },
+        dim: { name: "Diminished", formula: "R · ♭3 · ♭5", about: "Minor triad with the 5th lowered. Tense, and usually on its way somewhere else.",
+          inv: [[prN(0,0,1,0,"R"), prN(0,3,3,3,"♭3"), prN(1,1,5,6,"♭5"), prN(2,2,8,12,"8")],
+                [prN(0,3,3,3,"♭3"), prN(1,1,5,6,"♭5"), prN(2,2,8,12,"R"), prN(3,0,10,15,"♭3")],
+                [prN(1,1,5,6,"♭5"), prN(2,2,8,12,"R"), prN(3,0,10,15,"♭3"), prN(3,3,12,18,"♭5")]] },
+        aug: { name: "Augmented", formula: "R · 3 · ♯5", about: "Major triad with the 5th raised. Unsettled and dreamy; rare, but worth hearing.",
+          inv: [[prN(0,0,1,0,"R"), prN(1,-1,3,4,"3"), prN(1,3,5,8,"♯5"), prN(2,2,8,12,"8")],
+                [prN(1,-1,3,4,"3"), prN(1,3,5,8,"♯5"), prN(2,2,8,12,"R"), prN(3,1,10,16,"3")],
+                [prN(1,3,5,8,"♯5"), prN(2,2,8,12,"R"), prN(3,1,10,16,"3"), prN(3,5,12,20,"♯5")]] }
+      };
+      const PR_KEY_CHORDS = {
+        major: [["maj","I",""], ["min","ii","m"], ["min","iii","m"], ["maj","IV",""], ["maj","V",""], ["min","vi","m"], ["dim","vii°","dim"], ["maj","I",""]],
+        minor: [["min","i","m"], ["dim","ii°","dim"], ["maj","III",""], ["min","iv","m"], ["min","v","m"], ["maj","VI",""], ["maj","VII",""], ["min","i","m"]]
+      };
+
+      // Root fret on the chosen string. Shapes that reach below the root move up 12 frets if they must.
+      function prRootFret(rootPc, stringIdx, shape) {
+        let r = (rootPc - (PR_STR[stringIdx].midi % 12) + 12) % 12;
+        const low = Math.min(0, ...shape.map((n) => n.f));
+        if (r + low < 0) r += 12;
+        return r;
+      }
+
+      // Correct spelling, except that double sharps and flats (B𝄫, F𝄪) become the plain note name.
+      function prSpell(letter, rootPc, semis, deg) {
+        const name = spellNote(letter, rootPc, semis, deg);
+        return name.length > 2 ? PR_ROOTS[(rootPc + semis) % 12] : name;
+      }
+
+      function prPlace(shape, root, baseString, rootFret, chord) {
+        const rootPc = (LETTER_PC[root[0]] + accToNum(root[1] || "")) % 12;
+        const frets = shape.map((n) => rootFret + n.f);
+        const low = Math.min(...frets.filter((f) => f > 0));
+        return shape.map((n, i) => {
+          const string = baseString + n.s;
+          const fret = frets[i];
+          return {
+            string,
+            fret,
+            midi: PR_STR[string].midi + fret,
+            pc: (PR_STR[string].midi + fret) % 12,
+            name: prSpell(root[0], rootPc, n.semis, n.deg),
+            label: n.label,
+            finger: fret === 0 ? 0 : Math.min(4, fret - low + 1),
+            chord: chord || ""
+          };
+        });
+      }
+
+      function prDirection(seq, dir) {
+        const down = seq.slice().reverse();
+        if (dir === "up") return seq;
+        if (dir === "down") return down;
+        return seq.concat(down.slice(1)); // the top note is played once
+      }
+
+      // o: { tab, root, onString, scale, triad, inv, mode, dir }
+      function prBuild(o) {
+        const rootPc = (LETTER_PC[o.root[0]] + accToNum(o.root[1] || "")) % 12;
+        if (o.tab === "scales") {
+          const sc = PR_SCALES[o.scale];
+          const seq = prPlace(sc.notes, o.root, o.onString, prRootFret(rootPc, o.onString, sc.notes));
+          return { title: `${o.root} ${sc.name.toLowerCase()} scale`, about: sc.about, seq: prDirection(seq, o.dir), shape: seq };
+        }
+        if (o.triad === "key") {
+          const scale = PR_SCALES[o.mode === "minor" ? "minor" : "major"];
+          // One base for the whole key, on the E string, so every chord shape fits on four strings.
+          let base = (rootPc - 4 + 12) % 12;
+          if (base === 0 && o.mode !== "minor") base = 12;
+          const roots = prPlace(scale.notes, o.root, 0, base);
+          const seq = [];
+          const chords = [];
+          roots.forEach((rt, i) => {
+            const [type, roman, suffix] = PR_KEY_CHORDS[o.mode === "minor" ? "minor" : "major"][i];
+            const tones = PR_TRIADS[type].inv[0].slice(0, 3);
+            let f = rt.fret;
+            let shape = tones;
+            if (f + Math.min(...tones.map((t) => t.f)) < 0) f += 12;
+            const name = rt.name + suffix;
+            chords.push(`${roman} ${name}`);
+            const placed = prPlace(shape, rt.name, rt.string, f, `${name}`);
+            if (i === 7) seq.push(placed[0]);
+            else seq.push(...placed);
+          });
+          return { title: `Triads in ${o.root} ${o.mode === "minor" ? "minor" : "major"}`, about: `The chords that belong to this key, in order: ${chords.join(", ")}. Say each chord name as you play it.`, seq: prDirection(seq, o.dir), shape: seq };
+        }
+        const tr = PR_TRIADS[o.triad];
+        const shape = tr.inv[o.inv];
+        const onString = o.inv ? 0 : o.onString; // inversions need all four strings
+        const seq = prPlace(shape, o.root, onString, prRootFret(rootPc, onString, shape));
+        const invName = ["root position", "1st inversion (3rd lowest)", "2nd inversion (5th lowest)"][o.inv];
+        return { title: `${o.root} ${tr.name.toLowerCase()} triad, ${invName}`, about: `${tr.about} Formula: ${tr.formula}.`, seq: prDirection(seq, o.dir), shape: seq };
+      }
+      /* PRACTICE-DATA-END */
+
+      const PR_DEFAULTS = { tab: "scales", root: "G", onString: 0, scale: "major", triad: "maj", inv: 0, mode: "major", dir: "updown", bpm: 60 };
+      function prPrefs() {
+        const p = Object.assign({}, PR_DEFAULTS, store.practice || {});
+        if (p.tab !== "triads") p.tab = "scales";
+        if (!PR_ROOTS.includes(p.root)) p.root = "G";
+        if (p.onString !== 1) p.onString = 0;
+        if (!PR_SCALES[p.scale]) p.scale = "major";
+        if (p.triad !== "key" && !PR_TRIADS[p.triad]) p.triad = "maj";
+        if (![0, 1, 2].includes(p.inv)) p.inv = 0;
+        if (p.mode !== "minor") p.mode = "major";
+        if (!["up", "down", "updown"].includes(p.dir)) p.dir = "updown";
+        p.bpm = Math.max(30, Math.min(200, Math.round(Number(p.bpm)) || 60));
+        store.practice = p;
+        return p;
+      }
+
+      const practiceView = document.getElementById("practiceView");
+      const $pr = (sel) => practiceView.querySelector(sel);
+      // run: null, or { type: "wait" | "time" | "demo", ... }
+      const pr = { ex: null, run: null, pos: -1, marks: [], timers: [] };
+
+      function prTabHtml() {
+        const seq = pr.ex.seq;
+        let html = '<div class="pt-col pt-head" aria-hidden="true"><span>&nbsp;</span><span>G</span><span>D</span><span>A</span><span>E</span><span>note</span><span>finger</span></div>';
+        seq.forEach((n, i) => {
+          const newChord = n.chord && (i === 0 || seq[i - 1].chord !== n.chord);
+          html += `<button type="button" class="pt-col${newChord ? " pt-newchord" : ""}" data-i="${i}" aria-label="Note ${i + 1}: ${n.name}, ${PR_STR[n.string].name} string, fret ${n.fret}. Tap to hear">`;
+          html += `<span class="pt-chord">${newChord ? n.chord : "&nbsp;"}</span>`;
+          for (let s = 3; s >= 0; s--) html += `<span class="pt-line">${s === n.string ? `<b>${n.fret}</b>` : ""}</span>`;
+          html += `<span class="pt-name">${n.name}</span><span class="pt-finger">${n.finger}</span></button>`;
+        });
+        return html;
+      }
+
+      // In "all triads in a key" the neck shows one chord at a time: the one being played.
+      function prNeckHtml(chord) {
+        const shape = chord ? pr.ex.shape.filter((n) => n.chord === chord) : pr.ex.shape;
+        const frets = shape.map((n) => n.fret);
+        const from = Math.max(0, Math.min(...frets) - 1);
+        const to = Math.max(from + 4, Math.max(...frets) + 1);
+        let html = '<table class="pr-neck"><thead><tr><th></th>';
+        for (let f = from; f <= to; f++) html += `<th>${f === 0 ? "open" : f}</th>`;
+        html += "</tr></thead><tbody>";
+        for (let s = 3; s >= 0; s--) {
+          html += `<tr><th>${PR_STR[s].name}</th>`;
+          for (let f = from; f <= to; f++) {
+            const n = shape.find((x) => x.string === s && x.fret === f);
+            html += `<td>${n ? `<span class="pr-dot${n.label === "R" || n.label === "8" ? " is-root" : ""}" data-s="${s}" data-f="${f}">${n.label}</span>` : ""}</td>`;
+          }
+          html += "</tr>";
+        }
+        return (chord ? `<div class="pr-chordname">${chord}</div>` : "") + html + "</tbody></table>";
+      }
+
+      // Show which note is up now (on the tab and the neck) and colour the judged ones.
+      function prPaint() {
+        practiceView.querySelectorAll(".pt-col[data-i]").forEach((el) => {
+          const i = Number(el.dataset.i);
+          el.classList.toggle("now", i === pr.pos);
+          el.classList.toggle("ok", pr.marks[i] === "ok");
+          el.classList.toggle("near", pr.marks[i] === "near");
+          el.classList.toggle("bad", pr.marks[i] === "bad");
+        });
+        const n = pr.pos >= 0 ? pr.ex.seq[pr.pos] : null;
+        const chord = (n || pr.ex.seq[0]).chord;
+        const wrap = $pr(".pr-neckwrap");
+        if (wrap.dataset.chord !== chord || !wrap.firstChild) {
+          wrap.dataset.chord = chord;
+          wrap.innerHTML = prNeckHtml(chord);
+        }
+        practiceView.querySelectorAll(".pr-dot").forEach((el) => {
+          el.classList.toggle("now", Boolean(n) && Number(el.dataset.s) === n.string && Number(el.dataset.f) === n.fret);
+        });
+        $pr(".pr-nownote").innerHTML = n ? `<b>${n.name}</b> · ${PR_STR[n.string].name} string · ${n.fret === 0 ? "open" : "fret " + n.fret}${n.finger ? " · finger " + n.finger : ""}` : "&nbsp;";
+        const cur = n && practiceView.querySelector(`.pt-col[data-i="${pr.pos}"]`);
+        if (cur && pr.run && pr.run.type !== "wait") {
+          const r = cur.getBoundingClientRect();
+          if (r.bottom > window.innerHeight - 8 || r.top < 70) cur.scrollIntoView({ block: "center", behavior: "smooth" });
+        }
+      }
+
+      function prStatus(text, cls) {
+        const el = $pr(".pr-status");
+        el.textContent = text || "";
+        el.className = "pr-status" + (cls ? " " + cls : "");
+      }
+
+      function prStop(message) {
+        const had = pr.run;
+        pr.timers.forEach(clearTimeout);
+        pr.timers = [];
+        pr.run = null;
+        pr.pos = -1;
+        practiceView.querySelectorAll(".pr-run").forEach((b) => {
+          b.textContent = b.dataset.idle;
+          b.classList.remove("on");
+        });
+        if (had) {
+          prPaint();
+          if (message !== undefined) prStatus(message);
+        }
+      }
+
+      function prSetRunning(cls) {
+        const b = $pr("." + cls);
+        b.textContent = "⏹ Stop";
+        b.classList.add("on");
+      }
+
+      function prRender() {
+        const p = prPrefs();
+        prStop();
+        pr.marks = [];
+        pr.ex = prBuild(p);
+        practiceView.querySelectorAll("[data-prtab]").forEach((b) => b.classList.toggle("btn-primary", b.dataset.prtab === p.tab));
+        practiceView.querySelectorAll("[data-only]").forEach((el) => {
+          const want = el.dataset.only;
+          el.hidden = !(want === p.tab || (want === "shape" && p.tab === "triads" && p.triad !== "key") || (want === "key" && p.tab === "triads" && p.triad === "key") || (want === "string" && (p.tab === "scales" || (p.triad !== "key" && p.inv === 0))));
+        });
+        $pr(".pr-root").value = p.root;
+        $pr(".pr-scale").value = p.scale;
+        $pr(".pr-triad").value = p.triad;
+        $pr(".pr-inv").value = String(p.inv);
+        $pr(".pr-mode").value = p.mode;
+        $pr(".pr-string").value = String(p.onString);
+        $pr(".pr-dir").value = p.dir;
+        $pr(".pr-bpm").textContent = p.bpm;
+        $pr(".pr-title").textContent = pr.ex.title;
+        $pr(".pr-about").textContent = pr.ex.about;
+        $pr(".pr-tab").innerHTML = prTabHtml();
+        $pr(".pr-neckwrap").innerHTML = "";
+        $pr(".pr-result").innerHTML = "";
+        const low = Math.min(...pr.ex.seq.map((n) => n.fret));
+        $pr(".pr-tip").textContent = low < 5 ? "Low on the neck the frets are wide: it's fine to use fingers 1, 2 and 4 and to move your whole hand instead of stretching." : "Keep one finger per fret and leave your thumb behind the neck.";
+        prPaint();
+        prStatus("");
+      }
+
+      function prHz(midi) {
+        return 440 * Math.pow(2, (midi - 69) / 12);
+      }
+
+      function prDemo() {
+        if (pr.run && pr.run.type === "demo") return prStop("Stopped.");
+        prStop();
+        pr.marks = [];
+        const beat = 60 / prPrefs().bpm;
+        pr.run = { type: "demo" };
+        prSetRunning("pr-hear");
+        playSeqNotes(pr.ex.seq, beat);
+        pr.ex.seq.forEach((n, i) => pr.timers.push(setTimeout(() => { pr.pos = i; prPaint(); }, i * beat * 1000)));
+        pr.timers.push(setTimeout(() => prStop(""), pr.ex.seq.length * beat * 1000));
+        prStatus("Listen and follow the highlighted note.");
+      }
+
+      // Notes scheduled one by one through timers, so ⏹ Stop silences the rest.
+      function playSeqNotes(seq, beat) {
+        seq.forEach((n, i) => pr.timers.push(setTimeout(() => playToneSequence([prHz(n.midi)], Math.min(beat * 0.95, 1)), i * beat * 1000)));
+      }
+
+      const prClient = {
+        el: practiceView,
+        msg: (text) => { $pr(".pr-micmsg").textContent = text || ""; },
+        sync: () => {
+          const on = coach.listening && coach.client === prClient;
+          $pr(".pr-mic").textContent = on ? "⏹ Stop listening" : "🎤 Listen";
+          $pr(".pr-mic").classList.toggle("btn-primary", !on);
+          $pr(".pr-calib").disabled = !on;
+          if (!on) {
+            $pr(".coach-meter i").style.width = "0%";
+            $pr(".pr-heard").textContent = "–";
+            if (pr.run && pr.run.type !== "demo") prStop("Stopped listening.");
+          }
+        },
+        onLevel: (rms) => {
+          const db = 20 * Math.log10(Math.max(1e-5, rms));
+          const bar = $pr(".coach-meter i");
+          bar.style.width = Math.max(0, Math.min(100, ((db + 60) / 54) * 100)).toFixed(0) + "%";
+          bar.classList.toggle("hot", db > -8);
+        },
+        onTuner: (t) => {
+          if (pr.run) return;
+          $pr(".pr-heard").textContent = `${COACH_NOTE_NAMES[t.pc]} ${t.cents > 0 ? "+" : ""}${t.cents}¢`;
+        },
+        onNote: (o) => prOnNote(o)
+      };
+
+      async function prNeedMic() {
+        if (coach.listening && coach.client === prClient) return true;
+        await coachStart(null, prClient);
+        return coach.listening && coach.client === prClient;
+      }
+
+      async function prWait() {
+        if (pr.run && pr.run.type === "wait") return prStop("Stopped.");
+        prStop();
+        if (!(await prNeedMic())) return;
+        prStop();
+        pr.marks = [];
+        $pr(".pr-result").innerHTML = "";
+        pr.run = { type: "wait", wrong: 0, missed: {}, since: performance.now() };
+        pr.pos = 0;
+        prSetRunning("pr-wait");
+        prPaint();
+        prStatus("Play the highlighted note. I'll move on when I hear it.");
+      }
+
+      async function prTime() {
+        if (pr.run && pr.run.type === "time") return prStop("Stopped.");
+        prStop();
+        if (!(await prNeedMic())) return;
+        prStop();
+        pr.marks = [];
+        $pr(".pr-result").innerHTML = "";
+        const bpm = prPrefs().bpm;
+        const beat = 60 / bpm;
+        const n = pr.ex.seq.length;
+        const t0 = audioCtx.currentTime + 0.3 + 4 * beat; // first note, after 4 count-in clicks
+        pr.run = { type: "time", t0, beat, bpm, got: new Array(n).fill(null) };
+        prSetRunning("pr-time");
+        prStatus("Count-in… one note per click.");
+        for (let i = -4; i < n; i++) {
+          const when = t0 + i * beat;
+          // schedule each click shortly before it is due, so Stop silences the rest
+          pr.timers.push(setTimeout(() => {
+            coachClickAt(Math.max(when, audioCtx.currentTime), (i + 4) % 4 === 0);
+          }, Math.max(0, (when - audioCtx.currentTime - 0.1) * 1000)));
+          pr.timers.push(setTimeout(() => {
+            if (i < 0) return prStatus(`Count-in: ${i + 5}`);
+            pr.pos = i;
+            prStatus("Play!");
+            prPaint();
+          }, Math.max(0, (when - audioCtx.currentTime) * 1000)));
+        }
+        pr.timers.push(setTimeout(prFinishTime, (t0 + n * beat + coachLatSec() + 0.25 - audioCtx.currentTime) * 1000));
+      }
+
+      function prOnNote(o) {
+        if (coach.calib) {
+          coach.calib.hits.push(o.t);
+          $pr(".pr-heard").textContent = o.pc !== null ? COACH_NOTE_NAMES[o.pc] : "♪";
+          return;
+        }
+        if (o.pc === null) return;
+        const run = pr.run;
+        $pr(".pr-heard").textContent = COACH_NOTE_NAMES[o.pc];
+        if (!run || run.type === "demo") return;
+        if (run.type === "wait") {
+          if (o.weak || performance.now() - run.since < 120) return;
+          const n = pr.ex.seq[pr.pos];
+          if (o.pc === n.pc) {
+            pr.marks[pr.pos] = run.missed[pr.pos] ? "near" : "ok";
+            run.since = performance.now();
+            prStatus(`✓ ${n.name}`, "ok");
+            pr.pos++;
+            if (pr.pos >= pr.ex.seq.length) {
+              const clean = pr.marks.filter((m) => m === "ok").length;
+              const total = pr.ex.seq.length;
+              prStop();
+              prPaint();
+              prStatus(`Done: ${clean} of ${total} notes right first time.`, "ok");
+              $pr(".pr-result").innerHTML = `<div>${clean >= total * 0.9 ? "Now try <b>🥁 Play in time</b>." : "Go once more and watch the orange notes."}</div>`;
+              return;
+            }
+          } else {
+            run.missed[pr.pos] = true;
+            run.wrong++;
+            const want = n.name;
+            prStatus(`Heard ${COACH_NOTE_NAMES[o.pc]}, looking for ${want} (${PR_STR[n.string].name} string, fret ${n.fret}).`, "bad");
+          }
+          prPaint();
+          return;
+        }
+        // play in time: put the note on its click
+        const t = o.t - coachLatSec();
+        const i = Math.round((t - run.t0) / run.beat);
+        if (i < 0 || i >= pr.ex.seq.length) return;
+        const dev = (t - (run.t0 + i * run.beat)) * 1000;
+        const tol = coachTolMs(run.beat * 1000);
+        if (o.weak && Math.abs(dev) > tol) return;
+        const right = o.pc === pr.ex.seq[i].pc;
+        const had = run.got[i];
+        if (had && (had.right || !right)) return;
+        run.got[i] = { right, dev: o.soft ? null : dev, pc: o.pc };
+        const onTime = o.soft || Math.abs(dev) <= tol;
+        pr.marks[i] = right ? (onTime ? "ok" : "near") : "bad";
+        prStatus(!right ? `✗ ${COACH_NOTE_NAMES[o.pc]} instead of ${pr.ex.seq[i].name}` : onTime ? `✓ ${pr.ex.seq[i].name} on time` : `~ ${pr.ex.seq[i].name} ${Math.round(Math.abs(dev))} ms ${dev < 0 ? "early" : "late"}`, right && onTime ? "ok" : "bad");
+        prPaint();
+      }
+
+      function prFinishTime() {
+        const run = pr.run;
+        if (!run || run.type !== "time") return;
+        const seq = pr.ex.seq;
+        const tol = coachTolMs(run.beat * 1000);
+        let right = 0;
+        let onTime = 0;
+        const devs = [];
+        const trouble = {};
+        run.got.forEach((g, i) => {
+          if (!g) pr.marks[i] = "bad";
+          if (g && g.right) {
+            right++;
+            if (g.dev === null || Math.abs(g.dev) <= tol) onTime++;
+          } else trouble[seq[i].name] = (trouble[seq[i].name] || 0) + 1;
+          if (g && g.dev !== null) devs.push(g.dev);
+        });
+        prStop();
+        prPaint();
+        const heard = run.got.filter(Boolean).length;
+        if (!heard) {
+          prStatus("I didn't hear any notes. Check that the level meter moves when you play.", "bad");
+          return;
+        }
+        const clean = onTime / seq.length;
+        const mean = devs.length ? devs.reduce((a, b) => a + b, 0) / devs.length : 0;
+        const next = coachSuggestBpm(clean, run.bpm, 200);
+        const names = Object.keys(trouble).sort((a, b) => trouble[b] - trouble[a]).slice(0, 4);
+        prStatus(`${right} of ${seq.length} right notes, ${onTime} on time, at ${run.bpm} BPM.`, clean >= 0.92 ? "ok" : "");
+        $pr(".pr-result").innerHTML =
+          (Math.abs(mean) > tol / 2 ? `<div>On average you're ${Math.round(Math.abs(mean))} ms ${mean < 0 ? "early (rushing): sit back a little" : "late (dragging): push a little"}.</div>` : "") +
+          (names.length ? `<div>Practise: <b>${names.join(", ")}</b> (red on the tab).</div>` : "") +
+          (next !== run.bpm ? `<button type="button" class="btn btn-primary pr-setbpm" data-bpm="${next}">${next < run.bpm ? "Slow down to" : "Step up to"} ${next} BPM</button>` : "<div>Stay at this tempo until it's clean.</div>");
+      }
+
+      practiceView.addEventListener("click", (e) => {
+        const p = prPrefs();
+        const tab = e.target.closest("[data-prtab]");
+        if (tab) {
+          p.tab = tab.dataset.prtab;
+          saveStore();
+          prRender();
+          return;
+        }
+        const col = e.target.closest(".pt-col[data-i]");
+        if (col) {
+          if (pr.run) return;
+          pr.pos = Number(col.dataset.i);
+          prPaint();
+          playToneSequence([prHz(pr.ex.seq[pr.pos].midi)], 0.9);
+          return;
+        }
+        if (e.target.closest(".pr-hear")) return prDemo();
+        if (e.target.closest(".pr-wait")) return prWait();
+        if (e.target.closest(".pr-time")) return prTime();
+        if (e.target.closest(".pr-mic")) {
+          if (coach.listening && coach.client === prClient) coachStop();
+          else coachStart(null, prClient);
+          return;
+        }
+        if (e.target.closest(".pr-calib")) {
+          prStop();
+          coachCalibrate();
+          return;
+        }
+        const set = e.target.closest(".pr-setbpm");
+        const step = e.target.closest("[data-bpmstep]");
+        if (set || step) {
+          p.bpm = set ? Number(set.dataset.bpm) : p.bpm + Number(step.dataset.bpmstep);
+          saveStore();
+          prStop("");
+          $pr(".pr-bpm").textContent = prPrefs().bpm;
+          if (set) prStatus(`Tempo set to ${set.dataset.bpm} BPM.`);
+        }
+      });
+
+      practiceView.addEventListener("change", (e) => {
+        const p = prPrefs();
+        const t = e.target;
+        if (t.classList.contains("coach-dev")) {
+          coachPrefs().deviceId = t.value;
+          saveStore();
+          if (coach.listening && coach.client === prClient) coachStart(null, prClient);
+          return;
+        }
+        if (t.classList.contains("pr-root")) p.root = t.value;
+        else if (t.classList.contains("pr-scale")) p.scale = t.value;
+        else if (t.classList.contains("pr-triad")) p.triad = t.value;
+        else if (t.classList.contains("pr-inv")) p.inv = Number(t.value);
+        else if (t.classList.contains("pr-mode")) p.mode = t.value;
+        else if (t.classList.contains("pr-string")) p.onString = Number(t.value);
+        else if (t.classList.contains("pr-dir")) p.dir = t.value;
+        else return;
+        saveStore();
+        prRender();
+      });
+
+      $pr(".pr-root").innerHTML = PR_ROOTS.map((r) => `<option>${r}</option>`).join("");
+      $pr(".pr-scale").innerHTML = Object.keys(PR_SCALES).map((k) => `<option value="${k}">${PR_SCALES[k].name}</option>`).join("");
+      $pr(".pr-triad").innerHTML = Object.keys(PR_TRIADS).map((k) => `<option value="${k}">${PR_TRIADS[k].name}</option>`).join("") + '<option value="key">All triads in a key</option>';
+
+      /* ---- glossary content ---- */
+      const GLOSSARY = [
+        ["Parts of the bass", [
+          ["Body", "The large part you rest against yourself. It holds the pickups, bridge and controls."],
+          ["Neck", "The long part your fretting hand holds."],
+          ["Fretboard (fingerboard)", "The flat face of the neck where you press the strings."],
+          ["Fret", "A metal strip across the neck. \"Fret 3\" means press just behind the third strip from the headstock."],
+          ["Fretless", "A bass with no metal frets. Notes slide smoothly and your ear and fingers set the pitch."],
+          ["Inlays / position markers", "The dots on the neck, usually at frets 3, 5, 7, 9, 12 and 15. They help you find your place."],
+          ["Headstock", "The end of the neck, where the tuners are."],
+          ["Tuners (machine heads)", "The keys you turn to tighten or loosen a string."],
+          ["Nut", "The slotted bar at the top of the neck. An open string rings from the nut to the bridge."],
+          ["Bridge", "Where the strings are anchored on the body. Its saddles set string height and intonation."],
+          ["Saddle", "The small piece in the bridge that each string rests on."],
+          ["Pickup", "The magnet and coil under the strings that turns their vibration into an electric signal."],
+          ["Neck pickup / bridge pickup", "The pickup near the neck sounds round and warm; the one near the bridge sounds tight and biting."],
+          ["Truss rod", "An adjustable metal rod inside the neck that controls how much it bows."],
+          ["Jack", "The socket where you plug in the cable."],
+          ["Strap button", "The knobs where the strap attaches."],
+        ]],
+        ["Playing technique", [
+          ["Fingerstyle", "Plucking with your index and middle fingers. The standard way to start."],
+          ["Alternate plucking", "Switching index, middle, index, middle, so your tone and timing stay even."],
+          ["Raking", "Letting one plucking finger fall through to the next lower string without lifting it."],
+          ["Pick (plectrum)", "A small piece of plastic for striking the strings. Gives a sharper attack."],
+          ["Slap", "Striking a low string against the neck with the side of the thumb. A funk sound."],
+          ["Pop", "Hooking a high string and letting it snap back. Slap's partner."],
+          ["Muting", "Keeping unwanted strings quiet: you mute them with either hand. A large part of sounding clean."],
+          ["Palm mute", "Resting the side of your plucking hand on the strings near the bridge for a short, thumpy note."],
+          ["Ghost note (dead note)", "A muted, pitchless click played for rhythm. Written as x in tab."],
+          ["Hammer-on", "Sounding a higher note by bringing a fretting finger down hard, without plucking again."],
+          ["Pull-off", "The reverse: lifting a finger so that a lower note sounds, without plucking again."],
+          ["Slide", "Moving a pressed finger along the string so the pitch glides."],
+          ["Bend", "Pushing a string sideways to raise its pitch."],
+          ["Vibrato", "A small, repeated wobble in pitch that makes a long note sing."],
+          ["Legato", "Playing smoothly, with notes joined and no gaps."],
+          ["Staccato", "Playing short, separated notes."],
+          ["Harmonic", "A bell-like tone from touching a string lightly at a point such as fret 12, 7 or 5."],
+          ["Double stop", "Two notes played together."],
+          ["Position", "Where your fretting hand sits, named by the fret under the first finger."],
+          ["One finger per fret", "Fingers 1 to 4 each cover one fret. Low on the neck many players use 1, 2 and 4 instead."],
+          ["Fingering numbers", "1 = index, 2 = middle, 3 = ring, 4 = little finger, 0 = open string."],
+          ["Open string", "A string played without pressing any fret."],
+          ["Shift", "Moving your whole fretting hand to a new position."],
+        ]],
+        ["Reading tabs and charts", [
+          ["Tab (tablature)", "Four lines for the four strings, G at the top and E at the bottom. A number says which fret to press."],
+          ["Chord chart", "The chords of a song laid out in order, usually without the exact notes. You decide what to play under them."],
+          ["Lead sheet", "A chart laid out in bars, with section names and repeat signs."],
+          ["Bar line", "The upright line that separates one bar from the next."],
+          ["Repeat sign", "Dots beside a double bar line: play the part between them again."],
+          ["% (simile)", "Play the same as the bar before."],
+          ["N.C. (no chord)", "The band plays no chord here."],
+          ["Slash chord (e.g. C/E)", "The chord before the slash with the note after it in the bass. You play the E."],
+          ["Count-in", "Clicks or counting that set the tempo before the music starts."],
+          ["Intro / verse / chorus", "The opening, the part that tells the story, and the part that repeats as the hook."],
+          ["Pre-chorus", "A short build between verse and chorus."],
+          ["Bridge (section)", "A contrasting part, usually late in the song. Not the same thing as the bridge on the instrument."],
+          ["Outro", "The ending."],
+          ["Turnaround", "The last bar or two of a section that leads you back to its start."],
+          ["Coda", "A separate ending section you jump to."],
+          ["D.C. / D.S.", "Go back to the start (D.C.) or to the sign (D.S.)."],
+        ]],
+        ["Rhythm and time", [
+          ["Beat", "The steady pulse you tap your foot to."],
+          ["Tempo / BPM", "How fast the beat goes, in beats per minute."],
+          ["Bar (measure)", "A group of beats. Most songs have four."],
+          ["Time signature", "The fraction-like sign. 4/4 is four beats in a bar; 3/4 is a waltz."],
+          ["Downbeat", "The first beat of a bar."],
+          ["Offbeat (upbeat)", "The \"and\" between two beats."],
+          ["Backbeat", "The accent on beats 2 and 4, usually the snare drum."],
+          ["Whole / half / quarter note", "A note lasting four, two or one beat in 4/4."],
+          ["Eighth notes", "Two per beat: \"1 and 2 and\"."],
+          ["Sixteenth notes", "Four per beat: \"1 e and a\"."],
+          ["Triplet", "Three even notes in the space of one beat."],
+          ["Rest", "A written silence. Count it as carefully as a note."],
+          ["Syncopation", "Accenting between the beats instead of on them."],
+          ["Swing / shuffle", "Eighth notes played long then short, giving a lilt."],
+          ["Groove", "The repeating rhythmic feel that makes people move. The bass player's main job."],
+          ["Pocket", "Locked tightly with the drummer. \"In the pocket\" is high praise."],
+          ["Rushing / dragging", "Drifting ahead of the beat, or behind it."],
+          ["Metronome / click", "A device that ticks the beat so you can practise in time."],
+        ]],
+        ["Notes and scales", [
+          ["Semitone (half step)", "The distance of one fret."],
+          ["Tone (whole step)", "The distance of two frets."],
+          ["Sharp ♯ / flat ♭ / natural ♮", "One semitone up, one semitone down, or neither."],
+          ["Enharmonic", "Two names for one sound, such as A♯ and B♭."],
+          ["Octave", "The same note name, higher or lower. On bass: two strings up and two frets along."],
+          ["Interval", "The distance between two notes."],
+          ["Root (R)", "The note a chord or scale is named after. Your safest note."],
+          ["3rd", "The note that makes a chord major (4 frets above the root) or minor (3 frets)."],
+          ["5th", "Seven frets above the root: one string higher, two frets along. Solid under almost any chord."],
+          ["7th", "A step or half step below the octave; adds colour."],
+          ["Scale", "A set of notes in order from one root to its octave."],
+          ["Scale degree", "A note's number in the scale: 1, 2, 3 and so on."],
+          ["Key", "The home note and scale a song is built around."],
+          ["Major / minor", "The two basic moods: usually heard as bright and dark."],
+          ["Pentatonic", "A five-note scale."],
+          ["Blue note", "The flattened 5th added to the minor pentatonic scale."],
+          ["Chromatic", "Moving fret by fret, including notes outside the key."],
+          ["Mode", "A scale made by starting a parent scale on another of its notes, such as Dorian or Mixolydian."],
+          ["Circle of fifths", "A wheel of keys a fifth apart, showing which keys and chords are closely related."],
+          ["Concert pitch", "The real sounding pitch, with A at 440 Hz and no capo or transposing."],
+          ["Standard tuning", "From low to high: E, A, D, G."],
+          ["Drop D", "The low E tuned down to D."],
+        ]],
+        ["Chords and harmony", [
+          ["Chord", "Three or more notes heard together."],
+          ["Triad", "A three-note chord: root, 3rd and 5th."],
+          ["Arpeggio", "The notes of a chord played one at a time. The usual way a bass plays a chord."],
+          ["Inversion", "A chord with its 3rd or 5th as the lowest note instead of the root."],
+          ["Diminished", "Root, minor 3rd and flattened 5th."],
+          ["Augmented", "Root, major 3rd and raised 5th."],
+          ["Sus chord", "The 3rd is replaced by the 2nd or 4th, so it is neither major nor minor."],
+          ["7th chord", "A triad plus a 7th: G7, Cmaj7, Am7."],
+          ["Chord progression", "The order of chords in a song."],
+          ["Roman numerals", "Chords named by their place in the key: I, IV, V are major; ii, iii, vi are minor."],
+          ["Transpose", "Move a whole song to another key."],
+          ["Capo", "A clamp a guitarist puts on the neck to raise the pitch. You play that many frets higher than their chord shapes."],
+          ["Bass line", "The part you play: the melody at the bottom of the music."],
+          ["Root-fifth", "A simple line alternating the root and the 5th."],
+          ["Walking bass", "A steady quarter-note line that walks through chord and passing notes. Common in jazz and blues."],
+          ["Passing note", "A note outside the chord used to connect two chord notes."],
+          ["Approach note (lead-in)", "A note one or two frets from the next chord's root, played just before the change."],
+          ["Pedal tone", "Holding one bass note while the chords change above it."],
+        ]],
+        ["Gear and sound", [
+          ["4-string / 5-string", "A five-string usually adds a low B."],
+          ["Passive / active", "A passive bass needs no battery. An active one has a built-in preamp and more tone control."],
+          ["Amp head / cabinet / combo", "The amplifier, the speaker box, or both in one unit."],
+          ["Preamp", "The first stage that boosts and shapes the signal."],
+          ["DI box", "Turns your signal into one the mixing desk can take over a long cable."],
+          ["Audio interface", "A box that connects an instrument to a tablet or computer."],
+          ["Gain", "How strongly the signal goes into the amp. Too much distorts."],
+          ["EQ (bass, mids, treble)", "Tone controls for low, middle and high frequencies. Mids help you be heard in a band."],
+          ["Compressor", "Evens out loud and soft notes."],
+          ["Overdrive / distortion", "A gritty, saturated sound."],
+          ["DI / line out", "An output for sending your sound to the desk or an interface."],
+          ["Flatwound / roundwound", "Smooth strings with a mellow thud, or ridged strings with a brighter tone."],
+          ["Action", "How high the strings sit above the frets."],
+          ["Intonation", "Whether notes stay in tune all the way up the neck."],
+          ["Fret buzz", "A rattle from a string touching a fret, often from weak pressing or very low action."],
+          ["Tuner / cents", "A device that shows pitch. A cent is one hundredth of a semitone."],
+        ]],
+        ["Band and stage talk", [
+          ["Setlist", "The songs for a show, in order."],
+          ["Soundcheck", "Setting levels before the show."],
+          ["Monitor", "A speaker or earpiece that lets you hear yourself on stage."],
+          ["Front of house (FOH)", "The sound the audience hears, and the desk that mixes it."],
+          ["\"From the top\"", "Start from the beginning."],
+          ["\"Lay out\"", "Stop playing for a while."],
+          ["Vamp", "Repeat a short part until a cue."],
+          ["Break / stop", "The band cuts out together for a moment."],
+          ["Fill", "A short flourish that joins two parts. Land it on the next downbeat."],
+          ["Riff", "A short, memorable repeated phrase."],
+          ["Cover", "Another artist's song."],
+          ["Rhythm section", "Bass and drums, often with keys or rhythm guitar."],
+        ]],
+      ];
+
+      /* ----------------------------------------------------------------------
+         7v. VIEWS: SONGS / PRACTICE / GLOSSARY
+         ---------------------------------------------------------------------- */
+      const glossaryView = document.getElementById("glossaryView");
+      const glList = document.getElementById("glList");
+      const glSearch = document.getElementById("glSearch");
+      let glCat = "";
+      const GL_ALL = GLOSSARY.flatMap(([cat, terms]) => terms.map(([term, text]) => ({ cat, term, text })));
+
+      function glRender() {
+        const q = glSearch.value.trim().toLowerCase();
+        // matches in the term's name come first, then matches in the explanation
+        const hits = GL_ALL.filter((t) => (!glCat || t.cat === glCat) && (!q || `${t.term} ${t.text}`.toLowerCase().includes(q)));
+        if (q) hits.sort((a, b) => Number(!a.term.toLowerCase().includes(q)) - Number(!b.term.toLowerCase().includes(q)));
+        let html = "";
+        let last = "";
+        hits.forEach((t) => {
+          if (!q && t.cat !== last) {
+            html += `<h3 class="gl-cat">${t.cat}</h3>`;
+            last = t.cat;
+          }
+          html += `<div class="gl-term"><dt>${t.term}</dt><dd>${t.text}</dd></div>`;
+        });
+        glList.innerHTML = html || '<p class="gl-none">No term matches that. Try a shorter word.</p>';
+        document.getElementById("glCount").textContent = `${hits.length} of ${GL_ALL.length} terms`;
+        document.querySelectorAll("#glCats .btn").forEach((b) => b.classList.toggle("btn-primary", b.dataset.cat === glCat));
+      }
+
+      document.getElementById("glCats").innerHTML = ['<button type="button" class="btn" data-cat="">All</button>']
+        .concat(GLOSSARY.map(([cat]) => `<button type="button" class="btn" data-cat="${cat}">${cat}</button>`))
+        .join("");
+      document.getElementById("glCats").addEventListener("click", (e) => {
+        const b = e.target.closest("[data-cat]");
+        if (!b) return;
+        glCat = b.dataset.cat;
+        glRender();
+      });
+      glSearch.addEventListener("input", glRender);
+
+      let currentView = "songs";
+      function setView(view) {
+        if (view !== "practice" && view !== "glossary") view = "songs";
+        if (view === currentView) return;
+        // nothing keeps playing or listening behind another page
+        if (prog.running) stopProgression();
+        prStop();
+        if (coach.listening) coachStop(true);
+        currentView = view;
+        bodyEl.dataset.view = view;
+        practiceView.hidden = view !== "practice";
+        glossaryView.hidden = view !== "glossary";
+        document.querySelectorAll(".view-tab").forEach((b) => b.classList.toggle("btn-primary", b.dataset.view === view));
+        if (view === "practice") prRender();
+        if (view === "glossary") glRender();
+        try {
+          history.replaceState(null, "", view === "songs" ? location.pathname + location.search : "#" + view);
+        } catch (err) {
+          /* opened as a plain file */
+        }
+        window.scrollTo(0, 0);
+      }
+      document.getElementById("viewTabs").addEventListener("click", (e) => {
+        const b = e.target.closest(".view-tab");
+        if (b) setView(b.dataset.view);
+      });
+      // picking a song or the neck map in the side menu brings the song page back first
+      sidebarDrawer.addEventListener("click", (e) => {
+        if (e.target.closest(".nav-item-btn, #jumpNeckBtn, #showAllTopBtn")) setView("songs");
+      }, true);
+      window.addEventListener("hashchange", () => setView(location.hash.slice(1)));
+
+      /* ----------------------------------------------------------------------
          7z. HOW TO USE (HELP) PANEL
          ---------------------------------------------------------------------- */
       const HELP_SEEN_KEY = "bassGigGuideHelpSeen";
@@ -9135,6 +10039,7 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
       renderSidebarAndCards();
       selectSong(visibleSongs()[0].id, false);
       autoUpdateSongs();
+      setView(location.hash.slice(1));
     })();
   </script>
 </body>
