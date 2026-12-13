@@ -1361,6 +1361,10 @@
       min-height: 38px;
     }
 
+    .cd.pg-ghost { background: transparent; border: 3px dashed var(--accent-amber); color: var(--accent-amber); opacity: 0.8; box-sizing: border-box; animation: ghost-pulse 1s ease-in-out infinite; }
+    .ns-note.ghost { background: transparent; border: 3px dashed var(--accent-amber); box-shadow: 0 0 12px var(--accent-amber); animation: ghost-pulse 1s ease-in-out infinite; }
+    @keyframes ghost-pulse { 50% { opacity: 0.45; } }
+
     .prog-loop input {
       width: 18px;
       height: 18px;
@@ -2515,7 +2519,7 @@
         </svg>
         <span class="btn-label-desktop" id="setlistCountLabel">Setlist</span>
       </button>
-      <h1 class="brand-title">Bass Gig Guide <span class="brand-sub">• Concert Pitch <span id="appVersion" class="app-version">v3.1</span></span></h1>
+      <h1 class="brand-title">Bass Gig Guide <span class="brand-sub">• Concert Pitch <span id="appVersion" class="app-version">v3.2</span></span></h1>
     </div>
 
     <div class="header-controls">
@@ -2831,6 +2835,7 @@
 
       <details class="help-sec">
         <summary>🎼 Practice and 📖 Glossary</summary>
+        <p>In a song's progression player, tick <b>4-beat get-ready</b> next to <b>Loop</b> to get 4 clicks between passes, with the first note shown as a dashed ghost.</p>
         <p><b>A−</b> / <b>A+</b> next to the tabs make the text smaller or bigger. Turn the tablet sideways and the whole practice page fits on one screen.</p>
         <p>The tabs at the top switch between <b>🎵 Songs</b>, <b>🎼 Practice</b> (scales and triads, with tab, note names and a neck map) and <b>📖 Glossary</b> (bass words explained, with search).</p>
         <p>On the practice page <b>👂 Wait for me</b> moves on when the coach hears the right note, and <b>🥁 Play in time</b> scores notes and timing against a click. The coach matches note names, so the right note in another octave also counts.</p>
@@ -3164,7 +3169,7 @@ E|-----------------|-1---1---1---1---|`
          3b. SAVED DATA (setlist order, notes, tempos, edited chords) + SETLIST HELPERS
          ---------------------------------------------------------------------- */
       const STORE_KEY = "bassGigGuideData";
-      const store = { order: [], hidden: [], notes: {}, bpm: {}, edits: {}, sync: {}, awake: false, ytMute: false, ytHide: false, countIn: 8, forms: {}, progView: "neck", slideMode: "scroll", startSpot: {}, transpose: {}, barFixes: {}, chordView: "rows", coach: { lat: null, grid: 2, deviceId: "" } };
+      const store = { order: [], hidden: [], notes: {}, bpm: {}, edits: {}, sync: {}, awake: false, loopRest: false, ytMute: false, ytHide: false, countIn: 8, forms: {}, progView: "neck", slideMode: "scroll", startSpot: {}, transpose: {}, barFixes: {}, chordView: "rows", coach: { lat: null, grid: 2, deviceId: "" } };
       const fixCache = new WeakMap();
       let fixRev = 0;
       let storageWarned = false;
@@ -3191,6 +3196,7 @@ E|-----------------|-1---1---1---1---|`
         if (data.practice && typeof data.practice === "object" && !Array.isArray(data.practice)) store.practice = data.practice;
         if (TEXT_SIZES_OK.includes(data.textSize)) store.textSize = data.textSize;
         if (typeof data.awake === "boolean") store.awake = data.awake;
+        if (typeof data.loopRest === "boolean") store.loopRest = data.loopRest;
         if (typeof data.ytMute === "boolean") store.ytMute = data.ytMute;
         if (typeof data.ytHide === "boolean") store.ytHide = data.ytHide;
         if ([2, 4, 8, 12].includes(Number(data.countIn))) store.countIn = Number(data.countIn);
@@ -4325,6 +4331,7 @@ E|-----------------|-1---1---1---1---|`
                 <button type="button" class="btn prog-metro" title="Metronome on / off">🥁</button>
                 <input type="range" class="prog-metro-vol" min="0" max="100" step="5" value="60" aria-label="Metronome volume" title="Metronome volume">
                 <label class="prog-loop"><input type="checkbox" class="prog-loop-cb" checked> Loop</label>
+                <label class="prog-loop" title="Count 4 beats before the loop starts again, with the first note shown as a ghost"><input type="checkbox" class="prog-looprest-cb"> 4-beat get-ready</label>
               </div>
               <div class="prog-transport">
                 <span class="prog-bpm-ctl">
@@ -4860,6 +4867,7 @@ E|-----------------|-1---1---1---1---|`
             b.classList.toggle("btn-primary", Math.round(orig * Number(b.dataset.speed)) === bpm)
           );
           panel.querySelector(".prog-loop-cb").checked = prog.loop;
+          panel.querySelector(".prog-looprest-cb").checked = store.loopRest;
           panel.querySelector(".prog-countin").value = String(store.countIn);
         });
       }
@@ -4953,12 +4961,16 @@ E|-----------------|-1---1---1---1---|`
       });
       const nowEv = nowIdx >= 0 ? tl.events[nowIdx] : null;
       let nextEv = tl.events[nowIdx + 1] || null;
+      panel.querySelectorAll(".ns-note.ghost").forEach((el) => el.classList.remove("ghost"));
       // While sitting out, NEXT is the first note you actually play.
       if (nowEv && nowEv.rest) nextEv = tl.events.slice(nowIdx + 1).find((ev) => !ev.rest) || null;
       let beatsUntil = nextEv ? nextEv.beat - b : 0;
-      if (!nextEv && wrap) {
-        nextEv = tl.events.find((ev) => !ev.rest) || tl.events[0];
-        beatsUntil = tl.totalBeats - b + nextEv.beat;
+      const passEnd = (!prog.track && prog.endBeat) || tl.totalBeats;
+      if (wrap && (!nextEv || nextEv.beat >= passEnd)) {
+        const first = prog.track ? tl.events.find((ev) => !ev.rest) : loopStartEv(tl);
+        nextEv = first || tl.events[0];
+        const from = prog.track ? 0 : prog.startBeat;
+        beatsUntil = passEnd - b + Math.max(0, nextEv.beat - from) + (!prog.track && store.loopRest ? BEATS_PER_BAR : 0);
       }
       const key = nowIdx + ":" + (nextEv ? tl.events.indexOf(nextEv) : -1);
       const changed = key !== prog.lastKey;
@@ -4987,12 +4999,45 @@ E|-----------------|-1---1---1---1---|`
       }
       }
 
+      // The note the loop starts on.
+      function loopStartEv(tl) {
+        let held = null;
+        tl.events.forEach((ev) => { if (ev.beat <= prog.startBeat) held = ev; });
+        if (held && !held.rest && held.beat + held.len > prog.startBeat) return held;
+        return tl.events.find((ev) => ev.beat >= prog.startBeat && !ev.rest) || tl.events.find((ev) => !ev.rest) || null;
+      }
+
+      // Faded "this is where you start" note on the neck and in the slide view; null clears it.
+      function showGhost(panel, ev) {
+        panel.querySelectorAll(".ns-note.ghost").forEach((el) => el.classList.remove("ghost"));
+        if (!ev) return;
+        setNeckMarkers(panel, null, null);
+        const cell = panel.querySelector(`.prog-neck td[data-s="${ev.pos.string}"][data-f="${ev.pos.fret}"]`);
+        if (cell) {
+          cell.innerHTML = `<span class="cd pg-ghost">${ev.noteName}</span>`;
+          const wrap = panel.querySelector(".prog-neck");
+          if (cell.offsetLeft < wrap.scrollLeft + 50 || cell.offsetLeft + cell.offsetWidth > wrap.scrollLeft + wrap.clientWidth - 50) {
+            wrap.scrollTo({ left: Math.max(0, cell.offsetLeft - wrap.clientWidth / 2), behavior: "smooth" });
+          }
+        }
+        const note = panel.querySelector(`.ns-note[data-i="${prog.timeline.events.indexOf(ev)}"]`);
+        if (note) note.classList.add("ghost");
+        panel.querySelector(".pn-chord").textContent = "READY";
+        panel.querySelector(".pn-pos").textContent = " ";
+        panel.querySelector(".pn-len").textContent = "–";
+        panel.querySelector(".pn-len-sub").textContent = "get ready";
+        panel.querySelector(".px-chord").textContent = ev.chord;
+        panel.querySelector(".px-len").textContent = ev.len;
+        panel.querySelector(".px-pos").textContent = posText(ev);
+      }
+
       function progTick() {
         if (!prog.running) return;
         const tl = prog.timeline;
         if (prog.beat >= (prog.endBeat || tl.totalBeats)) {
           if (prog.loop) {
             prog.beat = prog.startBeat;
+            if (store.loopRest) prog.ready = BEATS_PER_BAR;
           } else {
             stopProgression("Finished");
             return;
@@ -5002,6 +5047,24 @@ E|-----------------|-1---1---1---1---|`
         const panel = getProgPanel(prog.songId);
         const beatMs = progBeatMs();
 
+        if (prog.ready > 0) {
+          // get-ready bar between two passes of the loop: clicks only, nothing is scored
+          const left = prog.ready--;
+          const startBar = Math.floor(prog.startBeat / BEATS_PER_BAR);
+          setBeatDots(panel, BEATS_PER_BAR - left);
+          panel._tl = tl;
+          slideAnchor(panel, prog.startBeat - left, beatMs, true);
+          showGhost(panel, loopStartEv(tl));
+          panel.querySelector(".pg-status").textContent = `Get ready… ${left}  →  bar ${startBar + 1}`;
+          panel.querySelectorAll(".prog-bar").forEach((el) => el.classList.toggle("active", Number(el.dataset.bar) === startBar));
+          coachBeat(-left);
+          if (prog.metroOn && prog.metroVol > 0) playClick(left === BEATS_PER_BAR);
+          prog.lastKey = "";
+          prog.nextAt += beatMs;
+          prog.timer = setTimeout(progTick, Math.max(0, prog.nextAt - performance.now()));
+          return;
+        }
+
         if (b < 0) {
           // Count-in
           setBeatDots(panel, (b + store.countIn) % BEATS_PER_BAR);
@@ -5009,6 +5072,7 @@ E|-----------------|-1---1---1---1---|`
           const startBar = Math.floor(prog.startBeat / BEATS_PER_BAR);
           panel.querySelector(".pg-status").textContent = `Count-in… ${-b}  →  bar ${startBar + 1}`;
           panel.querySelectorAll(".prog-bar").forEach((el) => el.classList.toggle("active", Number(el.dataset.bar) === startBar));
+          if (store.loopRest) showGhost(panel, loopStartEv(tl));
           coachBeat(b);
           if (prog.metroOn && prog.metroVol > 0) playClick((b + store.countIn) % BEATS_PER_BAR === 0);
           prog.lastKey = "";
@@ -5100,6 +5164,7 @@ E|-----------------|-1---1---1---1---|`
         prog.startBeat = bar * BEATS_PER_BAR;
         prog.endBeat = 0;
         prog.running = true;
+        prog.ready = 0;
         prog.beat = -store.countIn;
         prog.lastKey = "";
         prog.nextAt = performance.now();
@@ -5412,6 +5477,11 @@ E|-----------------|-1---1---1---1---|`
       songsContainer.addEventListener("change", (e) => {
         if (e.target.classList.contains("prog-loop-cb")) {
           prog.loop = e.target.checked;
+          syncProgControls();
+        }
+        if (e.target.classList.contains("prog-looprest-cb")) {
+          store.loopRest = e.target.checked;
+          saveStore();
           syncProgControls();
         }
       });
