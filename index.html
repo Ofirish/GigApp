@@ -2426,6 +2426,8 @@
     body[data-view="practice"] #demoBanner, body[data-view="glossary"] #demoBanner,
     body[data-view="practice"] #songsContainer, body[data-view="glossary"] #songsContainer,
     body[data-view="practice"] .bottom-stage-bar, body[data-view="glossary"] .bottom-stage-bar { display: none !important; }
+    .pr-manage:not([hidden]) { display: flex; flex-wrap: wrap; gap: 6px; align-items: flex-end; }
+    .pr-add { scroll-margin-top: 80px; }
     .pr-paste { width: 100%; box-sizing: border-box; font: 0.85rem ui-monospace, Menlo, Consolas, monospace; background: var(--bg-tab); color: var(--text-primary); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 8px; }
     #practiceView.pr-empty > .pr-tab, #practiceView.pr-empty > .pr-neckbox, #practiceView.pr-empty > .pr-side { display: none; }
     .pr-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
@@ -2543,7 +2545,7 @@
         </svg>
         <span class="btn-label-desktop" id="setlistCountLabel">Setlist</span>
       </button>
-      <h1 class="brand-title">Bass Gig Guide <span class="brand-sub">• Concert Pitch <span id="appVersion" class="app-version">v3.12</span></span></h1>
+      <h1 class="brand-title">Bass Gig Guide <span class="brand-sub">• Concert Pitch <span id="appVersion" class="app-version">v3.13</span></span></h1>
     </div>
 
     <div class="header-controls">
@@ -2637,6 +2639,7 @@
           <label data-only="key">Key type <select class="pr-mode"><option value="major">Major key</option><option value="minor">Minor key</option></select></label>
           <label data-only="mine">Exercise <select class="pr-mine"></select></label>
           <label data-only="mine">Bars <select class="pr-bars"></select></label>
+          <span class="pr-manage" data-only="mine"><button type="button" class="btn pr-editbtn">✏️ Edit</button><button type="button" class="btn pr-delbtn">🗑 Delete</button><button type="button" class="btn pr-backupbtn" title="Save your exercises and other changes to a file">⬇ Download backup</button></span>
           <label data-only="string">Shape starts on <select class="pr-string"><option value="0">E string</option><option value="1">A string</option></select></label>
           <label data-only="gen">Direction <select class="pr-dir"><option value="updown">Up and down</option><option value="up">Up</option><option value="down">Down</option></select></label>
         </div>
@@ -2647,7 +2650,7 @@
           <textarea class="pr-paste" rows="6" spellcheck="false" placeholder="TITLE: My exercise&#10;Bar 1: E5(1) E7(3) A4(1) A5(2)"></textarea>
           <div class="pr-controls">
             <button type="button" class="btn btn-primary pr-addbtn">Add</button>
-            <button type="button" class="btn pr-delbtn">🗑 Delete this exercise</button>
+            <button type="button" class="btn pr-canceledit" hidden>Cancel</button>
           </div>
           <div class="pr-addmsg" aria-live="polite"></div>
         </details>
@@ -7081,15 +7084,16 @@ E|-----------------|-1---1---1---1---|`
           showToast("Select the text and copy it.");
         }
       });
-      document.getElementById("backupDownload").addEventListener("click", () => {
-        const blob = new Blob([backupText.value], { type: "application/json" });
+      function downloadBackup(text) {
+        const blob = new Blob([text], { type: "application/json" });
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
         a.download = "bass-gig-guide-backup.json";
         document.body.appendChild(a);
         a.click();
         a.remove();
-      });
+      }
+      document.getElementById("backupDownload").addEventListener("click", () => downloadBackup(backupText.value));
       document.getElementById("backupRestore").addEventListener("click", () => {
         try {
           const data = JSON.parse(backupText.value);
@@ -9932,6 +9936,17 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
         b.classList.add("on");
       }
 
+      // The add box doubles as the editor: index of the exercise in it, or null when adding.
+      let prEditing = null;
+      function prEditMode(index) {
+        prEditing = index;
+        $pr(".pr-addbtn").textContent = index === null ? "Add" : "💾 Save changes";
+        $pr(".pr-canceledit").hidden = index === null;
+        $pr(".pr-add summary").textContent = index === null ? "➕ Add an exercise from a video" : "✏️ Edit this exercise";
+        $pr(".pr-addmsg").textContent = "";
+        if (index === null) $pr(".pr-paste").value = "";
+      }
+
       function prRender() {
         const p = prPrefs();
         prStop();
@@ -9966,7 +9981,12 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
         $pr(".pr-mine").value = String(p.mine);
         $pr(".pr-bars").innerHTML = '<option value="0">All bars</option>' + (parsed ? parsed.bars.map((b, i) => `<option value="${i + 1}">Bar ${i + 1}</option>`).join("") : "");
         $pr(".pr-bars").value = String(p.bars);
-        $pr(".pr-delbtn").disabled = !list.length;
+        $pr(".pr-delbtn").disabled = $pr(".pr-editbtn").disabled = !list.length;
+        // leaving the exercise drops an unsaved edit
+        if (prEditing !== null && (p.tab !== "mine" || prEditing !== p.mine)) {
+          prEditMode(null);
+          $pr(".pr-add").open = false;
+        }
         if (empty) {
           $pr(".pr-add").open = true;
           $pr(".pr-tab").innerHTML = "";
@@ -10215,21 +10235,50 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
             return;
           }
           store.exercises = store.exercises || [];
-          const name = found.name || `Exercise ${store.exercises.length + 1}`;
-          store.exercises.push({ name, text: box.value.slice(0, 12000) });
-          p.mine = store.exercises.length - 1;
-          p.bars = 1;
+          const old = prEditing === null ? null : store.exercises[prEditing];
+          const name = found.name || (old ? old.name : `Exercise ${store.exercises.length + 1}`);
+          const entry = { name, text: box.value.slice(0, 12000) };
+          if (old) {
+            store.exercises[prEditing] = entry;
+            p.mine = prEditing;
+          } else {
+            store.exercises.push(entry);
+            p.mine = store.exercises.length - 1;
+            p.bars = 1;
+          }
           saveStore();
-          box.value = "";
+          prEditMode(null);
           $pr(".pr-add").open = false;
           prRender();
-          prStatus(`Added: ${found.bars.length} bars, ${found.bars.reduce((a, b) => a + b.length, found.pickup.length)} notes.`, "ok");
-          $pr(".pr-addmsg").textContent = "";
+          prStatus(`${old ? "Saved" : "Added"}: ${found.bars.length} bars, ${found.bars.reduce((a, b) => a + b.length, found.pickup.length)} notes.`, "ok");
+          return;
+        }
+        if (e.target.closest(".pr-editbtn")) {
+          const x = (store.exercises || [])[p.mine];
+          if (!x) return;
+          prStop("");
+          prEditMode(p.mine);
+          const box = $pr(".pr-paste");
+          box.value = x.text;
+          $pr(".pr-add").open = true;
+          box.rows = 12;
+          $pr(".pr-add").scrollIntoView({ block: "start", behavior: "smooth" });
+          return;
+        }
+        if (e.target.closest(".pr-canceledit")) {
+          prEditMode(null);
+          $pr(".pr-add").open = false;
+          return;
+        }
+        if (e.target.closest(".pr-backupbtn")) {
+          downloadBackup(JSON.stringify(Object.assign({ app: "bass-gig-guide", version: 1 }, store), null, 1));
+          showToast("Backup file downloaded. Restore it in ☰ Setlist → Edit setlist order.");
           return;
         }
         if (e.target.closest(".pr-delbtn")) {
           const x = (store.exercises || [])[p.mine];
           if (!x || !window.confirm(`Delete "${x.name}" from this device?`)) return;
+          prEditMode(null);
           store.exercises.splice(p.mine, 1);
           p.mine = 0;
           saveStore();
