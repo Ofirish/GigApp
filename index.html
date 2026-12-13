@@ -2545,7 +2545,7 @@
         </svg>
         <span class="btn-label-desktop" id="setlistCountLabel">Setlist</span>
       </button>
-      <h1 class="brand-title">Bass Gig Guide <span class="brand-sub">• Concert Pitch <span id="appVersion" class="app-version">v3.13</span></span></h1>
+      <h1 class="brand-title">Bass Gig Guide <span class="brand-sub">• Concert Pitch <span id="appVersion" class="app-version">v3.14</span></span></h1>
     </div>
 
     <div class="header-controls">
@@ -2639,6 +2639,7 @@
           <label data-only="key">Key type <select class="pr-mode"><option value="major">Major key</option><option value="minor">Minor key</option></select></label>
           <label data-only="mine">Exercise <select class="pr-mine"></select></label>
           <label data-only="mine">Bars <select class="pr-bars"></select></label>
+          <label data-only="mine">Pace <select class="pr-pace"><option value="slow">Slow: one note per click</option><option value="written">As written: four 16ths per click</option></select></label>
           <span class="pr-manage" data-only="mine"><button type="button" class="btn pr-editbtn">✏️ Edit</button><button type="button" class="btn pr-delbtn">🗑 Delete</button><button type="button" class="btn pr-backupbtn" title="Save your exercises and other changes to a file">⬇ Download backup</button></span>
           <label data-only="string">Shape starts on <select class="pr-string"><option value="0">E string</option><option value="1">A string</option></select></label>
           <label data-only="gen">Direction <select class="pr-dir"><option value="updown">Up and down</option><option value="up">Up</option><option value="down">Down</option></select></label>
@@ -9794,6 +9795,7 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
         const list = store.exercises || [];
         if (!(Number.isInteger(p.mine) && p.mine >= 0 && p.mine < list.length)) p.mine = 0;
         if (!(Number.isInteger(p.bars) && p.bars >= 0)) p.bars = 1;
+        if (p.pace !== "written") p.pace = "slow";
         if (!PR_ROOTS.includes(p.root)) p.root = "G";
         if (p.onString !== 1) p.onString = 0;
         if (!PR_SCALES[p.scale]) p.scale = "major";
@@ -9801,7 +9803,7 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
         if (![0, 1, 2].includes(p.inv)) p.inv = 0;
         if (p.mode !== "minor") p.mode = "major";
         if (!["up", "down", "updown"].includes(p.dir)) p.dir = "updown";
-        p.bpm = Math.max(30, Math.min(200, Math.round(Number(p.bpm)) || 60));
+        p.bpm = Math.max(20, Math.min(200, Math.round(Number(p.bpm)) || 60));
         store.practice = p;
         return p;
       }
@@ -9960,6 +9962,11 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
         else if (empty) pr.ex = { title: "No exercises yet", about: "Open ➕ Add an exercise below and paste one in.", seq: [], shape: [] };
         else {
           const seq = prTimeBars(parsed, p.bars);
+          // slow practice: a 16th gets a whole click, so every longer note stretches with it
+          if (p.pace === "slow") seq.forEach((n) => {
+            n.at *= 4;
+            n.len *= 4;
+          });
           pr.ex = { title: list[p.mine].name, about: "Start slowly, one bar at a time. Note lengths are approximate, so check them against the video.", seq, shape: seq };
         }
         practiceView.querySelectorAll("[data-prtab]").forEach((b) => b.classList.toggle("btn-primary", b.dataset.prtab === p.tab));
@@ -9981,6 +9988,7 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
         $pr(".pr-mine").value = String(p.mine);
         $pr(".pr-bars").innerHTML = '<option value="0">All bars</option>' + (parsed ? parsed.bars.map((b, i) => `<option value="${i + 1}">Bar ${i + 1}</option>`).join("") : "");
         $pr(".pr-bars").value = String(p.bars);
+        $pr(".pr-pace").value = p.pace;
         $pr(".pr-delbtn").disabled = $pr(".pr-editbtn").disabled = !list.length;
         // leaving the exercise drops an unsaved edit
         if (prEditing !== null && (p.tab !== "mine" || prEditing !== p.mine)) {
@@ -10020,8 +10028,14 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
         prSetRunning("pr-hear");
         playSeqNotes(pr.ex.seq, beat);
         const lead = prAt(pr.ex.seq[0], 0); // below zero when there is a pickup
-        pr.ex.seq.forEach((n, i) => pr.timers.push(setTimeout(() => { pr.pos = i; prPaint(); }, (prAt(n, i) - lead) * beat * 1000)));
-        pr.timers.push(setTimeout(() => prStop(""), (prEnd(pr.ex.seq) - lead) * beat * 1000));
+        const end = prEnd(pr.ex.seq);
+        // sound reaches the ear a moment after it is played: hold the picture back as long
+        const lag = Math.min(0.4, (audioCtx && (audioCtx.outputLatency || audioCtx.baseLatency)) || 0);
+        for (let i = Math.ceil(lead); i < end; i++) {
+          pr.timers.push(setTimeout(() => coachClickAt(audioCtx.currentTime, i % 4 === 0), (i - lead) * beat * 1000));
+        }
+        pr.ex.seq.forEach((n, i) => pr.timers.push(setTimeout(() => { pr.pos = i; prPaint(); }, ((prAt(n, i) - lead) * beat + lag) * 1000)));
+        pr.timers.push(setTimeout(() => prStop(""), ((end - lead) * beat + lag) * 1000));
         prStatus("Listen and follow the highlighted note.");
       }
 
@@ -10097,7 +10111,7 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
         const gap = Math.min(...seq.map(prLen)) * beat;
         pr.run = { type: "time", t0, beat, bpm, times, gap, got: new Array(n).fill(null) };
         prSetRunning("pr-time");
-        prStatus(seq[0].len ? "Count-in… the clicks are the beat." : "Count-in… one note per click.");
+        prStatus(gap < beat ? "Count-in… the clicks are the beat." : "Count-in… one note per click.");
         seq.forEach((x, i) => pr.timers.push(setTimeout(() => {
           pr.pos = i;
           prPaint();
@@ -10321,6 +10335,7 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
         if (t.classList.contains("pr-paste")) return;
         if (t.classList.contains("pr-mine")) p.mine = Number(t.value);
         else if (t.classList.contains("pr-bars")) p.bars = Number(t.value);
+        else if (t.classList.contains("pr-pace")) p.pace = t.value;
         else if (t.classList.contains("pr-root")) p.root = t.value;
         else if (t.classList.contains("pr-scale")) p.scale = t.value;
         else if (t.classList.contains("pr-triad")) p.triad = t.value;
