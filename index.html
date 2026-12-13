@@ -1368,6 +1368,10 @@
     .pv-fab[hidden] { display: none; }
     @media print { .pv-fab { display: none !important; } }
     .cv-play.on { border-color: var(--accent-red); color: var(--accent-red); }
+    .lead-chart:not(.editing) .lc-bar { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .lc-bar.pv-range { box-shadow: inset 0 -5px 0 #38bdf8; background: rgba(56, 189, 248, 0.14); }
+    .lc-bar.pv-wait { outline: 3px dashed #d97706; outline-offset: -3px; }
+    .cv-range.on { border-color: var(--accent-amber); background: var(--accent-amber-bg); color: var(--accent-amber); }
     .lc-bar.pv-now { background: rgba(251, 191, 36, 0.45); box-shadow: inset 0 0 0 3px #d97706; }
     .chord-row.pv-now { background: var(--accent-amber-bg); border-radius: 8px; }
     .chord-link.pv-now { background: var(--accent-amber); color: #06121f; }
@@ -2530,7 +2534,7 @@
         </svg>
         <span class="btn-label-desktop" id="setlistCountLabel">Setlist</span>
       </button>
-      <h1 class="brand-title">Bass Gig Guide <span class="brand-sub">• Concert Pitch <span id="appVersion" class="app-version">v3.6</span></span></h1>
+      <h1 class="brand-title">Bass Gig Guide <span class="brand-sub">• Concert Pitch <span id="appVersion" class="app-version">v3.7</span></span></h1>
     </div>
 
     <div class="header-controls">
@@ -2846,7 +2850,7 @@
 
       <details class="help-sec">
         <summary>🎼 Practice and 📖 Glossary</summary>
-        <p><b>▶ Play</b> next to Rows and Chart plays the written chords at the song's tempo and highlights where you are.</p>
+        <p><b>▶ Play</b> next to Rows and Chart plays the written chords at the song's tempo and highlights where you are. In the chart, tap a bar to hear it from there after 4 counts, or use <b>🔁 Loop range</b> and tap a first and last bar.</p>
         <p>In a song's progression player, tick <b>4-beat get-ready</b> next to <b>Loop</b> to get 4 clicks between passes, with the first note shown as a dashed ghost.</p>
         <p><b>A−</b> / <b>A+</b> next to the tabs make the text smaller or bigger. Turn the tablet sideways and the whole practice page fits on one screen.</p>
         <p>The tabs at the top switch between <b>🎵 Songs</b>, <b>🎼 Practice</b> (scales and triads, with tab, note names and a neck map) and <b>📖 Glossary</b> (bass words explained, with search).</p>
@@ -6313,7 +6317,7 @@ E|-----------------|-1---1---1---1---|`
 
       function lcHtml(song) {
         const ed = chartEd && chartEd.songId === song.id ? chartEd : null;
-        const opts = { links: !ed, sel: ed && ed.sel, pos: chartPositions(song) };
+        const opts = { links: false, sel: ed && ed.sel, pos: chartPositions(song) }; // in the chart a tap plays
         const capo = song.capoLabel && song.capoLabel !== "No Capo" ? `<br>${esc(song.capoLabel)}` : "";
         let html = `<div class="lead-chart${ed ? " editing" : ""}" data-song-id="${song.id}">`;
         html += `<div class="lc-head"><div class="lc-l"><span class="lc-bpm">♩</span> = ${esc(effectiveBpm(song.id))}${capo}</div>`;
@@ -6436,6 +6440,11 @@ E|-----------------|-1---1---1---1---|`
         html += `<button type="button" class="btn cv-btn${chart ? " on" : ""}" data-cv="chart" aria-pressed="${chart}">▦ Chart</button></div>`;
         const playing = preview.songId === songId;
         html += `<button type="button" class="btn cv-play${playing ? " on" : ""}" title="Hear the chart and follow along">${playing ? "⏹ Stop" : "▶ Play"}</button>`;
+        if (chart && !editing) {
+          const picking = rangePick && rangePick.songId === songId;
+          html += `<button type="button" class="btn cv-range${picking ? " on" : ""}" title="Choose a first and last bar to practise in a loop">🔁 Loop range</button>`;
+          html += `<span class="lc-hint">${picking ? (rangePick.from ? "Now tap the last bar." : "Tap the first bar.") : "Tap a bar to play from it."}</span>`;
+        }
         if (chart) {
           if (editing) {
             html += `<button type="button" class="btn lc-tbtn lc-undo"${chartEd.undo.length ? "" : " disabled"}>↶ Undo</button>`;
@@ -6481,6 +6490,8 @@ E|-----------------|-1---1---1---1---|`
       }
 
       function chartOpen(songId) {
+        rangePick = null;
+        stopPreview();
         if (barsEd) closeBarsEditor(true);
         if (chartEd && chartEd.songId !== songId) chartClose(true);
         chartEd = { songId, undo: [], sel: null, changed: false, textSi: null, msg: "" };
@@ -10219,6 +10230,7 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
         // nothing keeps playing or listening behind another page
         if (prog.running) stopProgression();
         stopPreview();
+        if (rangePick) setRangePick(null);
         prStop();
         if (coach.listening) coachStop(true);
         currentView = view;
@@ -10251,7 +10263,9 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
       /* ----------------------------------------------------------------------
          7q. PLAY THE CHART: hear the chords and follow them in Rows or Chart
          ---------------------------------------------------------------------- */
-      const preview = { songId: null, steps: [], i: 0, timer: null, out: null, at: 0 };
+      // first/last: the steps being played; loop repeats them; count: beats of count-in still to click
+      const preview = { songId: null, steps: [], i: 0, first: 0, last: 0, loop: false, count: 0, timer: null, out: null, at: 0 };
+      let rangePick = null; // while choosing a range: { songId, from: null or a bar }
 
       // The written chart in playing order, with its repeats played out.
       function previewSteps(song) {
@@ -10335,15 +10349,31 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
           .forEach((t) => previewNote(bassHz * 4 * Math.pow(2, (rootUp + t.semis) / 12), now, beatSec * step.beats * 0.95, 0.035, 1800));
       }
 
+      function previewBarEl(songId, bar) {
+        const card = document.getElementById(`song-${songId}`);
+        if (!card) return null;
+        return Array.from(card.querySelectorAll(`.lc-bar[data-si="${bar.si}"][data-gi="${bar.gi}"]`)).find((b) => Number(b.dataset.ghost || 0) === bar.ghost) || null;
+      }
+
       // Colour the bar (chart) or the chord (rows) that is sounding now.
       function previewPaint(scroll) {
-        songsContainer.querySelectorAll(".pv-now").forEach((el) => el.classList.remove("pv-now"));
+        songsContainer.querySelectorAll(".pv-now, .pv-wait, .pv-range").forEach((el) => el.classList.remove("pv-now", "pv-wait", "pv-range"));
+        if (rangePick && rangePick.from) {
+          const el = previewBarEl(rangePick.songId, rangePick.from);
+          if (el) el.classList.add("pv-range");
+        }
+        if (preview.songId != null && preview.loop) {
+          preview.steps.slice(preview.first, preview.last + 1).forEach((st) => {
+            const el = previewBarEl(preview.songId, st);
+            if (el) el.classList.add("pv-range");
+          });
+        }
         const step = preview.songId != null && preview.steps[preview.i];
         const card = step && document.getElementById(`song-${preview.songId}`);
         if (!card) return;
         let el = null;
         if (chordViewIsChart()) {
-          el = Array.from(card.querySelectorAll(`.lc-bar[data-si="${step.si}"][data-gi="${step.gi}"]`)).find((b) => Number(b.dataset.ghost || 0) === step.ghost);
+          el = previewBarEl(preview.songId, step);
         } else {
           const row = card.querySelectorAll(".chords-grid .chord-row")[step.si];
           if (row) {
@@ -10355,7 +10385,7 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
           }
         }
         if (!el) return;
-        el.classList.add("pv-now");
+        el.classList.add(preview.count > 0 ? "pv-wait" : "pv-now");
         if (scroll) {
           const r = el.getBoundingClientRect();
           if (r.bottom > window.innerHeight - 80 || r.top < 70) el.scrollIntoView({ block: "center", behavior: "smooth" });
@@ -10364,14 +10394,27 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
 
       function previewTick() {
         if (preview.songId == null) return;
-        if (preview.i >= preview.steps.length) return stopPreview();
-        const step = preview.steps[preview.i];
         const beatSec = 60 / effectiveBpm(preview.songId);
+        if (preview.i > preview.last) {
+          if (!preview.loop) return stopPreview();
+          preview.i = preview.first;
+          preview.count = BEATS_PER_BAR;
+        }
+        const step = preview.steps[preview.i];
+        let beats = step.beats;
         previewPaint(true);
-        previewSound(step, beatSec);
-        preview.at += step.beats * beatSec * 1000;
+        if (preview.count > 0) {
+          beats = 1;
+          previewNote(preview.count === BEATS_PER_BAR ? 1800 : 1200, audioCtx.currentTime + 0.02, 0.06, 0.2, 4000);
+          previewFab.textContent = `⏹ Stop · ${preview.count}`;
+        } else {
+          previewFab.textContent = "⏹ Stop";
+          previewSound(step, beatSec);
+        }
+        preview.at += beats * beatSec * 1000;
         preview.timer = setTimeout(() => {
-          preview.i++;
+          if (preview.count > 0) preview.count--;
+          else preview.i++;
           previewTick();
         }, Math.max(0, preview.at - performance.now()));
       }
@@ -10403,7 +10446,8 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
         updateWakeLock();
       }
 
-      function startPreview(songId) {
+      // from / to are chart bars ({ si, gi, ghost }). No from: the whole chart, straight away.
+      function startPreview(songId, from, to) {
         if (prog.running) stopProgression();
         stopPreview();
         if (!audioCtx) {
@@ -10413,10 +10457,34 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
         if (audioCtx.state === "suspended") audioCtx.resume();
         const steps = previewSteps(getSong(songId));
         if (!steps.length) return;
+        const same = (st, bar) => st.si === bar.si && st.gi === bar.gi && st.ghost === bar.ghost;
+        let first = 0;
+        let last = steps.length - 1;
+        if (from) {
+          first = steps.findIndex((st) => same(st, from));
+          if (first < 0) return;
+        }
+        if (to) {
+          let end = steps.findIndex((st) => same(st, to));
+          if (end < 0) return;
+          if (end < first) {
+            const t = first;
+            first = end;
+            end = t;
+          }
+          while (end + 1 < steps.length && same(steps[end + 1], steps[end])) end++;
+          // the earlier tap may have been the later bar: start from the top of its bar
+          while (first > 0 && same(steps[first - 1], steps[first])) first--;
+          last = end;
+        }
         preview.songId = songId;
         previewFab.hidden = false;
+        previewFab.textContent = "⏹ Stop";
         preview.steps = steps;
-        preview.i = 0;
+        preview.first = preview.i = first;
+        preview.last = last;
+        preview.loop = Boolean(to);
+        preview.count = from ? BEATS_PER_BAR : 0;
         preview.out = audioCtx.createGain();
         preview.out.connect(audioCtx.destination);
         preview.at = performance.now();
@@ -10429,12 +10497,39 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
         previewTick();
       }
 
+      function setRangePick(pick) {
+        const ids = [rangePick && rangePick.songId, pick && pick.songId];
+        rangePick = pick;
+        new Set(ids.filter((id) => id != null)).forEach((id) => refreshChordArea(id));
+        previewPaint(false);
+      }
+
       songsContainer.addEventListener("click", (e) => {
-        const btn = e.target.closest(".cv-play");
-        if (!btn) return;
-        const songId = Number(btn.closest(".song-card").dataset.songId);
-        if (preview.songId === songId) stopPreview();
-        else startPreview(songId);
+        const card = e.target.closest(".song-card");
+        if (!card) return;
+        const songId = Number(card.dataset.songId);
+        if (e.target.closest(".cv-play")) {
+          setRangePick(null);
+          if (preview.songId === songId) stopPreview();
+          else startPreview(songId);
+          return;
+        }
+        if (e.target.closest(".cv-range")) {
+          stopPreview();
+          setRangePick(rangePick && rangePick.songId === songId ? null : { songId, from: null });
+          return;
+        }
+        const el = e.target.closest(".lead-chart:not(.editing) .lc-bar");
+        if (!el) return;
+        const bar = { si: Number(el.dataset.si), gi: Number(el.dataset.gi), ghost: Number(el.dataset.ghost || 0) };
+        if (rangePick && rangePick.songId === songId) {
+          if (!rangePick.from) return setRangePick({ songId, from: bar });
+          const from = rangePick.from;
+          setRangePick(null);
+          startPreview(songId, from, bar);
+          return;
+        }
+        startPreview(songId, bar);
       });
 
       /* ----------------------------------------------------------------------
