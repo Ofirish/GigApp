@@ -875,6 +875,7 @@
     }
 
     /* 2-Bar Wrapped Monospace Bass TAB */
+    .cv-tabmode { align-self: flex-start; font-size: 0.78rem; }
     .tab-blocks-wrap {
       display: flex;
       flex-direction: column;
@@ -2535,7 +2536,7 @@
         </svg>
         <span class="btn-label-desktop" id="setlistCountLabel">Setlist</span>
       </button>
-      <h1 class="brand-title">Bass Gig Guide <span class="brand-sub">• Concert Pitch <span id="appVersion" class="app-version">v3.9</span></span></h1>
+      <h1 class="brand-title">Bass Gig Guide <span class="brand-sub">• Concert Pitch <span id="appVersion" class="app-version">v3.10</span></span></h1>
     </div>
 
     <div class="header-controls">
@@ -3186,7 +3187,7 @@ E|-----------------|-1---1---1---1---|`
          3b. SAVED DATA (setlist order, notes, tempos, edited chords) + SETLIST HELPERS
          ---------------------------------------------------------------------- */
       const STORE_KEY = "bassGigGuideData";
-      const store = { order: [], hidden: [], notes: {}, bpm: {}, edits: {}, sync: {}, awake: false, loopRest: false, compact: false, ytMute: false, ytHide: false, countIn: 8, forms: {}, progView: "neck", slideMode: "scroll", startSpot: {}, transpose: {}, barFixes: {}, chordView: "rows", coach: { lat: null, grid: 2, deviceId: "" } };
+      const store = { order: [], hidden: [], notes: {}, bpm: {}, edits: {}, sync: {}, awake: false, loopRest: false, compact: false, writtenTab: false, ytMute: false, ytHide: false, countIn: 8, forms: {}, progView: "neck", slideMode: "scroll", startSpot: {}, transpose: {}, barFixes: {}, chordView: "rows", coach: { lat: null, grid: 2, deviceId: "" } };
       const fixCache = new WeakMap();
       let fixRev = 0;
       let storageWarned = false;
@@ -3215,6 +3216,7 @@ E|-----------------|-1---1---1---1---|`
         if (typeof data.awake === "boolean") store.awake = data.awake;
         if (typeof data.loopRest === "boolean") store.loopRest = data.loopRest;
         if (typeof data.compact === "boolean") store.compact = data.compact;
+        if (typeof data.writtenTab === "boolean") store.writtenTab = data.writtenTab;
         if (typeof data.ytMute === "boolean") store.ytMute = data.ytMute;
         if (typeof data.ytHide === "boolean") store.ytHide = data.ytHide;
         if ([2, 4, 8, 12].includes(Number(data.countIn))) store.countIn = Number(data.countIn);
@@ -3387,8 +3389,50 @@ E|-----------------|-1---1---1---1---|`
           .join("");
       }
 
+      // The first two bars of every part, written from the chart as it is now, so the tab
+      // follows the song's key, Transpose, bar fixes and Compact.
+      function chartTabs(song) {
+        const spots = chartPositions(song);
+        const blocks = new Map(); // tab text -> the parts that play it
+        song.chords.forEach((c) => {
+          const si = song.chords.indexOf(c);
+          const bars = lcItems(c.seq).filter((it) => it.type === "bar").slice(0, 2);
+          if (!bars.some((b) => !b.rest && b.chords.length)) return;
+          const rows = NECK_STRINGS.map((x) => `${x.name}|`);
+          let names = "";
+          bars.forEach((bar) => {
+            const cells = NECK_STRINGS.map(() => Array(17).fill("-"));
+            const at = spots.get(`${si}:${bar.gi}`) || [];
+            const n = bar.rest ? 0 : bar.chords.length;
+            const start = rows[0].length;
+            for (let beat = 0; n && beat < BEATS_PER_BAR; beat++) {
+              // the chord sounding on this beat (chords share the bar evenly)
+              let ci = 0;
+              while (ci + 1 < n && Math.floor(((ci + 1) * BEATS_PER_BAR) / n) <= beat) ci++;
+              const col = 1 + beat * 4;
+              if (beat === Math.floor((ci * BEATS_PER_BAR) / n)) names = `${names.padEnd(Math.max(start + col, names.length + (names ? 1 : 0)))}${bar.chords[ci]}`;
+              const spot = at[ci];
+              if (!spot) continue;
+              const row = NECK_STRINGS.findIndex((x) => x.name === spot.string);
+              String(spot.fret).split("").forEach((d, k) => (cells[row][col + k] = d));
+            }
+            cells.forEach((cell, r) => (rows[r] += `${cell.join("")}|`));
+          });
+          const code = [names, ...rows].join("\n");
+          if (!blocks.has(code)) blocks.set(code, []);
+          blocks.get(code).push(c.label);
+        });
+        return Array.from(blocks, ([code, labels]) => ({ label: labels.join(" / "), code }));
+      }
+
       function tabsHtmlFor(song) {
-        return song.tabs
+        const hasWritten = song.tabs.length > 0;
+        // while bars are being fixed the written tab is the one being edited, so show it
+        const written = hasWritten && (store.writtenTab || Boolean(barsEd && barsEd.songId === song.id));
+        const toggle = hasWritten
+          ? `<button type="button" class="btn cv-tabmode" aria-pressed="${written}">${written ? "🔄 Show tab from the chart" : "📝 Show the written tab"}</button>`
+          : "";
+        return toggle + (written ? song.tabs : chartTabs(song))
           .map(
             (t) => `
               <div class="tab-block-item">
@@ -3397,6 +3441,11 @@ E|-----------------|-1---1---1---1---|`
               </div>`
           )
           .join("");
+      }
+
+      function renderTabs(card, song) {
+        const tabs = card && song && card.querySelector(".tab-blocks-wrap");
+        if (tabs) tabs.innerHTML = tabsHtmlFor(song);
       }
 
       function renderSidebarAndCards() {
@@ -5768,8 +5817,6 @@ E|-----------------|-1---1---1---1---|`
         const song = getSong(songId);
         if (!card || !song) return;
         renderChordArea(card, song);
-        const tabs = card.querySelector(".tab-blocks-wrap");
-        if (tabs) tabs.innerHTML = tabsHtmlFor(song);
         const btn = card.querySelector(".bars-toggle");
         if (btn) btn.classList.toggle("has-fixes", fixCount(songId) > 0);
       }
@@ -5962,6 +6009,7 @@ E|-----------------|-1---1---1---1---|`
         if (barsEd && barsEd.songId !== songId) closeBarsEditor(true);
         barsEd = { songId, undo: [], tool: "bar", changed: false, textSi: null, resetArmed: false };
         renderBarsEditor(songId);
+        renderTabs(document.getElementById(`song-${songId}`), getSong(songId));
       }
 
       function closeBarsEditor(silent) {
@@ -5974,6 +6022,7 @@ E|-----------------|-1---1---1---1---|`
           box.innerHTML = "";
         }
         barsEd = null;
+        renderTabs(card, getSong(songId));
         if (changed) {
           rebuildAll();
           if (!silent) {
@@ -6537,6 +6586,7 @@ E|-----------------|-1---1---1---1---|`
       }
 
       function renderChordArea(card, song) {
+        renderTabs(card, song);
         const bar = card.querySelector(".chart-toolbar");
         if (bar) bar.innerHTML = chordAreaToolbarHtml(song.id);
         const grid = card.querySelector(".chords-grid");
@@ -10611,6 +10661,12 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
           setRangePick(null);
           if (preview.songId === songId && preview.full) stopPreview();
           else startPreview(songId, null, null, true);
+          return;
+        }
+        if (e.target.closest(".cv-tabmode")) {
+          store.writtenTab = !store.writtenTab;
+          saveStore();
+          document.querySelectorAll("#songsContainer .song-card").forEach((el) => renderTabs(el, getSong(Number(el.dataset.songId))));
           return;
         }
         if (e.target.closest(".cv-compact")) {
