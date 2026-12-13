@@ -2530,7 +2530,7 @@
         </svg>
         <span class="btn-label-desktop" id="setlistCountLabel">Setlist</span>
       </button>
-      <h1 class="brand-title">Bass Gig Guide <span class="brand-sub">• Concert Pitch <span id="appVersion" class="app-version">v3.5</span></span></h1>
+      <h1 class="brand-title">Bass Gig Guide <span class="brand-sub">• Concert Pitch <span id="appVersion" class="app-version">v3.6</span></span></h1>
     </div>
 
     <div class="header-controls">
@@ -10320,12 +10320,19 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
         const hz = (midi) => 440 * Math.pow(2, (midi - 69) / 12);
         const str = step.spot && NECK_STRINGS.find((x) => x.name === step.spot.string);
         const bassHz = str ? str.hz * Math.pow(2, step.spot.fret / 12) : hz(28 + (((ch.bass ? ch.bass.pc : ch.rootPc) - 4 + 12) % 12));
+        // Small speakers can't play the lowest notes, so the octave above carries the tune.
         for (let b = 0; b < step.beats; b++) {
           const when = now + b * beatSec;
-          previewNote(bassHz, when, beatSec * 0.9, b === 0 ? 0.5 : 0.3, 900);
-          previewNote(bassHz * 2, when, beatSec * 0.9, b === 0 ? 0.2 : 0.12, 900); // small speakers can't play the lowest notes
+          const strong = b === 0 ? 1 : 0.65;
+          previewNote(bassHz, when, beatSec * 0.9, 0.4 * strong, 900);
+          previewNote(bassHz * 2, when, beatSec * 0.9, 0.34 * strong, 1200);
+          previewNote(bassHz * 3, when, beatSec * 0.7, 0.07 * strong, 1500);
         }
-        buildChordTones(ch).forEach((t) => previewNote(hz(52 + ((t.pc - 4 + 12) % 12)), now, beatSec * step.beats * 0.95, 0.09, 1800));
+        // The quiet chord is stacked on top of the bass note, so it rises and falls with the bass.
+        const rootUp = (ch.rootPc - (ch.bass ? ch.bass.pc : ch.rootPc) + 12) % 12;
+        buildChordTones(ch)
+          .filter((t) => t.label !== "bass")
+          .forEach((t) => previewNote(bassHz * 4 * Math.pow(2, (rootUp + t.semis) / 12), now, beatSec * step.beats * 0.95, 0.035, 1800));
       }
 
       // Colour the bar (chart) or the chord (rows) that is sounding now.
