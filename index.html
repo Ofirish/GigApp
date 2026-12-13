@@ -1276,6 +1276,9 @@
     .lc-bar.lc-re.lc-final::after { display: none; }
     .lc-chords { display: flex; align-items: baseline; justify-content: space-between; gap: 0.25em; flex-wrap: nowrap; min-width: 0; }
     .lc-chords.one { justify-content: flex-start; }
+    .lc-cw { display: inline-flex; flex-direction: column; align-items: flex-start; }
+    .lc-pos { display: block; font-size: 0.55em; font-weight: 700; line-height: 1.3; margin-top: 0.15em; opacity: 0.8; white-space: nowrap; font-family: ui-monospace, Menlo, Consolas, monospace; }
+    .lc-pctpos { justify-content: space-around; min-height: 0.8em; }
     .lc-ch { display: inline-flex; align-items: flex-end; white-space: nowrap; font-weight: 700; line-height: 1; letter-spacing: -0.01em; }
     .lc-root { font-size: 1.25em; }
     .lc-mods { display: inline-flex; flex-direction: column; justify-content: space-between; align-self: stretch; margin-left: 0.05em; line-height: 0.9; padding: 0.08em 0 0.16em; }
@@ -2527,7 +2530,7 @@
         </svg>
         <span class="btn-label-desktop" id="setlistCountLabel">Setlist</span>
       </button>
-      <h1 class="brand-title">Bass Gig Guide <span class="brand-sub">• Concert Pitch <span id="appVersion" class="app-version">v3.4</span></span></h1>
+      <h1 class="brand-title">Bass Gig Guide <span class="brand-sub">• Concert Pitch <span id="appVersion" class="app-version">v3.5</span></span></h1>
     </div>
 
     <div class="header-controls">
@@ -5252,6 +5255,7 @@ E|-----------------|-1---1---1---1---|`
             delete store.startSpot[songId];
             saveStore();
             renderProgIdle(songId, "Start note is automatic again.");
+            refreshChordArea(songId);
             return;
           }
           const tlS = panelTimeline(songId);
@@ -5276,6 +5280,7 @@ E|-----------------|-1---1---1---1---|`
           store.startSpot[songId] = { string: cs[ni].string, fret: cs[ni].fret };
           saveStore();
           renderProgIdle(songId, `Starts on ${cs[ni].string} string, fret ${cs[ni].fret}`);
+          refreshChordArea(songId);
           if (!prog.muted) playToneSequence([cs[ni].hz], 0.5);
           return;
         }
@@ -5305,6 +5310,7 @@ E|-----------------|-1---1---1---1---|`
           ed.pos[bar.secBar + ":" + ev.ci] = { string: pick.string, fret: pick.fret, chord: ev.chord };
           saveStore();
           renderProgIdle(songId, `${ev.chord} → ${pick.string} string, fret ${pick.fret}. Tap again for the next spot.`);
+          refreshChordArea(songId);
           if (!prog.muted) playToneSequence([pick.hz], 0.5);
           return;
         }
@@ -6247,6 +6253,46 @@ E|-----------------|-1---1---1---1---|`
         return `<span class="lc-ch">${inner}</span>`;
       }
 
+      // For every written chart bar ("section:bar"), the neck spot of each of its chords,
+      // taken from the progression player so the chart, the player and ▶ Play agree.
+      function chartPositions(song) {
+        const map = new Map();
+        const sections = getSections(song);
+        const events = buildTimeline(song, sections, "all").events.filter((ev) => !ev.rest);
+        const bySym = new Map();
+        let from = 0;
+        let prev = song.startSpot;
+        song.chords.forEach((c, si) => {
+          lcItems(c.seq).forEach((it) => {
+            if (it.type !== "bar" || it.ghost || it.rest) return;
+            map.set(`${si}:${it.gi}`, it.chords.map((sym) => {
+              let pos = null;
+              const i = events.findIndex((ev, n) => n >= from && ev.chord === sym);
+              // only look a little ahead, so a chord the player skips can't jump the pointer
+              if (i >= 0 && i - from < 24) {
+                pos = events[i].pos;
+                from = i + 1;
+              } else pos = bySym.get(sym) || null;
+              if (!pos) {
+                const ch = parseChord(sym);
+                if (!ch) return null;
+                pos = pickPosition(ch.bass ? ch.bass.pc : ch.rootPc, prev);
+              }
+              bySym.set(sym, pos);
+              prev = pos;
+              return { string: pos.string, fret: pos.fret };
+            }));
+          });
+        });
+        return map;
+      }
+
+      function lcPosHtml(map, si, gi, ci) {
+        const spots = map && map.get(`${si}:${gi}`);
+        const at = spots && spots[ci];
+        return at ? `<small class="lc-pos">${at.string}-${at.fret}</small>` : "";
+      }
+
       function lcBarHtml(it, si, opts) {
         const cls = ["lc-bar"];
         if (it.nol) cls.push("lc-nol");
@@ -6259,15 +6305,15 @@ E|-----------------|-1---1---1---1---|`
         let html = `<div class="${cls.join(" ")}" data-si="${si}" data-gi="${it.gi}"${it.ghost ? ` data-ghost="${it.n}"` : ""}>`;
         if (it.notes && it.notes.length) html += `<span class="lc-notes">${esc(it.notes.join(" "))}</span>`;
         if (it.repEnd && it.repEnd !== 2) html += `<span class="lc-x">×${it.repEnd}</span>`;
-        if (it.pct) html += `<div class="lc-chords"><span class="lc-pct" aria-label="Same as the bar before">%</span></div>`;
+        if (it.pct) html += `<div class="lc-chords"><span class="lc-pct" aria-label="Same as the bar before">%</span></div><div class="lc-chords lc-pctpos">${it.chords.map((c, ci) => lcPosHtml(opts.pos, si, it.gi, ci)).join("")}</div>`;
         else if (it.rest) html += `<div class="lc-chords"><span class="lc-rest">rest</span></div>`;
-        else html += `<div class="lc-chords${it.chords.length === 1 ? " one" : ""}">${it.chords.map((c) => lcChordHtml(c, opts.links)).join("")}</div>`;
+        else html += `<div class="lc-chords${it.chords.length === 1 ? " one" : ""}">${it.chords.map((c, ci) => `<span class="lc-cw">${lcChordHtml(c, opts.links)}${lcPosHtml(opts.pos, si, it.gi, ci)}</span>`).join("")}</div>`;
         return html + `</div>`;
       }
 
       function lcHtml(song) {
         const ed = chartEd && chartEd.songId === song.id ? chartEd : null;
-        const opts = { links: !ed, sel: ed && ed.sel };
+        const opts = { links: !ed, sel: ed && ed.sel, pos: chartPositions(song) };
         const capo = song.capoLabel && song.capoLabel !== "No Capo" ? `<br>${esc(song.capoLabel)}` : "";
         let html = `<div class="lead-chart${ed ? " editing" : ""}" data-song-id="${song.id}">`;
         html += `<div class="lc-head"><div class="lc-l"><span class="lc-bpm">♩</span> = ${esc(effectiveBpm(song.id))}${capo}</div>`;
@@ -7620,6 +7666,7 @@ E|-----------------|-1---1---1---1---|`
 Rules:
 - "chords" are the sounding (concert-pitch) chords. If the chart is for a capo or another instrument, convert and say so in capoLabel, for example "Guitar Capo 4".
 - In "seq" put one bar between each | and several chords in one bar separated by spaces.
+- Always write bars and chords in playing order. Many Hebrew charts run right to left: read those lines from the right, so the first chord played comes first in "seq".
 - Allowed chords: A-G, optional # or b, then optional m, 7, maj7, m7, 6, m6, m11, dim, sus2 or sus4, optional slash bass like C/E. Simplify anything else (add9 -> plain, 9 -> 7) and mention it in analysisNotes.
 - Write repeated bars out in full. If you use (x2), it repeats everything before it in that section.
 - "form" is the order the parts are played in the recording, one entry per part, using exactly the labels from "chords". Add x2 to repeat a part, and "Pause 2 bars" for silence between parts.
@@ -10209,6 +10256,7 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
       // The written chart in playing order, with its repeats played out.
       function previewSteps(song) {
         const steps = [];
+        const spots = chartPositions(song);
         song.chords.forEach((c, si) => {
           const bars = [];
           let ghostN = 0;
@@ -10238,8 +10286,9 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
         steps.forEach((b) => {
           if (!b.chords.length) out.push({ si: b.si, gi: b.gi, ghost: b.ghost, chord: "", chordNo: -1, beats: BEATS_PER_BAR });
           else b.chords.forEach((sym, ci) => {
+            const spot = (spots.get(`${b.si}:${b.gi}`) || [])[ci];
             const beats = Math.floor(((ci + 1) * BEATS_PER_BAR) / b.chords.length) - Math.floor((ci * BEATS_PER_BAR) / b.chords.length);
-            out.push({ si: b.si, gi: b.gi, ghost: b.ghost, chord: sym, chordNo: b.from + ci, beats: beats || 1 });
+            out.push({ si: b.si, gi: b.gi, ghost: b.ghost, chord: sym, chordNo: b.from + ci, beats: beats || 1, spot });
           });
         });
         return out;
@@ -10269,9 +10318,13 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
         if (!ch) return;
         const now = audioCtx.currentTime + 0.02;
         const hz = (midi) => 440 * Math.pow(2, (midi - 69) / 12);
-        const bassPc = ch.bass ? ch.bass.pc : ch.rootPc;
-        const bassMidi = 28 + ((bassPc - 4 + 12) % 12); // E1 upwards
-        for (let b = 0; b < step.beats; b++) previewNote(hz(bassMidi), now + b * beatSec, beatSec * 0.9, b === 0 ? 0.5 : 0.3, 500);
+        const str = step.spot && NECK_STRINGS.find((x) => x.name === step.spot.string);
+        const bassHz = str ? str.hz * Math.pow(2, step.spot.fret / 12) : hz(28 + (((ch.bass ? ch.bass.pc : ch.rootPc) - 4 + 12) % 12));
+        for (let b = 0; b < step.beats; b++) {
+          const when = now + b * beatSec;
+          previewNote(bassHz, when, beatSec * 0.9, b === 0 ? 0.5 : 0.3, 900);
+          previewNote(bassHz * 2, when, beatSec * 0.9, b === 0 ? 0.2 : 0.12, 900); // small speakers can't play the lowest notes
+        }
         buildChordTones(ch).forEach((t) => previewNote(hz(52 + ((t.pc - 4 + 12) % 12)), now, beatSec * step.beats * 0.95, 0.09, 1800));
       }
 
