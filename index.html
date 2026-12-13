@@ -1361,6 +1361,9 @@
       min-height: 38px;
     }
 
+    .pv-fab { position: fixed; right: 14px; bottom: calc(86px + env(safe-area-inset-bottom, 0px)); z-index: 45; min-height: 56px; padding: 10px 22px; border-radius: 30px; border: 2px solid var(--accent-red); background: var(--bg-surface-elevated); color: var(--accent-red); font-size: 1.05rem; font-weight: 800; box-shadow: var(--shadow-lg); }
+    .pv-fab[hidden] { display: none; }
+    @media print { .pv-fab { display: none !important; } }
     .cv-play.on { border-color: var(--accent-red); color: var(--accent-red); }
     .lc-bar.pv-now { background: rgba(251, 191, 36, 0.45); box-shadow: inset 0 0 0 3px #d97706; }
     .chord-row.pv-now { background: var(--accent-amber-bg); border-radius: 8px; }
@@ -2524,7 +2527,7 @@
         </svg>
         <span class="btn-label-desktop" id="setlistCountLabel">Setlist</span>
       </button>
-      <h1 class="brand-title">Bass Gig Guide <span class="brand-sub">• Concert Pitch <span id="appVersion" class="app-version">v3.3</span></span></h1>
+      <h1 class="brand-title">Bass Gig Guide <span class="brand-sub">• Concert Pitch <span id="appVersion" class="app-version">v3.4</span></span></h1>
     </div>
 
     <div class="header-controls">
@@ -10313,11 +10316,22 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
         }, Math.max(0, preview.at - performance.now()));
       }
 
+      // The chart scrolls while it plays, so a Stop button stays on screen.
+      const previewFab = document.createElement("button");
+      previewFab.type = "button";
+      previewFab.className = "btn pv-fab";
+      previewFab.textContent = "⏹ Stop";
+      previewFab.setAttribute("aria-label", "Stop playing the chart");
+      previewFab.hidden = true;
+      previewFab.addEventListener("click", () => stopPreview());
+      document.body.appendChild(previewFab);
+
       function stopPreview() {
         if (preview.songId == null) return;
         const id = preview.songId;
         clearTimeout(preview.timer);
         preview.songId = null;
+        previewFab.hidden = true;
         if (preview.out) preview.out.disconnect(); // silences notes already scheduled
         preview.out = null;
         previewPaint(false);
@@ -10340,6 +10354,7 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
         const steps = previewSteps(getSong(songId));
         if (!steps.length) return;
         preview.songId = songId;
+        previewFab.hidden = false;
         preview.steps = steps;
         preview.i = 0;
         preview.out = audioCtx.createGain();
