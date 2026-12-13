@@ -1367,7 +1367,7 @@
     .pv-fab { position: fixed; right: 14px; bottom: calc(86px + env(safe-area-inset-bottom, 0px)); z-index: 45; min-height: 56px; padding: 10px 22px; border-radius: 30px; border: 2px solid var(--accent-red); background: var(--bg-surface-elevated); color: var(--accent-red); font-size: 1.05rem; font-weight: 800; box-shadow: var(--shadow-lg); }
     .pv-fab[hidden] { display: none; }
     @media print { .pv-fab { display: none !important; } }
-    .cv-play.on { border-color: var(--accent-red); color: var(--accent-red); }
+    .cv-play.on, .cv-full.on { border-color: var(--accent-red); color: var(--accent-red); }
     .lead-chart:not(.editing) .lc-bar { cursor: pointer; -webkit-tap-highlight-color: transparent; }
     .lc-bar.pv-range { box-shadow: inset 0 -5px 0 #38bdf8; background: rgba(56, 189, 248, 0.14); }
     .lc-bar.pv-wait { outline: 3px dashed #d97706; outline-offset: -3px; }
@@ -1376,7 +1376,7 @@
     .chord-row.pv-wait, .chord-link.pv-wait { outline: 3px dashed #d97706; outline-offset: -1px; border-radius: 8px; }
     .chord-row.pv-now { background: var(--accent-amber-bg); border-radius: 8px; }
     .chord-link.pv-now { background: var(--accent-amber); color: #06121f; }
-    @media print { .cv-play { display: none !important; } }
+    @media print { .cv-play, .cv-full { display: none !important; } }
     .cd.pg-ghost { background: transparent; border: 3px dashed var(--accent-amber); color: var(--accent-amber); opacity: 0.8; box-sizing: border-box; animation: ghost-pulse 1s ease-in-out infinite; }
     .ns-note.ghost { background: transparent; border: 3px dashed var(--accent-amber); box-shadow: 0 0 12px var(--accent-amber); animation: ghost-pulse 1s ease-in-out infinite; }
     @keyframes ghost-pulse { 50% { opacity: 0.45; } }
@@ -2535,7 +2535,7 @@
         </svg>
         <span class="btn-label-desktop" id="setlistCountLabel">Setlist</span>
       </button>
-      <h1 class="brand-title">Bass Gig Guide <span class="brand-sub">• Concert Pitch <span id="appVersion" class="app-version">v3.8</span></span></h1>
+      <h1 class="brand-title">Bass Gig Guide <span class="brand-sub">• Concert Pitch <span id="appVersion" class="app-version">v3.9</span></span></h1>
     </div>
 
     <div class="header-controls">
@@ -2851,7 +2851,7 @@
 
       <details class="help-sec">
         <summary>🎼 Practice and 📖 Glossary</summary>
-        <p><b>▶ Play</b> next to Rows and Chart plays the written chords at the song's tempo and highlights where you are. In the chart, tap a bar to hear it from there after 4 counts, or use <b>🔁 Loop range</b> and tap a first and last bar. <b>🤏 Compact</b> moves the note positions close together so your hand travels less.</p>
+        <p><b>▶ Play</b> next to Rows and Chart plays the written chords at the song's tempo and highlights where you are. In the chart, tap a bar to hear it from there after 4 counts, or use <b>🔁 Loop range</b> and tap a first and last bar. <b>🤏 Compact</b> moves the note positions close together so your hand travels less. <b>⏭ Full song</b> plays the parts in the order set in 🧩 Form (under Show progression), with its repeats and pauses.</p>
         <p>In a song's progression player, tick <b>4-beat get-ready</b> next to <b>Loop</b> to get 4 clicks between passes, with the first note shown as a dashed ghost.</p>
         <p><b>A−</b> / <b>A+</b> next to the tabs make the text smaller or bigger. Turn the tablet sideways and the whole practice page fits on one screen.</p>
         <p>The tabs at the top switch between <b>🎵 Songs</b>, <b>🎼 Practice</b> (scales and triads, with tab, note names and a neck map) and <b>📖 Glossary</b> (bass words explained, with search).</p>
@@ -6506,7 +6506,11 @@ E|-----------------|-1---1---1---1---|`
         html += `<button type="button" class="btn cv-btn${chart ? "" : " on"}" data-cv="rows" aria-pressed="${!chart}">☰ Rows</button>`;
         html += `<button type="button" class="btn cv-btn${chart ? " on" : ""}" data-cv="chart" aria-pressed="${chart}">▦ Chart</button></div>`;
         const playing = preview.songId === songId;
-        html += `<button type="button" class="btn cv-play${playing ? " on" : ""}" title="Hear the chart and follow along">${playing ? "⏹ Stop" : "▶ Play"}</button>`;
+        const full = playing && preview.full;
+        html += `<button type="button" class="btn cv-play${playing && !full ? " on" : ""}" title="Hear the chart and follow along">${playing && !full ? "⏹ Stop" : "▶ Play"}</button>`;
+        if (chart) {
+          html += `<button type="button" class="btn cv-full${full ? " on" : ""}" title="The whole song in the order set in Form, with repeats and pauses">${full ? "⏹ Stop" : "⏭ Full song"}</button>`;
+        }
         if (chart) {
           html += `<button type="button" class="btn cv-compact${store.compact ? " on" : ""}" aria-pressed="${store.compact}" title="Play each note where it is closest to the others">🤏 Compact</button>`;
         }
@@ -10377,6 +10381,25 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
         return out;
       }
 
+      // The whole song as arranged in 🧩 Form: parts in order, repeated parts and pauses.
+      // With no form set, that is the chart from top to bottom.
+      function fullSongSteps(song) {
+        const written = previewSteps(song);
+        if (!formTextFor(song).trim()) return written;
+        // getSections leaves out silent parts, so find where each of its parts sits in the chart
+        let at = 0;
+        const chartIndex = getSections(song).map((sec) => {
+          const i = song.chords.findIndex((c, n) => n >= at && c.label === sec.label);
+          at = i + 1;
+          return i;
+        });
+        return getFormItems(song).flatMap((it) =>
+          it.type === "pause"
+            ? Array.from({ length: it.bars }, () => ({ si: -1, gi: -1, ghost: 0, chord: "", chordNo: -1, beats: BEATS_PER_BAR, pause: true }))
+            : written.filter((st) => st.si === chartIndex[it.sec])
+        );
+      }
+
       function previewNote(hz, when, dur, level, cutoff) {
         const osc = audioCtx.createOscillator();
         const filter = audioCtx.createBiquadFilter();
@@ -10477,7 +10500,7 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
           previewNote(preview.count === BEATS_PER_BAR ? 1800 : 1200, audioCtx.currentTime + 0.02, 0.06, 0.2, 4000);
           previewFab.textContent = `⏹ Stop · ${preview.count}`;
         } else {
-          previewFab.textContent = "⏹ Stop";
+          previewFab.textContent = step.pause ? "⏹ Stop · pause" : "⏹ Stop";
           previewSound(step, beatSec);
         }
         preview.at += beats * beatSec * 1000;
@@ -10507,16 +10530,16 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
         if (preview.out) preview.out.disconnect(); // silences notes already scheduled
         preview.out = null;
         previewPaint(false);
-        const btn = document.querySelector(`#song-${id} .cv-play`);
+        const btn = document.querySelector(`#song-${id} ${preview.full ? ".cv-full" : ".cv-play"}`);
         if (btn) {
-          btn.textContent = "▶ Play";
+          btn.textContent = preview.full ? "⏭ Full song" : "▶ Play";
           btn.classList.remove("on");
         }
         updateWakeLock();
       }
 
       // from / to are chart bars ({ si, gi, ghost }). No from: the whole chart.
-      function startPreview(songId, from, to) {
+      function startPreview(songId, from, to, full) {
         if (prog.running) stopProgression();
         stopPreview();
         if (!audioCtx) {
@@ -10524,7 +10547,7 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
           audioCtx = new AudioContextClass();
         }
         if (audioCtx.state === "suspended") audioCtx.resume();
-        const steps = previewSteps(getSong(songId));
+        const steps = full ? fullSongSteps(getSong(songId)) : previewSteps(getSong(songId));
         if (!steps.length) return;
         const same = (st, bar) => st.si === bar.si && st.gi === bar.gi && st.ghost === bar.ghost;
         let first = 0;
@@ -10547,6 +10570,7 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
           last = end;
         }
         preview.songId = songId;
+        preview.full = Boolean(full);
         previewFab.hidden = false;
         previewFab.textContent = "⏹ Stop";
         preview.steps = steps;
@@ -10557,7 +10581,7 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
         preview.out = audioCtx.createGain();
         preview.out.connect(audioCtx.destination);
         preview.at = performance.now();
-        const btn = document.querySelector(`#song-${songId} .cv-play`);
+        const btn = document.querySelector(`#song-${songId} ${full ? ".cv-full" : ".cv-play"}`);
         if (btn) {
           btn.textContent = "⏹ Stop";
           btn.classList.add("on");
@@ -10579,8 +10603,14 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
         const songId = Number(card.dataset.songId);
         if (e.target.closest(".cv-play")) {
           setRangePick(null);
-          if (preview.songId === songId) stopPreview();
+          if (preview.songId === songId && !preview.full) stopPreview();
           else startPreview(songId);
+          return;
+        }
+        if (e.target.closest(".cv-full")) {
+          setRangePick(null);
+          if (preview.songId === songId && preview.full) stopPreview();
+          else startPreview(songId, null, null, true);
           return;
         }
         if (e.target.closest(".cv-compact")) {
