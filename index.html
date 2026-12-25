@@ -2471,6 +2471,17 @@
     .pr-dot { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--bg-surface-elevated); border: 2px solid var(--accent-primary); font-size: 0.8rem; font-weight: 800; }
     .pr-dot.is-root { border-color: var(--accent-amber); color: var(--accent-amber); }
     .pr-dot.now { background: var(--accent-green); border-color: var(--accent-green); color: #06121f; }
+    .pr-neck td[data-ps] { cursor: pointer; }
+    .pr-pickbtn { align-self: flex-start; }
+    .pr-pickneck th:first-child { position: sticky; left: 0; z-index: 2; background: var(--bg-surface); min-width: 1.4rem; }
+    .pr-pickneck th.inlay { color: var(--accent-amber); font-weight: 800; }
+    .pr-pickneck td { min-width: 2.75rem; height: 2.75rem; padding: 0; }
+    .pr-pickdot { position: relative; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; padding: 0; border: 0; background: none; color: var(--text-primary); font: inherit; font-size: 0.85rem; font-weight: 700; cursor: pointer; }
+    .pr-pickdot span { background: var(--fret-wood); padding: 0 3px; }
+    .pr-pickdot.is-root { color: var(--accent-amber); font-weight: 800; }
+    .pr-pickdot.here { box-shadow: inset 0 0 0 3px var(--accent-amber); border-radius: 8px; }
+    .pr-pickdot[aria-disabled="true"] { opacity: 0.35; cursor: not-allowed; }
+    #practiceView.pr-picking > .pr-tab, #practiceView.pr-picking > .pr-side, .pr-picking .pr-about { display: none; }
     .pr-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .pr-run.on { border-color: var(--accent-red); color: var(--accent-red); }
     .pr-bpmctl { display: inline-flex; align-items: center; gap: 8px; }
@@ -2521,7 +2532,12 @@
       .pt-col > span { height: 1.2rem; }
       #practiceView > .pr-neckbox { grid-area: neck; gap: 4px; }
       .pr-neckbox .help-hint { display: none; }
+      #practiceView.pr-picking > .pr-neckbox { grid-column: 1 / -1; }
+      #practiceView.pr-picking > .pr-pickers { display: none; }
+      .pr-head .pr-pickbtn { order: 1; min-height: 34px; padding-block: 4px; }
+      .pr-head .pr-about { order: 2; }
       .pr-neck td { height: 1.9rem; }
+      .pr-pickneck td { height: 2.75rem; }
       .pr-dot { width: 1.6rem; height: 1.6rem; }
       #practiceView > .pr-side { grid-area: side; gap: 6px; align-self: start; }
       .pr-coach { gap: 6px; padding-top: 6px; }
@@ -2545,7 +2561,7 @@
         </svg>
         <span class="btn-label-desktop" id="setlistCountLabel">Setlist</span>
       </button>
-      <h1 class="brand-title">Bass Gig Guide <span class="brand-sub">• Concert Pitch <span id="appVersion" class="app-version">v3.14</span></span></h1>
+      <h1 class="brand-title">Bass Gig Guide <span class="brand-sub">• Concert Pitch <span id="appVersion" class="app-version">v3.15</span></span></h1>
     </div>
 
     <div class="header-controls">
@@ -2620,7 +2636,7 @@
         <details class="help-sec pr-how" open>
           <summary>How to practise (read once)</summary>
           <ol>
-            <li><b>Pick</b> a root note and a scale or triad below.</li>
+            <li><b>Pick</b> a root note and a scale or triad below, or tap <b>📍 Choose start on the neck</b> and tap the exact fret to start from.</li>
             <li><b>Read the tab</b> from left to right. The four lines are your strings (G on top, E at the bottom), the number is the fret, and under it are the note name and the finger (1 index, 2 middle, 3 ring, 4 little, 0 open). Tap any note to hear it.</li>
             <li><b>🔊 Hear it</b> once, and sing or hum along.</li>
             <li><b>Play it slowly</b> with no help. Pluck with index and middle in turn, and say the note names out loud.</li>
@@ -2641,7 +2657,7 @@
           <label data-only="mine">Bars <select class="pr-bars"></select></label>
           <label data-only="mine">Pace <select class="pr-pace"><option value="slow">Slow: one note per click</option><option value="written">As written: four 16ths per click</option></select></label>
           <span class="pr-manage" data-only="mine"><button type="button" class="btn pr-editbtn">✏️ Edit</button><button type="button" class="btn pr-delbtn">🗑 Delete</button><button type="button" class="btn pr-backupbtn" title="Save your exercises and other changes to a file">⬇ Download backup</button></span>
-          <label data-only="string">Shape starts on <select class="pr-string"><option value="0">E string</option><option value="1">A string</option></select></label>
+          <label data-only="string">Shape starts on <select class="pr-string"><option value="0">E string</option><option value="1">A string</option><option value="2">D string</option><option value="3">G string</option></select></label>
           <label data-only="gen">Direction <select class="pr-dir"><option value="updown">Up and down</option><option value="up">Up</option><option value="down">Down</option></select></label>
         </div>
 
@@ -2659,12 +2675,13 @@
         <div class="pr-head">
           <h2 class="pr-title"></h2>
           <p class="pr-about"></p>
+          <button type="button" class="btn pr-pickbtn" data-only="gen" aria-expanded="false">📍 Choose start on the neck</button>
         </div>
         <div class="pr-tab"></div>
         <div class="pr-neckbox">
         <div class="pr-nownote">&nbsp;</div>
         <div class="pr-neckwrap"></div>
-        <p class="help-hint" data-only="gen">On the neck: R and 8 are the root; other numbers are the step of the scale.</p>
+        <p class="help-hint" data-only="gen">On the neck: R and 8 are the root; other numbers are the step of the scale. Tap any fret to make it the root and start there.</p>
         <p class="help-hint pr-tip"></p>
         </div>
 
@@ -2881,6 +2898,7 @@
         <p>In a song's progression player, tick <b>4-beat get-ready</b> next to <b>Loop</b> to get 4 clicks between passes, with the first note shown as a dashed ghost.</p>
         <p><b>A−</b> / <b>A+</b> next to the tabs make the text smaller or bigger. Turn the tablet sideways and the whole practice page fits on one screen.</p>
         <p>The tabs at the top switch between <b>🎵 Songs</b>, <b>🎼 Practice</b> (scales and triads, with tab, note names and a neck map) and <b>📖 Glossary</b> (bass words explained, with search).</p>
+        <p>In Scales and Triads, tap <b>📍 Choose start on the neck</b> to see the whole neck, then tap a note: it becomes the root, played at that string and fret. Dimmed notes have no room for the shape. You can also tap a fret on the small neck.</p>
         <p>On the practice page <b>👂 Wait for me</b> moves on when the coach hears the right note, and <b>🥁 Play in time</b> scores notes and timing against a click. The coach matches note names, so the right note in another octave also counts.</p>
       </details>
 
@@ -9659,13 +9677,34 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
         return name.length > 2 ? PR_ROOTS[(rootPc + semis) % 12] : name;
       }
 
+      // A note past the outer strings, or behind the nut, moves to the same pitch on the next string.
+      function prSpot(string, fret) {
+        while (string > 3) { string--; fret += 5; }
+        while (string < 0) { string++; fret -= 5; }
+        while (fret < 0 && string > 0) { string--; fret += 5; }
+        return { string, fret };
+      }
+
+      // One finger per fret. A shape too wide for one hand position is split into several.
+      function prFingers(frets) {
+        const out = [];
+        const span = (a) => (a.length ? Math.max(...a) - Math.min(...a) : 0);
+        const reach = span(frets.filter((f) => f > 0)) <= 4 ? 4 : 3;
+        for (let i = 0; i < frets.length; ) {
+          let j = i + 1;
+          while (j < frets.length && span(frets.slice(i, j + 1).filter((f) => f > 0)) <= reach) j++;
+          const low = Math.min(...frets.slice(i, j).filter((f) => f > 0));
+          for (; i < j; i++) out.push(frets[i] === 0 ? 0 : Math.min(4, frets[i] - low + 1));
+        }
+        return out;
+      }
+
       function prPlace(shape, root, baseString, rootFret, chord) {
         const rootPc = (LETTER_PC[root[0]] + accToNum(root[1] || "")) % 12;
-        const frets = shape.map((n) => rootFret + n.f);
-        const low = Math.min(...frets.filter((f) => f > 0));
+        const spots = shape.map((n) => prSpot(baseString + n.s, rootFret + n.f));
+        const fingers = prFingers(spots.map((x) => x.fret));
         return shape.map((n, i) => {
-          const string = baseString + n.s;
-          const fret = frets[i];
+          const { string, fret } = spots[i];
           return {
             string,
             fret,
@@ -9673,7 +9712,7 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
             pc: (PR_STR[string].midi + fret) % 12,
             name: prSpell(root[0], rootPc, n.semis, n.deg),
             label: n.label,
-            finger: fret === 0 ? 0 : Math.min(4, fret - low + 1),
+            finger: fingers[i],
             chord: chord || ""
           };
         });
@@ -9686,12 +9725,32 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
         return seq.concat(down.slice(1)); // the top note is played once
       }
 
-      // o: { tab, root, onString, scale, triad, inv, mode, dir }
+      // Put a shape so that its root is the spot tapped on the neck. In an inversion that is the root
+      // that gets played, two strings and two frets above the shape's own starting point.
+      function prPlaceAt(shape, root, start, inverted, chord) {
+        return inverted ? prPlace(shape, root, start.s - 2, start.f - 2, chord) : prPlace(shape, root, start.s, start.f, chord);
+      }
+
+      const PR_MAX_FRET = 20;
+      // Can the chosen scale or triad start on this string and fret?
+      function prStartFits(o, s, f) {
+        const root = PR_ROOTS[(PR_STR[s].midi + f) % 12];
+        return prBuild(Object.assign({}, o, { root, start: { s, f } })).shape.every((n) => n.fret >= 0 && n.fret <= PR_MAX_FRET);
+      }
+
+      // The lowest fret on a string where this root works, or -1.
+      function prLowestStart(o, s) {
+        const pc = PR_ROOTS.indexOf(o.root);
+        for (let f = (pc - (PR_STR[s].midi % 12) + 12) % 12; f <= 15; f += 12) if (prStartFits(o, s, f)) return f;
+        return -1;
+      }
+
+      // o: { tab, root, onString, scale, triad, inv, mode, dir, start }; start is null or { s: string, f: fret }
       function prBuild(o) {
         const rootPc = (LETTER_PC[o.root[0]] + accToNum(o.root[1] || "")) % 12;
         if (o.tab === "scales") {
           const sc = PR_SCALES[o.scale];
-          const seq = prPlace(sc.notes, o.root, o.onString, prRootFret(rootPc, o.onString, sc.notes));
+          const seq = o.start ? prPlaceAt(sc.notes, o.root, o.start) : prPlace(sc.notes, o.root, o.onString, prRootFret(rootPc, o.onString, sc.notes));
           return { title: `${o.root} ${sc.name.toLowerCase()} scale`, about: sc.about, seq: prDirection(seq, o.dir), shape: seq };
         }
         if (o.triad === "key") {
@@ -9699,7 +9758,7 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
           // One base for the whole key, on the E string, so every chord shape fits on four strings.
           let base = (rootPc - 4 + 12) % 12;
           if (base === 0 && o.mode !== "minor") base = 12;
-          const roots = prPlace(scale.notes, o.root, 0, base);
+          const roots = o.start ? prPlaceAt(scale.notes, o.root, o.start) : prPlace(scale.notes, o.root, 0, base);
           const seq = [];
           const chords = [];
           roots.forEach((rt, i) => {
@@ -9707,7 +9766,7 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
             const tones = PR_TRIADS[type].inv[0].slice(0, 3);
             let f = rt.fret;
             let shape = tones;
-            if (f + Math.min(...tones.map((t) => t.f)) < 0) f += 12;
+            if (!o.start && f + Math.min(...tones.map((t) => t.f)) < 0) f += 12;
             const name = rt.name + suffix;
             chords.push(`${roman} ${name}`);
             const placed = prPlace(shape, rt.name, rt.string, f, `${name}`);
@@ -9719,7 +9778,7 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
         const tr = PR_TRIADS[o.triad];
         const shape = tr.inv[o.inv];
         const onString = o.inv ? 0 : o.onString; // inversions need all four strings
-        const seq = prPlace(shape, o.root, onString, prRootFret(rootPc, onString, shape));
+        const seq = o.start ? prPlaceAt(shape, o.root, o.start, o.inv > 0) : prPlace(shape, o.root, onString, prRootFret(rootPc, onString, shape));
         const invName = ["root position", "1st inversion (3rd lowest)", "2nd inversion (5th lowest)"][o.inv];
         return { title: `${o.root} ${tr.name.toLowerCase()} triad, ${invName}`, about: `${tr.about} Formula: ${tr.formula}.`, seq: prDirection(seq, o.dir), shape: seq };
       }
@@ -9788,7 +9847,7 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
       }
       /* PRACTICE-DATA-END */
 
-      const PR_DEFAULTS = { tab: "scales", root: "G", onString: 0, scale: "major", triad: "maj", inv: 0, mode: "major", dir: "updown", bpm: 60 };
+      const PR_DEFAULTS = { tab: "scales", root: "G", onString: 0, scale: "major", triad: "maj", inv: 0, mode: "major", dir: "updown", bpm: 60, start: null };
       function prPrefs() {
         const p = Object.assign({}, PR_DEFAULTS, store.practice || {});
         if (p.tab !== "triads" && p.tab !== "mine") p.tab = "scales";
@@ -9803,6 +9862,9 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
         if (![0, 1, 2].includes(p.inv)) p.inv = 0;
         if (p.mode !== "minor") p.mode = "major";
         if (!["up", "down", "updown"].includes(p.dir)) p.dir = "updown";
+        const at = p.start;
+        const inNeck = at && [0, 1, 2, 3].includes(at.s) && Number.isInteger(at.f) && at.f >= 0 && at.f <= PR_MAX_FRET;
+        if (!inNeck || PR_ROOTS[(PR_STR[at.s].midi + at.f) % 12] !== p.root || !prStartFits(p, at.s, at.f)) p.start = null;
         p.bpm = Math.max(20, Math.min(200, Math.round(Number(p.bpm)) || 60));
         store.practice = p;
         return p;
@@ -9811,7 +9873,7 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
       const practiceView = document.getElementById("practiceView");
       const $pr = (sel) => practiceView.querySelector(sel);
       // run: null, or { type: "wait" | "time" | "demo", ... }
-      const pr = { ex: null, run: null, pos: -1, marks: [], timers: [] };
+      const pr = { ex: null, run: null, pos: -1, marks: [], timers: [], picking: false };
 
       function prTabHtml() {
         const seq = pr.ex.seq;
@@ -9842,15 +9904,72 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
           html += `<tr><th>${PR_STR[s].name}</th>`;
           for (let f = from; f <= to; f++) {
             const n = shape.find((x) => x.string === s && x.fret === f);
-            html += `<td>${n ? `<span class="pr-dot${n.label === "R" || n.label === "8" ? " is-root" : ""}" data-s="${s}" data-f="${f}">${n.label}</span>` : ""}</td>`;
+            html += `<td data-ps="${s}" data-pf="${f}">${n ? `<span class="pr-dot${n.label === "R" || n.label === "8" ? " is-root" : ""}" data-s="${s}" data-f="${f}">${n.label}</span>` : ""}</td>`;
           }
           html += "</tr>";
         }
         return (chord ? `<div class="pr-chordname">${chord}</div>` : "") + html + "</tbody></table>";
       }
 
+      // The whole neck with every note name, for choosing where to start.
+      function prPickHtml() {
+        const p = prPrefs();
+        const at = pr.ex.shape.find((n) => n.label === "R") || pr.ex.shape[0];
+        const rootPc = PR_ROOTS.indexOf(p.root);
+        let html = '<table class="pr-neck pr-pickneck"><thead><tr><th></th>';
+        for (let f = 0; f <= 15; f++) html += `<th${[3, 5, 7, 9, 12, 15].includes(f) ? ' class="inlay"' : ""}>${f === 0 ? "open" : f}</th>`;
+        html += "</tr></thead><tbody>";
+        for (let s = 3; s >= 0; s--) {
+          html += `<tr><th>${PR_STR[s].name}</th>`;
+          for (let f = 0; f <= 15; f++) {
+            const pc = (PR_STR[s].midi + f) % 12;
+            const here = at.string === s && at.fret === f;
+            const cls = (pc === rootPc ? " is-root" : "") + (here ? " here" : "");
+            html += `<td data-ps="${s}" data-pf="${f}"><button type="button" class="pr-pickdot${cls}"${prStartFits(p, s, f) ? "" : ' aria-disabled="true"'}${here ? ' aria-current="true"' : ""} aria-label="Start on ${PR_ROOTS[pc]}, ${PR_STR[s].name} string, ${f === 0 ? "open" : "fret " + f}"><span>${PR_ROOTS[pc]}</span></button></td>`;
+          }
+          html += "</tr>";
+        }
+        return html + "</tbody></table>";
+      }
+
+      function prPick(on) {
+        prStop("");
+        pr.picking = on;
+        practiceView.classList.toggle("pr-picking", on);
+        $pr(".pr-pickbtn").textContent = on ? "✕ Close" : "📍 Choose start on the neck";
+        $pr(".pr-pickbtn").setAttribute("aria-expanded", String(on));
+        const wrap = $pr(".pr-neckwrap");
+        wrap.innerHTML = on ? prPickHtml() : "";
+        if (on) {
+          $pr(".pr-nownote").textContent = "Tap the root note you want to start from";
+          const here = wrap.querySelector(".here");
+          if (here) wrap.scrollLeft += here.getBoundingClientRect().left - wrap.getBoundingClientRect().left - wrap.clientWidth / 2;
+          $pr(".pr-neckbox").scrollIntoView({ block: "nearest" });
+        } else prPaint();
+        prFit();
+      }
+
+      function prStartAt(s, f) {
+        const p = prPrefs();
+        const where = `${PR_STR[s].name} string, ${f === 0 ? "open" : "fret " + f}`;
+        if (!prStartFits(p, s, f)) {
+          const text = `This shape runs off the neck from ${where}. Try another spot.`;
+          if (pr.picking) $pr(".pr-nownote").textContent = text;
+          else prStatus(text, "bad");
+          return;
+        }
+        p.root = PR_ROOTS[(PR_STR[s].midi + f) % 12];
+        p.start = { s, f };
+        if (s < 2) p.onString = s;
+        saveStore();
+        prRender();
+        playToneSequence([prHz(PR_STR[s].midi + f)], 0.9);
+        prStatus(`Root: ${p.root}, ${where}.`, "ok");
+      }
+
       // Show which note is up now (on the tab and the neck) and colour the judged ones.
       function prPaint() {
+        if (pr.picking) return;
         practiceView.querySelectorAll(".pt-col[data-i]").forEach((el) => {
           const i = Number(el.dataset.i);
           el.classList.toggle("now", i === pr.pos);
@@ -9952,6 +10071,7 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
       function prRender() {
         const p = prPrefs();
         prStop();
+        if (pr.picking) prPick(false);
         pr.marks = [];
         const list = store.exercises || [];
         const parsed = p.tab === "mine" && list[p.mine] ? prParse(list[p.mine].text) : null;
@@ -9979,7 +10099,10 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
         $pr(".pr-triad").value = p.triad;
         $pr(".pr-inv").value = String(p.inv);
         $pr(".pr-mode").value = p.mode;
-        $pr(".pr-string").value = String(p.onString);
+        if (p.tab !== "mine") $pr(".pr-string").querySelectorAll("option").forEach((o) => {
+          o.disabled = Number(o.value) > 1 && prLowestStart(p, Number(o.value)) < 0;
+        });
+        $pr(".pr-string").value = String(p.start ? p.start.s : p.onString);
         $pr(".pr-dir").value = p.dir;
         $pr(".pr-bpm").textContent = p.bpm;
         $pr(".pr-title").textContent = pr.ex.title;
@@ -10233,6 +10356,12 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
           prRender();
           return;
         }
+        if (e.target.closest(".pr-pickbtn")) return prPick(!pr.picking);
+        const spot = e.target.closest("[data-ps]");
+        if (spot) {
+          if (!pr.run && p.tab !== "mine") prStartAt(Number(spot.dataset.ps), Number(spot.dataset.pf));
+          return;
+        }
         const col = e.target.closest(".pt-col[data-i]");
         if (col) {
           if (pr.run) return;
@@ -10336,12 +10465,23 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
         if (t.classList.contains("pr-mine")) p.mine = Number(t.value);
         else if (t.classList.contains("pr-bars")) p.bars = Number(t.value);
         else if (t.classList.contains("pr-pace")) p.pace = t.value;
-        else if (t.classList.contains("pr-root")) p.root = t.value;
+        else if (t.classList.contains("pr-root")) {
+          const s = p.start ? p.start.s : 0;
+          p.root = t.value;
+          // on the D and G strings stay on the string; E and A use the usual low position
+          const f = s > 1 ? prLowestStart(p, s) : -1;
+          p.start = f < 0 ? null : { s, f };
+        }
         else if (t.classList.contains("pr-scale")) p.scale = t.value;
         else if (t.classList.contains("pr-triad")) p.triad = t.value;
         else if (t.classList.contains("pr-inv")) p.inv = Number(t.value);
         else if (t.classList.contains("pr-mode")) p.mode = t.value;
-        else if (t.classList.contains("pr-string")) p.onString = Number(t.value);
+        else if (t.classList.contains("pr-string")) {
+          const s = Number(t.value);
+          const f = s > 1 ? prLowestStart(p, s) : -1;
+          p.start = f < 0 ? null : { s, f };
+          if (s < 2) p.onString = s;
+        }
         else if (t.classList.contains("pr-dir")) p.dir = t.value;
         else return;
         saveStore();
