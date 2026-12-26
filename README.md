@@ -35,6 +35,8 @@ Above each song's chords, tap ▦ Chart to see them as a lead sheet (four bars a
 
 🎯 Place notes (Chart): tap a chord, then pick the string and fret to play it from (for example E-5 instead of A-0). Playing the chart, the generated tab and Full song all use your choice. ↺ Auto gives the choice back to the app. Placements stay on the device and are part of the backup.
 
+⇣ Scroll (Chart): the chart scrolls by itself, one row every four bars at the song's tempo, with no sound. − / + change the speed (0.5× to 2×); ⏹ Stop scroll floats at the bottom right. Starting Play stops it. In the chart editor, "Type the whole section" has Select all, Copy all and Paste buttons.
+
 ## Practice and glossary
 The tabs at the top switch between Songs, Practice and Glossary. Practice has scales (major, minors, pentatonics, blues, Dorian, Mixolydian) and triads (with inversions and all triads in a key) as tab, note names, fingering and a neck map. "Choose start on the neck" shows the whole neck: tap a note to make it the root and start at that string and fret. "Wait for me" and "Play in time" use the listening coach. The glossary explains bass terms and has a search box.
 

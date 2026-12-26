@@ -1307,6 +1307,8 @@
       flex: 1; min-height: 40px; font: inherit; font-size: 1rem; padding: 6px 9px; border-radius: 8px; border: 1px solid #3b4d75; background: #090d16; color: #f8fafc;
     }
     .lc-ed-row textarea { min-height: 64px; resize: vertical; }
+    .lc-clipbtns { margin-bottom: 8px; align-items: center; }
+    .lc-clipmsg { font-size: 0.8rem; opacity: 0.8; }
     .lc-ed-btns { display: flex; flex-wrap: wrap; gap: 6px; }
     .lc-ed .btn { min-height: 40px; padding: 4px 11px; font-size: 0.88rem; }
     .lc-ed-split { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; margin: 4px 0 6px; font-size: 0.85rem; color: #cbd5e1; }
@@ -1376,6 +1378,12 @@
     .lead-chart:not(.editing) .lc-bar { cursor: pointer; -webkit-tap-highlight-color: transparent; }
     .lc-bar.pv-range { box-shadow: inset 0 -5px 0 #38bdf8; background: rgba(56, 189, 248, 0.14); }
     .lc-bar.pv-wait { outline: 3px dashed #d97706; outline-offset: -3px; }
+    .cv-scroll.on { border-color: var(--accent-red); color: var(--accent-red); }
+    .cv-scrollspd { min-width: 40px; padding: 4px 10px; }
+    .cv-scrollval { font-weight: 800; min-width: 2.4em; text-align: center; }
+    .sc-fab { position: fixed; right: 14px; bottom: calc(86px + env(safe-area-inset-bottom, 0px)); z-index: 45; min-height: 56px; padding: 10px 22px; border-radius: 30px; border: 2px solid var(--accent-red); background: var(--bg-card, #111827); color: var(--accent-red); font-weight: 800; box-shadow: 0 4px 16px rgba(0,0,0,.45); }
+    .sc-fab[hidden] { display: none; }
+    @media print { .sc-fab { display: none !important; } }
     .cv-place.on { border-color: var(--accent-amber); background: var(--accent-amber-bg); color: var(--accent-amber); }
     .cv-placebox { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
     .cv-placename { font-size: 1.05rem; margin-right: 4px; }
@@ -2568,7 +2576,7 @@
         </svg>
         <span class="btn-label-desktop" id="setlistCountLabel">Setlist</span>
       </button>
-      <h1 class="brand-title">Bass Gig Guide <span class="brand-sub">• Concert Pitch <span id="appVersion" class="app-version">v3.15</span></span></h1>
+      <h1 class="brand-title">Bass Gig Guide <span class="brand-sub">• Concert Pitch <span id="appVersion" class="app-version">v3.17</span></span></h1>
     </div>
 
     <div class="header-controls">
@@ -3237,7 +3245,7 @@ E|-----------------|-1---1---1---1---|`
          3b. SAVED DATA (setlist order, notes, tempos, edited chords) + SETLIST HELPERS
          ---------------------------------------------------------------------- */
       const STORE_KEY = "bassGigGuideData";
-      const store = { order: [], hidden: [], notes: {}, bpm: {}, edits: {}, sync: {}, awake: false, loopRest: false, compact: false, writtenTab: false, ytMute: false, ytHide: false, countIn: 8, forms: {}, progView: "neck", slideMode: "scroll", startSpot: {}, transpose: {}, barFixes: {}, chartPos: {}, chordView: "rows", coach: { lat: null, grid: 2, deviceId: "" } };
+      const store = { order: [], hidden: [], notes: {}, bpm: {}, edits: {}, sync: {}, awake: false, loopRest: false, compact: false, scrollSpeed: 1, writtenTab: false, ytMute: false, ytHide: false, countIn: 8, forms: {}, progView: "neck", slideMode: "scroll", startSpot: {}, transpose: {}, barFixes: {}, chartPos: {}, chordView: "rows", coach: { lat: null, grid: 2, deviceId: "" } };
       const fixCache = new WeakMap();
       let fixRev = 0;
       let storageWarned = false;
@@ -3267,6 +3275,7 @@ E|-----------------|-1---1---1---1---|`
         if (typeof data.awake === "boolean") store.awake = data.awake;
         if (typeof data.loopRest === "boolean") store.loopRest = data.loopRest;
         if (typeof data.compact === "boolean") store.compact = data.compact;
+        if ([0.5, 0.75, 1, 1.5, 2].includes(data.scrollSpeed)) store.scrollSpeed = data.scrollSpeed;
         if (typeof data.writtenTab === "boolean") store.writtenTab = data.writtenTab;
         if (typeof data.ytMute === "boolean") store.ytMute = data.ytMute;
         if (typeof data.ytHide === "boolean") store.ytHide = data.ytHide;
@@ -6421,6 +6430,52 @@ E|-----------------|-1---1---1---1---|`
         return list.sort((a, b) => a.hz - b.hz || b.si - a.si);
       }
 
+      // Scroll play: the chart moves up by itself, one row (four bars) every sixteen beats at the song's tempo
+      let autoScroll = null; // { songId, raf, last, pos }
+      const SCROLL_SPEEDS = [0.5, 0.75, 1, 1.5, 2];
+      const scrollFab = document.createElement("button");
+      scrollFab.type = "button";
+      scrollFab.className = "btn sc-fab";
+      scrollFab.textContent = "⏹ Stop scroll";
+      scrollFab.hidden = true;
+      document.body.appendChild(scrollFab);
+      function stopAutoScroll() {
+        if (!autoScroll) return;
+        const id = autoScroll.songId;
+        cancelAnimationFrame(autoScroll.raf);
+        autoScroll = null;
+        scrollFab.hidden = true;
+        refreshChordArea(id);
+      }
+      function startAutoScroll(songId) {
+        stopAutoScroll();
+        stopPreview();
+        autoScroll = { songId, raf: 0, last: 0, pos: window.scrollY };
+        scrollFab.hidden = false;
+        refreshChordArea(songId);
+        const tick = (now) => {
+          if (!autoScroll) return;
+          const a = autoScroll;
+          const chart = document.querySelector(`#song-${a.songId} .lead-chart`);
+          if (!chart) return stopAutoScroll();
+          const rows = chart.querySelectorAll(".lc-row");
+          const rowH = rows.length > 1 ? (rows[rows.length - 1].getBoundingClientRect().top - rows[0].getBoundingClientRect().top) / (rows.length - 1) : 80;
+          const pxPerSec = (Math.max(30, rowH) / ((BEATS_PER_BAR * 4 * 60) / effectiveBpm(a.songId))) * store.scrollSpeed;
+          const dt = a.last ? Math.min(0.1, (now - a.last) / 1000) : 0;
+          a.last = now;
+          // if the person moved the page themselves, carry on from where they left it
+          if (Math.abs(window.scrollY - a.pos) > 3) a.pos = window.scrollY;
+          const before = window.scrollY;
+          a.pos += pxPerSec * dt;
+          window.scrollTo(0, a.pos);
+          const end = chart.getBoundingClientRect().bottom < window.innerHeight * 0.6;
+          if (end || (dt && window.scrollY === before && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2)) return stopAutoScroll();
+          a.raf = requestAnimationFrame(tick);
+        };
+        autoScroll.raf = requestAnimationFrame(tick);
+      }
+      scrollFab.addEventListener("click", stopAutoScroll);
+
       let placeMode = null; // { songId, sel: { si, gi, ci, chord } | null } while 🎯 Place notes is on
 
       function placeBoxHtml(song) {
@@ -6545,6 +6600,7 @@ E|-----------------|-1---1---1---1---|`
             const bsec = base && base.chords[si];
             html += `<div class="lc-ed lc-textsec" data-si="${si}"><div class="lc-ed-head"><b>Type the whole section</b>${transposeOf(song.id) ? " · shown in the original key" : ""}</div>`;
             html += `<div class="lc-ed-row"><textarea class="lc-textin" spellcheck="false" autocomplete="off">${esc(bsec ? bsec.seq : c.seq)}</textarea></div>`;
+            html += `<div class="lc-ed-btns lc-clipbtns"><button type="button" class="btn lc-clip" data-clip="all">☑ Select all</button><button type="button" class="btn lc-clip" data-clip="copy">📄 Copy all</button><button type="button" class="btn lc-clip" data-clip="paste">📥 Paste</button><span class="lc-clipmsg" aria-live="polite"></span></div>`;
             html += `<div class="lc-ed-btns"><button type="button" class="btn btn-primary lc-textsave">Save</button><button type="button" class="btn lc-textcancel">Cancel</button></div>`;
             html += `<div class="lc-ed-note">Use | between bars, (x2) to repeat, (4 bars) to hold a chord.</div><div class="lc-ed-msg">${esc(ed.msg || "")}</div></div>`;
             html += `</div>`;
@@ -6661,6 +6717,11 @@ E|-----------------|-1---1---1---1---|`
           html += `<button type="button" class="btn cv-compact${store.compact ? " on" : ""}" aria-pressed="${store.compact}" title="Play each note where it is closest to the others">🤏 Compact</button>`;
         }
         if (chart && !editing) {
+          const sc = autoScroll && autoScroll.songId === songId;
+          html += `<button type="button" class="btn cv-scroll${sc ? " on" : ""}" aria-pressed="${Boolean(sc)}" title="The chart scrolls by itself at the song's tempo, without sound">${sc ? "⏹ Scroll" : "⇣ Scroll"}</button>`;
+          if (sc) html += `<button type="button" class="btn cv-scrollspd" data-d="-1" aria-label="Slower">−</button><span class="cv-scrollval">${store.scrollSpeed}×</span><button type="button" class="btn cv-scrollspd" data-d="1" aria-label="Faster">+</button>`;
+        }
+        if (chart && !editing) {
           const placing = placeMode && placeMode.songId === songId;
           html += `<button type="button" class="btn cv-place${placing ? " on" : ""}" aria-pressed="${Boolean(placing)}" title="Choose the string and fret for each chord">🎯 Place notes</button>`;
         }
@@ -6707,7 +6768,10 @@ E|-----------------|-1---1---1---1---|`
 
       function setChordView(view) {
         if (view !== "chart" && chartEd) chartClose(true);
-        if (view !== "chart") placeMode = null;
+        if (view !== "chart") {
+          placeMode = null;
+          stopAutoScroll();
+        }
         store.chordView = view === "chart" ? "chart" : "rows";
         saveStore();
         document.querySelectorAll("#songsContainer .song-card").forEach((card) => {
@@ -6896,6 +6960,33 @@ E|-----------------|-1---1---1---1---|`
           chartClose(true);
           openSongsModal();
           setSongsMsg("Your chart changes are included. Type the band passphrase and tap “Make encrypted file for the band”, then upload songs.enc.");
+          return;
+        }
+        const clipBtn = e.target.closest(".lc-clip");
+        if (clipBtn) {
+          const box = clipBtn.closest(".lc-textsec");
+          const ta = box.querySelector(".lc-textin");
+          const msg = box.querySelector(".lc-clipmsg");
+          const say = (t) => { msg.textContent = t; };
+          const kind = clipBtn.dataset.clip;
+          ta.focus();
+          if (kind === "all") {
+            ta.select();
+            say("Everything is selected.");
+          } else if (kind === "copy") {
+            ta.select();
+            const old = () => { let ok = false; try { ok = document.execCommand("copy"); } catch (err) {} say(ok ? "Copied." : "Selected. Press and hold, then choose Copy."); };
+            if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ta.value).then(() => say("Copied."), old);
+            else old();
+          } else if (navigator.clipboard && navigator.clipboard.readText) {
+            navigator.clipboard.readText().then((t) => {
+              if (!t) return say("The clipboard is empty.");
+              const a = ta.selectionStart;
+              const z = ta.selectionEnd;
+              ta.setRangeText(t, a, z, "end");
+              say("Pasted.");
+            }, () => say("Your browser blocked it. Press and hold in the box, then choose Paste."));
+          } else say("Press and hold in the box, then choose Paste.");
           return;
         }
         if (e.target.closest(".lc-textcancel")) {
@@ -11069,6 +11160,7 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
 
       // from / to are chart bars ({ si, gi, ghost }). No from: the whole chart.
       function startPreview(songId, from, to, full) {
+        stopAutoScroll();
         if (prog.running) stopProgression();
         stopPreview();
         if (!audioCtx) {
@@ -11157,6 +11249,19 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
             if (s) renderChordArea(el, s);
           });
           previewPaint(false);
+          return;
+        }
+        if (e.target.closest(".cv-scroll")) {
+          if (autoScroll && autoScroll.songId === songId) stopAutoScroll();
+          else startAutoScroll(songId);
+          return;
+        }
+        const spd = e.target.closest(".cv-scrollspd");
+        if (spd) {
+          const i = SCROLL_SPEEDS.indexOf(store.scrollSpeed);
+          store.scrollSpeed = SCROLL_SPEEDS[Math.max(0, Math.min(SCROLL_SPEEDS.length - 1, (i < 0 ? 2 : i) + Number(spd.dataset.d)))];
+          saveStore();
+          refreshChordArea(songId);
           return;
         }
         if (e.target.closest(".cv-place")) {
