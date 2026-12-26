@@ -2576,7 +2576,7 @@
         </svg>
         <span class="btn-label-desktop" id="setlistCountLabel">Setlist</span>
       </button>
-      <h1 class="brand-title">Bass Gig Guide <span class="brand-sub">• Concert Pitch <span id="appVersion" class="app-version">v3.17</span></span></h1>
+      <h1 class="brand-title">Bass Gig Guide <span class="brand-sub">• Concert Pitch <span id="appVersion" class="app-version">v3.18</span></span></h1>
     </div>
 
     <div class="header-controls">
@@ -6450,26 +6450,72 @@ E|-----------------|-1---1---1---1---|`
       function startAutoScroll(songId) {
         stopAutoScroll();
         stopPreview();
-        autoScroll = { songId, raf: 0, last: 0, pos: window.scrollY };
+        const song = getSong(songId);
+        const chart = document.querySelector(`#song-${songId} .lead-chart`);
+        if (!song || !chart) return;
+        // the order the song is played in (🧩 Form: parts, repeats, pauses); with no Form, the chart as written
+        const rows = Array.from(chart.querySelectorAll(".lc-row"));
+        const steps = fullSongSteps(song);
+        const plan = []; // one entry per bar: { row, beats }
+        let lastRow = rows[0] || null;
+        for (let i = 0; i < steps.length; i++) {
+          const st = steps[i];
+          if (i > 0 && !st.pause && st.si === steps[i - 1].si && st.gi === steps[i - 1].gi && st.ghost === steps[i - 1].ghost) {
+            plan[plan.length - 1].beats += st.beats; // a second chord in the same bar
+            continue;
+          }
+          let row = lastRow; // a pause stays where it is
+          if (!st.pause) {
+            const bar = previewBarEl(songId, st);
+            row = (bar && bar.closest(".lc-row")) || lastRow;
+          }
+          lastRow = row;
+          plan.push({ row, beats: st.beats });
+        }
+        if (!plan.length) return;
+        // join neighbouring bars on the same line into one run, with its start and end in beats
+        const runs = [];
+        let beat = 0;
+        plan.forEach((p) => {
+          const last = runs[runs.length - 1];
+          if (last && last.row === p.row) last.end = beat + p.beats;
+          else runs.push({ row: p.row, start: beat, end: beat + p.beats });
+          beat += p.beats;
+        });
+        const totalBeats = beat;
+        autoScroll = { songId, raf: 0, last: 0, pos: window.scrollY, beat: 0 };
         scrollFab.hidden = false;
         refreshChordArea(songId);
+        // the chart is redrawn when a button is tapped, so the lines are looked up by number every frame
+        runs.forEach((r) => { r.idx = Math.max(0, rows.indexOf(r.row)); });
+        const anchor = () => Math.max(0, document.querySelector(".top-header").getBoundingClientRect().bottom) + 14;
+        const rowY = (el) => el.getBoundingClientRect().top + window.scrollY - anchor();
         const tick = (now) => {
           if (!autoScroll) return;
           const a = autoScroll;
-          const chart = document.querySelector(`#song-${a.songId} .lead-chart`);
-          if (!chart) return stopAutoScroll();
-          const rows = chart.querySelectorAll(".lc-row");
-          const rowH = rows.length > 1 ? (rows[rows.length - 1].getBoundingClientRect().top - rows[0].getBoundingClientRect().top) / (rows.length - 1) : 80;
-          const pxPerSec = (Math.max(30, rowH) / ((BEATS_PER_BAR * 4 * 60) / effectiveBpm(a.songId))) * store.scrollSpeed;
           const dt = a.last ? Math.min(0.1, (now - a.last) / 1000) : 0;
           a.last = now;
+          const beatSec = 60 / effectiveBpm(a.songId) / store.scrollSpeed;
+          a.beat += dt / beatSec;
+          if (a.beat >= totalBeats) return stopAutoScroll();
+          const run = runs.find((r) => a.beat < r.end) || runs[runs.length - 1];
+          const p = Math.max(0, Math.min(1, (a.beat - run.start) / (run.end - run.start)));
+          const live = document.querySelectorAll(`#song-${a.songId} .lead-chart .lc-row`);
+          const cur = live[run.idx];
+          if (!cur) return stopAutoScroll();
+          const below = live[run.idx + 1];
+          const y0 = rowY(cur);
+          // slide down towards the next line only while the music really moves on to it;
+          // a line that is played again (a repeat) stays put until the form moves on
+          const ri = runs.indexOf(run);
+          const goesDown = runs[ri + 1] ? runs[ri + 1].idx === run.idx + 1 && run.end - run.start <= cur.querySelectorAll(".lc-bar").length * BEATS_PER_BAR + 0.01 : false;
+          const y1 = goesDown && below ? rowY(below) : y0;
+          const want = y0 + (y1 - y0) * p;
           // if the person moved the page themselves, carry on from where they left it
           if (Math.abs(window.scrollY - a.pos) > 3) a.pos = window.scrollY;
-          const before = window.scrollY;
-          a.pos += pxPerSec * dt;
+          // follows closely while the lines move on, and glides when a repeat jumps back
+          a.pos += (want - a.pos) * Math.min(1, dt * 8);
           window.scrollTo(0, a.pos);
-          const end = chart.getBoundingClientRect().bottom < window.innerHeight * 0.6;
-          if (end || (dt && window.scrollY === before && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2)) return stopAutoScroll();
           a.raf = requestAnimationFrame(tick);
         };
         autoScroll.raf = requestAnimationFrame(tick);
@@ -6718,7 +6764,7 @@ E|-----------------|-1---1---1---1---|`
         }
         if (chart && !editing) {
           const sc = autoScroll && autoScroll.songId === songId;
-          html += `<button type="button" class="btn cv-scroll${sc ? " on" : ""}" aria-pressed="${Boolean(sc)}" title="The chart scrolls by itself at the song's tempo, without sound">${sc ? "⏹ Scroll" : "⇣ Scroll"}</button>`;
+          html += `<button type="button" class="btn cv-scroll${sc ? " on" : ""}" aria-pressed="${Boolean(sc)}" title="The chart scrolls by itself at the song's tempo and in the Form order, without sound">${sc ? "⏹ Scroll" : "⇣ Scroll"}</button>`;
           if (sc) html += `<button type="button" class="btn cv-scrollspd" data-d="-1" aria-label="Slower">−</button><span class="cv-scrollval">${store.scrollSpeed}×</span><button type="button" class="btn cv-scrollspd" data-d="1" aria-label="Faster">+</button>`;
         }
         if (chart && !editing) {
