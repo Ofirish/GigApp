@@ -1376,6 +1376,13 @@
     .lead-chart:not(.editing) .lc-bar { cursor: pointer; -webkit-tap-highlight-color: transparent; }
     .lc-bar.pv-range { box-shadow: inset 0 -5px 0 #38bdf8; background: rgba(56, 189, 248, 0.14); }
     .lc-bar.pv-wait { outline: 3px dashed #d97706; outline-offset: -3px; }
+    .cv-place.on { border-color: var(--accent-amber); background: var(--accent-amber-bg); color: var(--accent-amber); }
+    .cv-placebox { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .cv-placename { font-size: 1.05rem; margin-right: 4px; }
+    .cv-spot, .cv-spotauto { min-height: 38px; padding: 4px 11px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.9rem; }
+    .cv-spot.on { border-color: var(--accent-amber); background: var(--accent-amber-bg); color: var(--accent-amber); font-weight: 800; }
+    .lead-chart.placing .lc-cw[data-ci] { cursor: pointer; border-radius: 6px; outline: 1px dashed var(--accent-amber); outline-offset: 2px; }
+    .lead-chart.placing .lc-cw.lc-placesel { outline: 2px solid var(--accent-amber); background: var(--accent-amber-bg); }
     .cv-range.on, .cv-compact.on { border-color: var(--accent-amber); background: var(--accent-amber-bg); color: var(--accent-amber); }
     .lc-bar.pv-now { background: rgba(251, 191, 36, 0.45); box-shadow: inset 0 0 0 3px #d97706; }
     .chord-row.pv-wait, .chord-link.pv-wait { outline: 3px dashed #d97706; outline-offset: -1px; border-radius: 8px; }
@@ -3230,7 +3237,7 @@ E|-----------------|-1---1---1---1---|`
          3b. SAVED DATA (setlist order, notes, tempos, edited chords) + SETLIST HELPERS
          ---------------------------------------------------------------------- */
       const STORE_KEY = "bassGigGuideData";
-      const store = { order: [], hidden: [], notes: {}, bpm: {}, edits: {}, sync: {}, awake: false, loopRest: false, compact: false, writtenTab: false, ytMute: false, ytHide: false, countIn: 8, forms: {}, progView: "neck", slideMode: "scroll", startSpot: {}, transpose: {}, barFixes: {}, chordView: "rows", coach: { lat: null, grid: 2, deviceId: "" } };
+      const store = { order: [], hidden: [], notes: {}, bpm: {}, edits: {}, sync: {}, awake: false, loopRest: false, compact: false, writtenTab: false, ytMute: false, ytHide: false, countIn: 8, forms: {}, progView: "neck", slideMode: "scroll", startSpot: {}, transpose: {}, barFixes: {}, chartPos: {}, chordView: "rows", coach: { lat: null, grid: 2, deviceId: "" } };
       const fixCache = new WeakMap();
       let fixRev = 0;
       let storageWarned = false;
@@ -3251,7 +3258,7 @@ E|-----------------|-1---1---1---1---|`
         if (!data || typeof data !== "object") return false;
         if (Array.isArray(data.order)) store.order = data.order.map(Number).filter(Number.isFinite);
         if (Array.isArray(data.hidden)) store.hidden = data.hidden.map(Number).filter(Number.isFinite);
-        ["notes", "bpm", "edits", "sync", "forms", "startSpot", "transpose", "barFixes"].forEach((k) => {
+        ["notes", "bpm", "edits", "sync", "forms", "startSpot", "transpose", "barFixes", "chartPos"].forEach((k) => {
           if (data[k] && typeof data[k] === "object" && !Array.isArray(data[k])) store[k] = data[k];
         });
         if (data.practice && typeof data.practice === "object" && !Array.isArray(data.practice)) store.practice = data.practice;
@@ -6383,7 +6390,53 @@ E|-----------------|-1---1---1---1---|`
             }));
           });
         });
-        return store.compact ? compactPositions(song, map) : map;
+        const out = store.compact ? compactPositions(song, map) : map;
+        // fret places the player chose by hand (🎯 Place notes) win over the automatic ones
+        const cp = store.chartPos && store.chartPos[song.id];
+        if (cp) {
+          song.chords.forEach((c, si) => {
+            lcItems(c.seq).forEach((it) => {
+              if (it.type !== "bar" || it.ghost || it.rest) return;
+              const arr = out.get(`${si}:${it.gi}`);
+              if (!arr) return;
+              it.chords.forEach((sym, ci) => {
+                const o = cp[`${si}:${it.gi}:${ci}`];
+                if (o && o.chord === sym && arr[ci]) arr[ci] = { string: o.string, fret: o.fret };
+              });
+            });
+          });
+        }
+        return out;
+      }
+
+      // Every spot on the neck that plays this chord's bass note, lowest sound first
+      function placeSpots(sym) {
+        const ch = parseChord(sym);
+        if (!ch) return [];
+        const pc = ch.bass ? ch.bass.pc : ch.rootPc;
+        const list = [];
+        NECK_STRINGS.forEach((st, si) => {
+          for (let f = 0; f <= NECK_MAX_FRET; f++) if ((st.pc + f) % 12 === pc) list.push({ string: st.name, fret: f, si, hz: st.hz * Math.pow(2, f / 12) });
+        });
+        return list.sort((a, b) => a.hz - b.hz || b.si - a.si);
+      }
+
+      let placeMode = null; // { songId, sel: { si, gi, ci, chord } | null } while 🎯 Place notes is on
+
+      function placeBoxHtml(song) {
+        if (!placeMode || placeMode.songId !== song.id) return "";
+        const sel = placeMode.sel;
+        let html = `<div class="cv-placebox">`;
+        if (!sel) return html + `<span class="lc-hint">Tap a chord in the chart, then pick where to play it.</span></div>`;
+        const cur = (chartPositions(song).get(`${sel.si}:${sel.gi}`) || [])[sel.ci];
+        const own = store.chartPos[song.id] && store.chartPos[song.id][`${sel.si}:${sel.gi}:${sel.ci}`];
+        html += `<b class="cv-placename">${esc(sel.chord)}</b>`;
+        placeSpots(sel.chord).forEach((p) => {
+          const on = cur && cur.string === p.string && cur.fret === p.fret;
+          html += `<button type="button" class="btn cv-spot${on ? " on" : ""}" data-s="${p.string}" data-f="${p.fret}">${p.string}-${p.fret}</button>`;
+        });
+        html += `<button type="button" class="btn cv-spotauto"${own ? "" : " disabled"} title="Let the app choose this one again">↺ Auto</button>`;
+        return html + `</div>`;
       }
 
       // Compact: one spot for each note, chosen so the notes sit as close together as possible
@@ -6471,15 +6524,15 @@ E|-----------------|-1---1---1---1---|`
         if (it.repEnd && it.repEnd !== 2) html += `<span class="lc-x">×${it.repEnd}</span>`;
         if (it.pct) html += `<div class="lc-chords"><span class="lc-pct" aria-label="Same as the bar before">%</span></div><div class="lc-chords lc-pctpos">${it.chords.map((c, ci) => lcPosHtml(opts.pos, si, it.gi, ci)).join("")}</div>`;
         else if (it.rest) html += `<div class="lc-chords"><span class="lc-rest">rest</span></div>`;
-        else html += `<div class="lc-chords${it.chords.length === 1 ? " one" : ""}">${it.chords.map((c, ci) => `<span class="lc-cw">${lcChordHtml(c, opts.links)}${lcPosHtml(opts.pos, si, it.gi, ci)}</span>`).join("")}</div>`;
+        else html += `<div class="lc-chords${it.chords.length === 1 ? " one" : ""}">${it.chords.map((c, ci) => `<span class="lc-cw${opts.place && !it.ghost && opts.place.sel && opts.place.sel.si === si && opts.place.sel.gi === it.gi && opts.place.sel.ci === ci ? " lc-placesel" : ""}"${it.ghost ? "" : ` data-ci="${ci}"`} data-chord="${esc(c)}">${lcChordHtml(c, opts.links)}${lcPosHtml(opts.pos, si, it.gi, ci)}</span>`).join("")}</div>`;
         return html + `</div>`;
       }
 
       function lcHtml(song) {
         const ed = chartEd && chartEd.songId === song.id ? chartEd : null;
-        const opts = { links: false, sel: ed && ed.sel, pos: chartPositions(song) }; // in the chart a tap plays
+        const opts = { links: false, sel: ed && ed.sel, pos: chartPositions(song), place: !ed && placeMode && placeMode.songId === song.id ? placeMode : null }; // in the chart a tap plays
         const capo = song.capoLabel && song.capoLabel !== "No Capo" ? `<br>${esc(song.capoLabel)}` : "";
-        let html = `<div class="lead-chart${ed ? " editing" : ""}" data-song-id="${song.id}">`;
+        let html = `<div class="lead-chart${ed ? " editing" : ""}${opts.place ? " placing" : ""}" data-song-id="${song.id}">`;
         html += `<div class="lc-head"><div class="lc-l"><span class="lc-bpm">♩</span> = ${esc(effectiveBpm(song.id))}${capo}</div>`;
         html += `<div class="lc-t">${esc(song.title)}${song.hebrew ? `<div class="lc-heb">${esc(song.hebrew)}</div>` : ""}</div>`;
         html += `<div class="lc-r">${esc(song.concertKey)}</div></div>`;
@@ -6608,6 +6661,10 @@ E|-----------------|-1---1---1---1---|`
           html += `<button type="button" class="btn cv-compact${store.compact ? " on" : ""}" aria-pressed="${store.compact}" title="Play each note where it is closest to the others">🤏 Compact</button>`;
         }
         if (chart && !editing) {
+          const placing = placeMode && placeMode.songId === songId;
+          html += `<button type="button" class="btn cv-place${placing ? " on" : ""}" aria-pressed="${Boolean(placing)}" title="Choose the string and fret for each chord">🎯 Place notes</button>`;
+        }
+        if (chart && !editing) {
           const picking = rangePick && rangePick.songId === songId;
           html += `<button type="button" class="btn cv-range${picking ? " on" : ""}" title="Choose a first and last bar to practise in a loop">🔁 Loop range</button>`;
           html += `<span class="lc-hint">${picking ? (rangePick.from ? "Now tap the last bar." : "Tap the first bar.") : "Tap a bar to play from it."}</span>`;
@@ -6622,6 +6679,7 @@ E|-----------------|-1---1---1---1---|`
             html += `<button type="button" class="btn lc-tbtn lc-edit" title="Tap bars to change chords and bar lines">✏️ Tap to edit</button>`;
           }
         }
+        if (chart && !editing) html += placeBoxHtml(getSong(songId));
         return html;
       }
 
@@ -6649,6 +6707,7 @@ E|-----------------|-1---1---1---1---|`
 
       function setChordView(view) {
         if (view !== "chart" && chartEd) chartClose(true);
+        if (view !== "chart") placeMode = null;
         store.chordView = view === "chart" ? "chart" : "rows";
         saveStore();
         document.querySelectorAll("#songsContainer .song-card").forEach((card) => {
@@ -7117,7 +7176,7 @@ E|-----------------|-1---1---1---1---|`
         try {
           const data = JSON.parse(backupText.value);
           if (!data || data.app !== "bass-gig-guide") throw new Error("not a backup");
-          Object.assign(store, { order: [], hidden: [], notes: {}, bpm: {}, edits: {}, sync: {}, forms: {}, ytMute: false, ytHide: false, countIn: 8, progView: "neck", slideMode: "scroll", startSpot: {}, transpose: {} });
+          Object.assign(store, { order: [], hidden: [], notes: {}, bpm: {}, edits: {}, sync: {}, forms: {}, ytMute: false, ytHide: false, countIn: 8, progView: "neck", slideMode: "scroll", startSpot: {}, transpose: {}, chartPos: {} });
           mergeStore(data);
           saveStore();
           setlistDirty = true;
@@ -11099,6 +11158,45 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
           });
           previewPaint(false);
           return;
+        }
+        if (e.target.closest(".cv-place")) {
+          stopPreview();
+          setRangePick(null);
+          placeMode = placeMode && placeMode.songId === songId ? null : { songId, sel: null };
+          refreshChordArea(songId);
+          return;
+        }
+        if (placeMode && placeMode.songId === songId && !chartEd) {
+          const spot = e.target.closest(".cv-spot");
+          const sel = placeMode.sel;
+          if (spot && sel) {
+            const s = spot.dataset.s;
+            const f = Number(spot.dataset.f);
+            if (!store.chartPos[songId]) store.chartPos[songId] = {};
+            store.chartPos[songId][`${sel.si}:${sel.gi}:${sel.ci}`] = { string: s, fret: f, chord: sel.chord };
+            saveStore();
+            refreshChordArea(songId);
+            const st = NECK_STRINGS.find((x) => x.name === s);
+            if (st) playToneSequence([st.hz * Math.pow(2, f / 12)], 0.5);
+            return;
+          }
+          if (e.target.closest(".cv-spotauto") && sel) {
+            if (store.chartPos[songId]) delete store.chartPos[songId][`${sel.si}:${sel.gi}:${sel.ci}`];
+            saveStore();
+            refreshChordArea(songId);
+            return;
+          }
+          const cw = e.target.closest(".lead-chart .lc-cw[data-ci]");
+          if (cw) {
+            const barEl = cw.closest(".lc-bar");
+            placeMode.sel = { si: Number(barEl.dataset.si), gi: Number(barEl.dataset.gi), ci: Number(cw.dataset.ci), chord: cw.dataset.chord };
+            refreshChordArea(songId);
+            const pos = (chartPositions(getSong(songId)).get(`${placeMode.sel.si}:${placeMode.sel.gi}`) || [])[placeMode.sel.ci];
+            const st = pos && NECK_STRINGS.find((x) => x.name === pos.string);
+            if (st) playToneSequence([st.hz * Math.pow(2, pos.fret / 12)], 0.5);
+            return;
+          }
+          if (e.target.closest(".lead-chart")) return; // in this mode a tap on a bar does not start playing
         }
         if (e.target.closest(".cv-range")) {
           stopPreview();
