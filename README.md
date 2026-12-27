@@ -45,6 +45,24 @@ A− and A+ next to the tabs change the text size. In landscape the practice pag
 ## Listening coach
 In a song's progression player tap 🎤 Coach, then 🎤 Listen and allow the microphone (pick an audio interface under Input if you have one). Tap ⏱ Calibrate once per device, then ▶ Start and play along. The coach checks each note's pitch against the chord and its timing against the click, and when you stop it lists the bars to practise, suggests a slower tempo, and offers 🔁 Loop bars for the worst spot. It runs fully in the browser, needs the https address (or localhost), and checks notes and timing, not plucking technique.
 
+## Version history
+Every push gets the next version number, one number per push, and a number is never used twice. The number in the header (after "Concert Pitch") is the current one.
+
+Versions up to v3.7 keep their numbers. After that, 3.8 and 3.15 were each used for two pushes, so those pushes were renumbered in v3.20 (the number in the old commit message is in brackets):
+- v3.8: Compact option in the chart (was v3.8)
+- v3.9: Play counts 4 beats before starting (was v3.8)
+- v3.10: Full song plays the whole arrangement (was v3.9)
+- v3.11: 2-bar bass tab built from the chart (was v3.10)
+- v3.12: next line stays on screen while the chart plays (was v3.11)
+- v3.13: Practice > My exercises (was v3.12)
+- v3.14: edit a saved exercise, download a backup (was v3.13)
+- v3.15: slow practice pace, one note per click (was v3.14)
+- v3.16: choose where a scale or triad starts on the neck (was v3.15)
+- v3.17: 🎯 Place notes in the chart (was v3.15)
+- v3.18: Select all / Copy all / Paste in the section editor, ⇣ Scroll play (was v3.16-3.17)
+- v3.19: Scroll play follows the Form order and repeats (was v3.18)
+- v3.20: version numbering fixed, this list added
+
 ## Notes
 - Your notes, tempos, edits and setlist order stay on each device only (use Backup in the setlist editor).
 - Anyone who has `songs.enc` and guesses the passphrase can read the songs, so keep the passphrase long and private. Changing it means making a new `songs.enc`; devices that already unlocked keep their copy.
