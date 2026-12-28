@@ -2576,7 +2576,7 @@
         </svg>
         <span class="btn-label-desktop" id="setlistCountLabel">Setlist</span>
       </button>
-      <h1 class="brand-title">Bass Gig Guide <span class="brand-sub">• Concert Pitch <span id="appVersion" class="app-version">v3.20</span></span></h1>
+      <h1 class="brand-title">Bass Gig Guide <span class="brand-sub">• Concert Pitch <span id="appVersion" class="app-version">v3.21</span></span></h1>
     </div>
 
     <div class="header-controls">
@@ -7299,11 +7299,16 @@ E|-----------------|-1---1---1---1---|`
           showToast("Select the text and copy it.");
         }
       });
+      // Local date and time for file names, e.g. 2026-12-28_17-52
+      function fileStamp() {
+        const d = new Date(), p = (n) => String(n).padStart(2, "0");
+        return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}_${p(d.getHours())}-${p(d.getMinutes())}`;
+      }
       function downloadBackup(text) {
         const blob = new Blob([text], { type: "application/json" });
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
-        a.download = "bass-gig-guide-backup.json";
+        a.download = `bass-gig-guide-backup_${fileStamp()}.json`;
         document.body.appendChild(a);
         a.click();
         a.remove();
@@ -7960,8 +7965,9 @@ E|-----------------|-1---1---1---1---|`
           setSongsMsg("There are no band songs to export yet.");
           return;
         }
-        downloadText("songs.json", JSON.stringify(songsPayload(), null, 1));
-        setSongsMsg("songs.json is NOT encrypted. Keep it out of GitHub.");
+        const plainName = `songs_${fileStamp()}.json`;
+        downloadText(plainName, JSON.stringify(songsPayload(), null, 1));
+        setSongsMsg(plainName + " is NOT encrypted. Keep it out of GitHub.");
       });
 
       document.getElementById("songForgetPass").addEventListener("click", () => {
