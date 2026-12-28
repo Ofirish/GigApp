@@ -2429,7 +2429,11 @@
     .tr-step { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 10px 0; }
     .tr-step .btn { min-height: 52px; min-width: 76px; font-size: 1.1rem; font-weight: 800; }
     .tr-now { text-align: center; font-size: 1.5rem; font-weight: 800; }
-    .app-version { font-weight: 800; color: var(--accent-amber); margin-left: 4px; }
+    .app-version { font: inherit; font-weight: 800; color: var(--accent-amber); margin-left: 4px; padding: 2px 6px; border: 1px dashed transparent; border-radius: 8px; background: none; cursor: pointer; }
+    .app-version:hover, .app-version:focus-visible { border-color: var(--accent-amber); outline: none; }
+    .app-version.checking { opacity: 0.6; cursor: progress; }
+    /* Narrow screens hide "Concert Pitch" but keep the version, so it can be tapped. */
+    @media (max-width: 767px) { .top-header .brand-sub { display: inline; } .top-header .brand-sub-text { display: none; } }
     /* ---------- New version bar ---------- */
     .update-bar { position: fixed; left: 50%; transform: translateX(-50%); top: calc(var(--header-height) + 8px); z-index: 70; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; max-width: 94vw; padding: 10px 14px; border-radius: 12px; background-color: var(--bg-surface-elevated); border: 2px solid var(--accent-green); box-shadow: var(--shadow-lg); font-weight: 700; }
     .update-bar .ub-text { flex: 1 1 220px; }
@@ -2587,7 +2591,7 @@
         </svg>
         <span class="btn-label-desktop" id="setlistCountLabel">Setlist</span>
       </button>
-      <h1 class="brand-title">Bass Gig Guide <span class="brand-sub">• Concert Pitch <span id="appVersion" class="app-version">v3.23</span></span></h1>
+      <h1 class="brand-title">Bass Gig Guide <span class="brand-sub"><span class="brand-sub-text">• Concert Pitch </span><button type="button" id="appVersion" class="app-version" title="Tap to check for a new version">v3.24</button></span></h1>
     </div>
 
     <div class="header-controls">
@@ -2944,7 +2948,7 @@
 
       <details class="help-sec">
         <summary>⟳ Updates</summary>
-        <p>When a new version is on the site, a green bar appears at the top as you open the guide or come back to it: tap <b>⟳ Update now</b>. This works the same in the browser and in the installed app. Your songs, notes, fixes and other changes stay.</p>
+        <p>When a new version is on the site, a green bar appears at the top as you open the guide or come back to it: tap <b>⟳ Update now</b>. To check right away, tap the version number at the top (next to "Concert Pitch"). This works the same in the browser and in the installed app. Your songs, notes, fixes and other changes stay.</p>
       </details>
 
       <details class="help-sec">
@@ -2968,7 +2972,7 @@
           <li><b>Songs are gone</b>: the browser cleared its data. Unlock or import again, and restore your backup.</li>
           <li><b>No sound</b>: tap a sound button once more, turn the volume up, and check the tablet isn't on silent.</li>
           <li><b>Screen still goes dark</b>: some browsers can't keep it awake. Raise the screen timeout in the tablet's settings.</li>
-          <li><b>Old version showing</b>: wait for the green "New version" bar and tap <b>⟳ Update now</b>. No bar? Close the app fully (swipe it away from your recent apps) and open it again while online. The version number is next to "Concert Pitch" at the top.</li>
+          <li><b>Old version showing</b>: wait for the green "New version" bar and tap <b>⟳ Update now</b>. No bar? Tap the version number at the top (next to "Concert Pitch") to check now. Still nothing? Close the app fully (swipe it away from your recent apps) and open it again while online.</li>
         </ul>
       </details>
 
@@ -7530,18 +7534,26 @@ E|-----------------|-1---1---1---1---|`
       };
       let lastUpdateCheck = 0;
       let updateDismissed = "";
-      async function checkForUpdate(force) {
-        if (!/^https?:$/.test(location.protocol) || !navigator.onLine) return;
-        if (!force && Date.now() - lastUpdateCheck < 5 * 60 * 1000) return;
+      // Returns "newer", "latest", "offline" or "error" so a tap on the version can say what happened.
+      async function checkForUpdate(force, manual) {
+        if (!/^https?:$/.test(location.protocol)) return "error";
+        if (!navigator.onLine) return "offline";
+        if (!force && Date.now() - lastUpdateCheck < 5 * 60 * 1000) return "";
         lastUpdateCheck = Date.now();
         try {
-          if (swReg) swReg.update().catch(() => {});
+          if (swReg) await Promise.race([swReg.update().catch(() => {}), new Promise((r) => setTimeout(r, 4000))]);
           const res = await fetch("index.html?check=" + Date.now(), { cache: "no-store" });
-          if (!res.ok) return;
+          if (!res.ok) return "error";
           const m = (await res.text()).match(/id="appVersion"[^>]*>\s*(v[0-9.]+)/);
-          if (m && isNewer(m[1], CUR_VERSION) && m[1] !== updateDismissed) showUpdateBar(m[1]);
+          if (!m) return "error";
+          if (isNewer(m[1], CUR_VERSION)) {
+            if (manual || m[1] !== updateDismissed) showUpdateBar(m[1]);
+            return "newer";
+          }
+          return "latest";
         } catch (err) {
           /* offline or blocked: try again later */
+          return navigator.onLine ? "error" : "offline";
         }
       }
       function showUpdateBar(ver) {
@@ -7569,6 +7581,22 @@ E|-----------------|-1---1---1---1---|`
       setInterval(() => checkForUpdate(false), 30 * 60 * 1000);
       setTimeout(() => checkForUpdate(true), 4000);
       window.GigUpdate = { check: () => checkForUpdate(true) };
+      // Tap the version number to check for a new version right away.
+      const versionBtn = document.getElementById("appVersion");
+      versionBtn.addEventListener("click", async () => {
+        if (versionBtn.classList.contains("checking")) return;
+        versionBtn.classList.add("checking");
+        versionBtn.setAttribute("aria-busy", "true");
+        showToast("Checking for a new version…");
+        const result = await checkForUpdate(true, true);
+        versionBtn.classList.remove("checking");
+        versionBtn.removeAttribute("aria-busy");
+        document.querySelectorAll(".toast").forEach((t) => t.remove());
+        if (result === "newer") return; // the green bar shows the new version
+        if (result === "latest") showToast(`You're on the latest version (${CUR_VERSION}).`);
+        else if (result === "offline") showToast("You're offline, so I can't check for a new version now.");
+        else showToast("Couldn't reach the site to check. Try again in a minute.");
+      });
 
       /* ----------------------------------------------------------------------
          7e. SONG LIBRARY: UNLOCK / IMPORT / EXPORT / ADD FROM CHART

@@ -69,6 +69,7 @@ Versions up to v3.7 keep their numbers. After that, 3.8 and 3.15 were each used 
 - v3.21: backup and plain songs files download with the date and time in the name (songs.enc keeps its name)
 - v3.22: backup now holds every song on the device (band and your own) and restores them; new 📂 Restore from a file button
 - v3.23: ⬆ Upload to GitHub commits songs.enc from the app, keeping songs that are only online
+- v3.24: tap the version number at the top to check for a new version now
 
 ## Notes
 - Your notes, tempos, edits and setlist order stay on each device only (use Backup in the setlist editor).
