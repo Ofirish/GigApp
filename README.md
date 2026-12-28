@@ -18,7 +18,7 @@ Open the guide, tap 🔐, type the passphrase, tap "Unlock from songs.enc". With
 ## Updating songs
 Change or add songs on any of your devices, tap 🔐, then ⬆ Upload to GitHub. The app reads the `songs.enc` that is online, keeps every song in it that this device doesn't have (and adds those to the device), encrypts the result with the passphrase and commits it as `songs.enc`. Other devices with the passphrase remembered pick it up the next time they open the guide.
 
-One-time setup on each of your devices: open ⚙ GitHub upload setup under the button and save a fine-grained GitHub token made at github.com/settings/personal-access-tokens/new with Repository access "Only select repositories → GigApp" and Repository permissions "Contents: Read and write". The token stays in that browser only (Forget token removes it).
+One-time setup on each of your devices: open ⚙ GitHub upload setup under the button and save a fine-grained GitHub token made at github.com/settings/personal-access-tokens/new with Repository access "Only select repositories → GigApp" and the Contents permission set to "Read and write" (under Permissions, Add permissions → Contents). The token stays in that browser only (Forget token removes it).
 
 Without a token: "Other ways to share" → Make encrypted file for the band, and replace `songs.enc` in the repo yourself.
 
@@ -70,6 +70,7 @@ Versions up to v3.7 keep their numbers. After that, 3.8 and 3.15 were each used 
 - v3.22: backup now holds every song on the device (band and your own) and restores them; new 📂 Restore from a file button
 - v3.23: ⬆ Upload to GitHub commits songs.enc from the app, keeping songs that are only online
 - v3.24: tap the version number at the top to check for a new version now
+- v3.25: clearer token steps in ⚙ GitHub upload setup (pick Contents under Permissions)
 
 ## Notes
 - Your notes, tempos, edits and setlist order stay on each device only (use Backup in the setlist editor).
