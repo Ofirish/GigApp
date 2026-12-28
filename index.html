@@ -2591,7 +2591,7 @@
         </svg>
         <span class="btn-label-desktop" id="setlistCountLabel">Setlist</span>
       </button>
-      <h1 class="brand-title">Bass Gig Guide <span class="brand-sub"><span class="brand-sub-text">• Concert Pitch </span><button type="button" id="appVersion" class="app-version" title="Tap to check for a new version">v3.25</button></span></h1>
+      <h1 class="brand-title">Bass Gig Guide <span class="brand-sub"><span class="brand-sub-text">• Concert Pitch </span><button type="button" id="appVersion" class="app-version" title="Tap to check for a new version">v3.26</button></span></h1>
     </div>
 
     <div class="header-controls">
@@ -2924,6 +2924,7 @@
 
       <details class="help-sec">
         <summary>🎼 Practice and 📖 Glossary</summary>
+        <p><b>♪ Bass notes</b> next to Rows and Chart shows each chord as just the note the bass plays: Bm7 shows as B, and a slash chord like A/C# shows the note after the slash, C#. It is on at the start. Tap it (it then reads ♪ Full chords) to see the whole chord names again. Tapping a note still opens its chord, and the songs keep their full chords.</p>
         <p><b>▶ Play</b> next to Rows and Chart plays the written chords at the song's tempo and highlights where you are. In the chart, tap a bar to hear it from there after 4 counts, or use <b>🔁 Loop range</b> and tap a first and last bar. <b>🤏 Compact</b> moves the note positions close together so your hand travels less. <b>⏭ Full song</b> plays the parts in the order set in 🧩 Form (under Show progression), with its repeats and pauses.</p>
         <p>In a song's progression player, tick <b>4-beat get-ready</b> next to <b>Loop</b> to get 4 clicks between passes, with the first note shown as a dashed ghost.</p>
         <p><b>A−</b> / <b>A+</b> next to the tabs make the text smaller or bigger. Turn the tablet sideways and the whole practice page fits on one screen.</p>
@@ -3293,7 +3294,7 @@ E|-----------------|-1---1---1---1---|`
          3b. SAVED DATA (setlist order, notes, tempos, edited chords) + SETLIST HELPERS
          ---------------------------------------------------------------------- */
       const STORE_KEY = "bassGigGuideData";
-      const store = { order: [], hidden: [], notes: {}, bpm: {}, edits: {}, sync: {}, awake: false, loopRest: false, compact: false, scrollSpeed: 1, writtenTab: false, ytMute: false, ytHide: false, countIn: 8, forms: {}, progView: "neck", slideMode: "scroll", startSpot: {}, transpose: {}, barFixes: {}, chartPos: {}, chordView: "rows", coach: { lat: null, grid: 2, deviceId: "" } };
+      const store = { order: [], hidden: [], notes: {}, bpm: {}, edits: {}, sync: {}, awake: false, loopRest: false, compact: false, scrollSpeed: 1, writtenTab: false, ytMute: false, ytHide: false, countIn: 8, forms: {}, progView: "neck", slideMode: "scroll", startSpot: {}, transpose: {}, barFixes: {}, chartPos: {}, chordView: "rows", bassNotes: true, coach: { lat: null, grid: 2, deviceId: "" } };
       const fixCache = new WeakMap();
       let fixRev = 0;
       let storageWarned = false;
@@ -3331,6 +3332,7 @@ E|-----------------|-1---1---1---1---|`
         if (data.progView === "slide" || data.progView === "neck") store.progView = data.progView;
         if (data.slideMode === "page" || data.slideMode === "scroll") store.slideMode = data.slideMode;
         if (data.chordView === "chart" || data.chordView === "rows") store.chordView = data.chordView;
+        if (typeof data.bassNotes === "boolean") store.bassNotes = data.bassNotes;
         if (data.coach && typeof data.coach === "object" && !Array.isArray(data.coach)) store.coach = { lat: data.coach.lat, grid: data.coach.grid, deviceId: data.coach.deviceId };
         return true;
       }
@@ -4041,18 +4043,42 @@ E|-----------------|-1---1---1---1---|`
       // A chord name is a letter A–G, optional #/b, optional quality, optional /bass.
       const CHORD_PATTERN = /(^|[^A-Za-z0-9#\-])([A-G][#b]?(?:maj7|m11|m7|m6|dim|sus2|sus4|m|7|6)?(?:\/[A-G][#b]?)?)(?![A-Za-z0-9#\-\/])/g;
 
-      function linkifyChords(text) {
-        return text.replace(CHORD_PATTERN, (match, pre, chord, offset, whole) => {
-          if (whole.slice(0, offset + pre.length).endsWith("Section ")) return match;
-          return `${pre}<button type="button" class="chord-link" data-chord="${chord}">${chord}</button>`;
+      // Any chord name, also the ones the chord popup doesn't know (Cadd9, Am7b5 …), for Bass notes.
+      const CHORD_PATTERN_WIDE = /(^|[^A-Za-z0-9#\-])([A-G][#b]?(?:maj|min|dim|aug|sus|add|m|M|\+|ø|°)?(?:\d+|[#b]\d+|sus\d|add\d+|maj\d+)*(?:\/[A-G][#b]?)?)(?![A-Za-z0-9#\-\/])/g;
+
+      // "Bass notes": show each chord as the note the bass plays. Bm7 → B, F#maj7 → F#,
+      // A/C# → C#. Only the screen changes; songs, sound and neck spots keep the full chord.
+      function bassNoteOf(sym) {
+        const m = /^([A-G][#b]?)[^\/\s]*(?:\/([A-G][#b]?))?$/.exec(String(sym || ""));
+        return m ? m[2] || m[1] : sym;
+      }
+
+      function shownChord(sym) {
+        return store.bassNotes ? bassNoteOf(sym) : sym;
+      }
+
+      // keepWidth pads a shortened name with spaces, so TAB columns stay lined up.
+      function linkifyChords(text, keepWidth) {
+        if (!store.bassNotes) {
+          return text.replace(CHORD_PATTERN, (match, pre, chord, offset, whole) => {
+            if (/(Section |N\.)$/.test(whole.slice(0, offset + pre.length))) return match;
+            return `${pre}<button type="button" class="chord-link" data-chord="${chord}">${chord}</button>`;
+          });
+        }
+        return text.replace(CHORD_PATTERN_WIDE, (match, pre, chord, offset, whole) => {
+          if (/(Section |N\.)$/.test(whole.slice(0, offset + pre.length))) return match;
+          const note = bassNoteOf(chord);
+          const pad = keepWidth ? " ".repeat(Math.max(0, chord.length - note.length)) : "";
+          if (!parseChord(chord)) return `${pre}${note}${pad}`;
+          return `${pre}<button type="button" class="chord-link" data-chord="${chord}" title="${chord}">${note}</button>${pad}`;
         });
       }
 
       // In a TAB block only the first line holds chord names.
       function linkifyTabCode(code) {
         const nl = code.indexOf("\n");
-        if (nl < 0) return linkifyChords(code);
-        return linkifyChords(code.slice(0, nl)) + code.slice(nl);
+        if (nl < 0) return linkifyChords(code, true);
+        return linkifyChords(code.slice(0, nl), true) + code.slice(nl);
       }
 
       function accToNum(acc) {
@@ -4141,7 +4167,7 @@ E|-----------------|-1---1---1---1---|`
         const def = CHORD_QUALITIES[ch.quality];
         const mainTones = tones.filter((t) => t.label !== "bass");
 
-        chordModalTitle.textContent = sym;
+        chordModalTitle.textContent = store.bassNotes ? primaryName : sym;
         chordModalSub.innerHTML =
           `<strong>${ch.rootName} ${def.name}</strong> = ` +
           mainTones.map((t) => `${t.name} <span style="color:var(--text-muted)">(${t.label})</span>`).join(" – ") +
@@ -4904,7 +4930,7 @@ E|-----------------|-1---1---1---1---|`
             return;
           }
           const row = Math.max(0, NECK_STRINGS.findIndex((st) => st.name === ev.pos.string));
-          h += `<div class="ns-chord" style="left:${left}px;top:${stage ? 24 : 16}px">${ev.chord}</div>`;
+          h += `<div class="ns-chord" style="left:${left}px;top:${stage ? 24 : 16}px">${shownChord(ev.chord)}</div>`;
           h += `<div class="ns-note" data-i="${i}" style="left:${left}px;width:${width}px;top:${headH + row * rowH + 4}px;height:${rowH - 8}px"><span class="nf">${ev.pos.fret}</span><span class="nl">${ev.len}</span><span class="nh">${slideHint(ev, prev)}</span></div>`;
           prev = ev;
         });
@@ -5058,7 +5084,7 @@ E|-----------------|-1---1---1---1---|`
         panel.querySelector(".pn-len").textContent = "–";
         panel.querySelector(".pn-len-sub").textContent = "beats";
         panel.querySelector(".px-len").textContent = first ? first.len : "–";
-        panel.querySelector(".px-chord").textContent = first ? first.chord : "–";
+        panel.querySelector(".px-chord").textContent = first ? shownChord(first.chord) : "–";
         panel.querySelector(".px-pos").textContent = first ? posText(first) : " ";
         panel.querySelector(".pg-status").textContent = statusText || `${tl.bars.length} bars • tap Start, or tap a bar to start there`;
         panel.querySelector(".prog-play").textContent = "▶ Start";
@@ -5151,12 +5177,12 @@ E|-----------------|-1---1---1---1---|`
       const changed = key !== prog.lastKey;
       prog.lastKey = key;
 
-      panel.querySelector(".pn-chord").textContent = nowEv ? (nowEv.rest ? "REST" : nowEv.chord) : "–";
+      panel.querySelector(".pn-chord").textContent = nowEv ? (nowEv.rest ? "REST" : shownChord(nowEv.chord)) : "–";
       panel.querySelector(".pn-pos").textContent = posText(nowEv);
       panel.querySelector(".pn-len").textContent = nowEv ? nowEv.len : "–";
       panel.querySelector(".pn-len-sub").textContent = nowEv ? `beats • now ${Math.min(nowEv.len, b - nowEv.beat + 1)}/${nowEv.len}` : "beats";
       panel.querySelector(".px-len").textContent = nextEv ? nextEv.len : "–";
-      panel.querySelector(".px-chord").textContent = nextEv ? (nextEv.rest ? "REST" : nextEv.chord) : "end";
+      panel.querySelector(".px-chord").textContent = nextEv ? (nextEv.rest ? "REST" : shownChord(nextEv.chord)) : "end";
       panel.querySelector(".px-pos").textContent = nextEv ? `${posText(nextEv)} • in ${beatsUntil} beat${beatsUntil === 1 ? "" : "s"}` : " ";
       if (changed) setNeckMarkers(panel, nowEv, nextEv);
       setBeatDots(panel, beatInBar);
@@ -5201,7 +5227,7 @@ E|-----------------|-1---1---1---1---|`
         panel.querySelector(".pn-pos").textContent = " ";
         panel.querySelector(".pn-len").textContent = "–";
         panel.querySelector(".pn-len-sub").textContent = "get ready";
-        panel.querySelector(".px-chord").textContent = ev.chord;
+        panel.querySelector(".px-chord").textContent = shownChord(ev.chord);
         panel.querySelector(".px-len").textContent = ev.len;
         panel.querySelector(".px-pos").textContent = posText(ev);
       }
@@ -5356,7 +5382,7 @@ E|-----------------|-1---1---1---1---|`
           prog.timeline.events.find((ev) => !ev.rest) ||
           prog.timeline.events[0];
         setNeckMarkers(panel, null, first);
-        panel.querySelector(".px-chord").textContent = first.rest ? "REST" : first.chord;
+        panel.querySelector(".px-chord").textContent = first.rest ? "REST" : shownChord(first.chord);
         panel.querySelector(".px-len").textContent = first.len;
         panel.querySelector(".px-pos").textContent = posText(first);
         coachSessionStart(songId);
@@ -5472,7 +5498,7 @@ E|-----------------|-1---1---1---1---|`
           if (!ed.text) ed.text = barsToText(sec.bars);
           ed.pos[bar.secBar + ":" + ev.ci] = { string: pick.string, fret: pick.fret, chord: ev.chord };
           saveStore();
-          renderProgIdle(songId, `${ev.chord} → ${pick.string} string, fret ${pick.fret}. Tap again for the next spot.`);
+          renderProgIdle(songId, `${shownChord(ev.chord)} → ${pick.string} string, fret ${pick.fret}. Tap again for the next spot.`);
           refreshChordArea(songId);
           if (!prog.muted) playToneSequence([pick.hz], 0.5);
           return;
@@ -5565,7 +5591,7 @@ E|-----------------|-1---1---1---1---|`
             ed.pos[editSel.bar + ":" + editSel.ci] = { string: candCell.dataset.s, fret: Number(candCell.dataset.f), chord: ev.chord };
             saveStore();
             renderProgIdle(songId);
-            setEditMsg(panel, `Saved: ${ev.chord} → ${candCell.dataset.s}-${candCell.dataset.f}`);
+            setEditMsg(panel, `Saved: ${shownChord(ev.chord)} → ${candCell.dataset.s}-${candCell.dataset.f}`);
           }
           return;
         }
@@ -5824,7 +5850,7 @@ E|-----------------|-1---1---1---1---|`
           }
         });
         setNeckMarkers(panel, ev, null);
-        setEditMsg(panel, `${ev.chord}: now ${ev.pos.string}-${ev.pos.fret}. Tap a dotted fret to move it.`);
+        setEditMsg(panel, `${shownChord(ev.chord)}: now ${ev.pos.string}-${ev.pos.fret}. Tap a dotted fret to move it.`);
       }
 
       document.addEventListener("keydown", (e) => {
@@ -6062,7 +6088,7 @@ E|-----------------|-1---1---1---1---|`
             const p = seqParts(c.seq);
             html += `<div class="be-row">`;
             p.words.forEach((w, wi) => {
-              html += `<span class="be-word${BE_CHORD.test(w) ? "" : " other"}">${esc(w)}</span>`;
+              html += `<span class="be-word${BE_CHORD.test(w) ? "" : " other"}">${esc(BE_CHORD.test(w) ? shownChord(w) : w)}</span>`;
               if (wi < p.words.length - 1) {
                 html += `<button type="button" class="be-gap${p.seps[wi] === "|" ? " is-bar" : ""}" data-gi="${wi}" aria-label="${p.seps[wi] === "|" ? "Remove bar line" : "Add bar line"}"></button>`;
               }
@@ -6407,12 +6433,20 @@ E|-----------------|-1---1---1---1---|`
       function lcChordHtml(sym, link) {
         const m = LC_CHORD.exec(sym);
         if (!m) return `<span class="lc-other">${esc(sym)}</span>`;
-        const acc = lcAcc(m[2]);
-        const q = lcQuality(m[3] || "");
-        let inner = `<span class="lc-root">${m[1]}</span>`;
-        if (acc || q) inner += `<span class="lc-mods"><span class="lc-acc">${acc}</span><span class="lc-q">${esc(q)}</span></span>`;
-        if (m[4]) inner += `<span class="lc-bass">/${m[4]}${lcAcc(m[5])}</span>`;
-        if (link && parseChord(sym)) return `<button type="button" class="chord-link lc-ch" data-chord="${esc(sym)}">${inner}</button>`;
+        let inner;
+        if (store.bassNotes) {
+          // only the note the bass plays: the slash note, or else the root
+          const acc = lcAcc(m[4] ? m[5] : m[2]);
+          inner = `<span class="lc-root">${m[4] || m[1]}</span>`;
+          if (acc) inner += `<span class="lc-mods"><span class="lc-acc">${acc}</span><span class="lc-q"></span></span>`;
+        } else {
+          const acc = lcAcc(m[2]);
+          const q = lcQuality(m[3] || "");
+          inner = `<span class="lc-root">${m[1]}</span>`;
+          if (acc || q) inner += `<span class="lc-mods"><span class="lc-acc">${acc}</span><span class="lc-q">${esc(q)}</span></span>`;
+          if (m[4]) inner += `<span class="lc-bass">/${m[4]}${lcAcc(m[5])}</span>`;
+        }
+        if (link && parseChord(sym)) return `<button type="button" class="chord-link lc-ch" data-chord="${esc(sym)}"${store.bassNotes ? ` title="${esc(sym)}"` : ""}>${inner}</button>`;
         return `<span class="lc-ch">${inner}</span>`;
       }
 
@@ -6579,7 +6613,7 @@ E|-----------------|-1---1---1---1---|`
         if (!sel) return html + `<span class="lc-hint">Tap a chord in the chart, then pick where to play it.</span></div>`;
         const cur = (chartPositions(song).get(`${sel.si}:${sel.gi}`) || [])[sel.ci];
         const own = store.chartPos[song.id] && store.chartPos[song.id][`${sel.si}:${sel.gi}:${sel.ci}`];
-        html += `<b class="cv-placename">${esc(sel.chord)}</b>`;
+        html += `<b class="cv-placename">${esc(shownChord(sel.chord))}</b>`;
         placeSpots(sel.chord).forEach((p) => {
           const on = cur && cur.string === p.string && cur.fret === p.fret;
           html += `<button type="button" class="btn cv-spot${on ? " on" : ""}" data-s="${p.string}" data-f="${p.fret}">${p.string}-${p.fret}</button>`;
@@ -6801,6 +6835,7 @@ E|-----------------|-1---1---1---1---|`
         let html = `<div class="cv-seg" role="group" aria-label="How to show the chords">`;
         html += `<button type="button" class="btn cv-btn${chart ? "" : " on"}" data-cv="rows" aria-pressed="${!chart}">☰ Rows</button>`;
         html += `<button type="button" class="btn cv-btn${chart ? " on" : ""}" data-cv="chart" aria-pressed="${chart}">▦ Chart</button></div>`;
+        html += `<button type="button" class="btn cv-bass${store.bassNotes ? " on" : ""}" aria-pressed="${Boolean(store.bassNotes)}" title="${store.bassNotes ? "Showing only the note the bass plays. Tap to show full chords" : "Showing full chords. Tap to show only bass notes"}">${store.bassNotes ? "♪ Bass notes" : "♪ Full chords"}</button>`;
         const playing = preview.songId === songId;
         const full = playing && preview.full;
         html += `<button type="button" class="btn cv-play${playing && !full ? " on" : ""}" title="Hear the chart and follow along">${playing && !full ? "⏹ Stop" : "▶ Play"}</button>`;
@@ -9759,10 +9794,10 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
         const want = ch.bass ? ch.bass.name : ch.rootName;
         const timeOk = soft || Math.abs(dev) <= tol;
         let text;
-        if (kind === "wrong") text = `✗ not in ${ev.chord} (root ${want}) • ${timing}`;
+        if (kind === "wrong") text = `✗ not in ${shownChord(ev.chord)} (root ${want}) • ${timing}`;
         else if (kind === "approach") text = `${timeOk ? "✓" : "~"} lead-in to the next chord • ${timing}`;
-        else if (isChange && kind !== "root") text = `~ ${ev.chord} starts on ${want} • ${timing}`;
-        else text = `${timeOk ? "✓" : "~"} ${kind === "root" ? "root" : "chord note"} of ${ev.chord} • ${timing}`;
+        else if (isChange && kind !== "root") text = `~ ${shownChord(ev.chord)} starts on ${want} • ${timing}`;
+        else text = `${timeOk ? "✓" : "~"} ${kind === "root" ? "root" : "chord note"} of ${shownChord(ev.chord)} • ${timing}`;
         return { bar, good: timeOk && (kind === "root" || kind === "tone" || kind === "approach") && !(isChange && kind !== "root"), heard, text, kind, dev, B, pos };
       }
 
@@ -11663,6 +11698,16 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
           store.writtenTab = !store.writtenTab;
           saveStore();
           document.querySelectorAll("#songsContainer .song-card").forEach((el) => renderTabs(el, getSong(Number(el.dataset.songId))));
+          return;
+        }
+        if (e.target.closest(".cv-bass")) {
+          store.bassNotes = !store.bassNotes;
+          saveStore();
+          document.querySelectorAll("#songsContainer .song-card").forEach((el) => {
+            const s = getSong(Number(el.dataset.songId));
+            if (s) renderChordArea(el, s);
+          });
+          showToast(store.bassNotes ? "Showing bass notes only (Bm7 → B, A/C# → C#)." : "Showing full chords.");
           return;
         }
         if (e.target.closest(".cv-compact")) {
