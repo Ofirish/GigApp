@@ -1106,6 +1106,17 @@
       background-color: var(--bg-tab);
     }
 
+    .gh-setup {
+      margin-top: 8px;
+    }
+    .gh-setup summary {
+      cursor: pointer;
+      font-size: 0.9em;
+      padding: 4px 0;
+    }
+    .gh-setup .songs-input {
+      margin-top: 6px;
+    }
     .sl-backup summary {
       cursor: pointer;
       font-weight: 800;
@@ -2576,7 +2587,7 @@
         </svg>
         <span class="btn-label-desktop" id="setlistCountLabel">Setlist</span>
       </button>
-      <h1 class="brand-title">Bass Gig Guide <span class="brand-sub">• Concert Pitch <span id="appVersion" class="app-version">v3.22</span></span></h1>
+      <h1 class="brand-title">Bass Gig Guide <span class="brand-sub">• Concert Pitch <span id="appVersion" class="app-version">v3.23</span></span></h1>
     </div>
 
     <div class="header-controls">
@@ -2924,7 +2935,8 @@
           <li><b>Band member</b>: tap 🔐, type the passphrase and tap <b>🔓 Unlock from songs.enc</b>. Keep <b>Remember</b> ticked so new versions arrive by themselves.</li>
           <li><b>Opened as a plain file</b>, not from the web address? Use <b>📂 Import a file…</b> with songs.enc or songs.json.</li>
           <li><b>➕ Add song from chart</b>: copy the prompt into Claude (or another AI) with a photo, PDF or text of the chart, paste the answer back, tap <b>Check</b>, then <b>✔ Add to my songs</b>.</li>
-          <li><b>🔒 Make encrypted file for the band</b>: makes a new songs.enc with the passphrase in the box (your bar fixes go in too). Upload it to the GitHub repo in place of the old one.</li>
+          <li><b>⬆ Upload to GitHub</b>: puts every song on this device (your bar fixes too) into songs.enc on the site in one tap. Songs that are in the online songs.enc but not on this device are kept and added to this device, so an upload never drops a song. Other devices get the new songs next time they open the guide. Needs a GitHub token once per device: open <b>⚙ GitHub upload setup</b> under the button for the steps.</li>
+          <li><b>🔒 Make encrypted file for the band</b> (under "Other ways to share"): downloads songs.enc so you can upload it to the GitHub repo yourself.</li>
           <li><b>Export plain songs.json</b> is not encrypted. Keep it private and never upload it.</li>
         </ul>
         <p>The 🔐 window has a step-by-step "Help: how does this work?" at the bottom.</p>
@@ -3001,11 +3013,38 @@
 
       <div class="sl-backup">
         <strong>Share with the band</strong>
-        <div class="modal-sub">Uses the passphrase typed above. Upload the encrypted file as <b>songs.enc</b> next to the guide so the band can unlock it.</div>
+        <div class="modal-sub"><b>⬆ Upload to GitHub</b> puts every song on this device into <b>songs.enc</b> on the site in one tap. It first reads the songs.enc that is online, so songs that only another device added are kept, never dropped. It uses the passphrase typed above (or the remembered one) and needs the one-time setup below.</div>
         <div class="row">
-          <button id="songMakeEnc" class="btn btn-primary" type="button">🔒 Make encrypted file for the band</button>
-          <button id="songExportPlain" class="btn" type="button">Export plain songs.json (private!)</button>
+          <button id="songUploadGh" class="btn btn-primary" type="button">⬆ Upload to GitHub</button>
         </div>
+        <div id="ghStatus" class="modal-sub"></div>
+        <details id="ghSetup" class="gh-setup">
+          <summary>⚙ GitHub upload setup (once on each device)</summary>
+          <div class="modal-sub" style="line-height:1.6;">
+            The app needs a GitHub key (a "fine-grained token") that may change files in the GigApp repo only. Make it on GitHub, then paste it here. It stays on this device only.<br><br>
+            1. Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a> and sign in.<br>
+            2. Token name: <b>GigApp upload</b> (add the device, e.g. "GigApp upload tablet"). Expiration: pick one, for example 1 year.<br>
+            3. Repository access: <b>Only select repositories</b> → choose <b>GigApp</b>.<br>
+            4. Permissions → Repository permissions → <b>Contents</b> → <b>Read and write</b>. Leave everything else as it is.<br>
+            5. Tap <b>Generate token</b>, copy it (it starts with github_pat_), paste it below and tap <b>Save token</b>.<br>
+            6. Make one token per device, so you can cancel one on GitHub without touching the other.
+          </div>
+          <input id="ghToken" class="songs-input" type="password" autocomplete="off" placeholder="Paste the GitHub token (github_pat_…)" />
+          <input id="ghRepo" class="songs-input" type="text" autocomplete="off" spellcheck="false" placeholder="owner/repo" />
+          <div class="row">
+            <button id="ghSaveToken" class="btn btn-primary" type="button">Save token</button>
+            <button id="ghForgetToken" class="btn" type="button">Forget token</button>
+          </div>
+          <div class="modal-sub">The token lets anyone holding this device change the GigApp files, so make it only on your own devices. When it expires, make a new one the same way.</div>
+        </details>
+        <details class="gh-setup">
+          <summary>Other ways to share</summary>
+          <div class="modal-sub">Download songs.enc and upload it to the repo yourself (repo page → Add file → Upload files → Commit).</div>
+          <div class="row">
+            <button id="songMakeEnc" class="btn" type="button">🔒 Make encrypted file for the band</button>
+            <button id="songExportPlain" class="btn" type="button">Export plain songs.json (private!)</button>
+          </div>
+        </details>
       </div>
 
       <div class="sl-backup">
@@ -3022,12 +3061,15 @@
           <b>First time (you):</b><br>
           1. Tap "Import a file…" and choose your private songs.json.<br>
           2. Type a long band passphrase in the box (4 random words is good).<br>
-          3. Tap "Make encrypted file for the band". A file called songs.enc downloads.<br>
-          4. Upload songs.enc to the GitHub repo (repo page → Add file → Upload files → Commit). Wait a minute for the site to update.<br><br>
+          3. Once on each of your devices: open "⚙ GitHub upload setup" and save a GitHub token.<br>
+          4. Tap "⬆ Upload to GitHub". It keeps songs that are already online and adds yours. Wait a minute for the site to update.<br>
+          (Without a token: "Other ways to share" → "Make encrypted file for the band", then upload songs.enc to the repo yourself.)<br><br>
+          <b>Adding songs later:</b> add them on any of your devices and tap "⬆ Upload to GitHub". Your other devices get them the next time they open the guide.<br><br>
           <b>Band members:</b> open the guide link, tap 🔐, type the passphrase, tap "Unlock from songs.enc". Tick "Remember" so updates arrive by themselves.<br><br>
           <b>Problems:</b><br>
           • "songs.enc wasn't found": step 4 isn't done yet, or the page was opened as a plain file.<br>
           • "Wrong passphrase": check capitals and spaces; it must match the one used to make the file.<br>
+          • Upload says the token isn't accepted or allowed: make a new token with the steps in "⚙ GitHub upload setup" (GigApp only, Contents: Read and write).<br>
           • Songs vanished: this browser cleared its data. Unlock or import again.<br>
           • Installing as an app only works from the https web address.<br>
           • 🎵 Track (YouTube) needs internet and the https web address. Some videos can't be embedded; try another upload.
@@ -6178,7 +6220,7 @@ E|-----------------|-1---1---1---1---|`
         if (e.target.closest(".be-share")) {
           closeBarsEditor(true);
           openSongsModal();
-          setSongsMsg("Your bar fixes are included. Type the band passphrase and tap “Make encrypted file for the band”, then upload songs.enc.");
+          setSongsMsg("Your bar fixes are included. Type the band passphrase (if it isn't remembered) and tap ⬆ Upload to GitHub.");
           return;
         }
         if (e.target.closest(".be-print")) {
@@ -7007,7 +7049,7 @@ E|-----------------|-1---1---1---1---|`
         if (e.target.closest(".lc-share")) {
           chartClose(true);
           openSongsModal();
-          setSongsMsg("Your chart changes are included. Type the band passphrase and tap “Make encrypted file for the band”, then upload songs.enc.");
+          setSongsMsg("Your chart changes are included. Type the band passphrase (if it isn't remembered) and tap ⬆ Upload to GitHub.");
           return;
         }
         const clipBtn = e.target.closest(".lc-clip");
@@ -7799,6 +7841,7 @@ E|-----------------|-1---1---1---1---|`
           .join("");
         document.getElementById("songRemoveBand").textContent = removeArmed ? "Tap again to remove" : "Remove band songs from this device";
         refreshChecklist();
+        ghRefresh();
       }
 
       async function refreshChecklist() {
@@ -7998,6 +8041,266 @@ E|-----------------|-1---1---1---1---|`
         }
       });
 
+      /* ---- ⬆ Upload to GitHub: commit songs.enc straight to the repo ---- */
+      // var, not const: ghRefresh can run before this part of the script has.
+      var GH_TOKEN_KEY = "bassGigGuideGhToken";
+      var GH_REPO_KEY = "bassGigGuideGhRepo";
+      var GH_UPLOADED_KEY = "bassGigGuideGhUploadedAt";
+      var GH_FILE = "songs.enc";
+      var ghBusy = false;
+
+      function ghDefaultRepo() {
+        // On GitHub Pages the address is owner.github.io/repo/
+        const host = location.hostname || "";
+        const m = host.match(/^([A-Za-z0-9-]+)\.github\.io$/i);
+        const seg = (location.pathname || "").split("/").filter(Boolean)[0];
+        if (m && seg && !/\.html?$/i.test(seg)) return m[1] + "/" + seg;
+        return "Ofirish/GigApp";
+      }
+
+      function ghGet(key) {
+        try {
+          return localStorage.getItem(key) || "";
+        } catch (err) {
+          return "";
+        }
+      }
+
+      function ghRepo() {
+        const r = ghGet(GH_REPO_KEY).trim();
+        return /^[\w.-]+\/[\w.-]+$/.test(r) ? r : ghDefaultRepo();
+      }
+
+      function ghRefresh() {
+        const has = Boolean(ghGet(GH_TOKEN_KEY));
+        document.getElementById("ghStatus").textContent = has
+          ? `✅ GitHub token saved on this device (uploads to ${ghRepo()}).`
+          : "⬜ No GitHub token on this device yet: open ⚙ GitHub upload setup below (one time).";
+        const repoBox = document.getElementById("ghRepo");
+        if (document.activeElement !== repoBox) repoBox.value = ghRepo();
+        if (!has) document.getElementById("ghSetup").open = true;
+      }
+
+      function normTitle(t) {
+        return String(t || "").toLowerCase().replace(/\s+/g, " ").trim();
+      }
+
+      function utf8ToB64(text) {
+        return b64(new TextEncoder().encode(text));
+      }
+
+      function b64ToUtf8(str) {
+        return new TextDecoder().decode(unb64(String(str || "").replace(/\s+/g, "")));
+      }
+
+      async function ghFetch(path, token, opts) {
+        const o = opts || {};
+        const res = await fetch("https://api.github.com/repos/" + ghRepo() + "/contents/" + path, {
+          method: o.method || "GET",
+          cache: "no-store",
+          headers: Object.assign(
+            { Accept: "application/vnd.github+json", Authorization: "Bearer " + token, "X-GitHub-Api-Version": "2022-11-28" },
+            o.body ? { "Content-Type": "application/json" } : {}
+          ),
+          body: o.body ? JSON.stringify(o.body) : undefined
+        });
+        let data = null;
+        try {
+          data = await res.json();
+        } catch (err) {
+          /* no body */
+        }
+        return { status: res.status, ok: res.ok, data };
+      }
+
+      function ghError(status, data) {
+        if (status === 401) return "GitHub didn't accept the token (wrong, expired or cancelled). Make a new one: ⚙ GitHub upload setup.";
+        if (status === 403)
+          return "The token isn't allowed to change files in " + ghRepo() + ". On GitHub, give it Repository access to GigApp and Contents: Read and write, or make a new one.";
+        if (status === 404) return "GitHub can't find " + ghRepo() + " with this token. Check the repo name in the setup and that the token includes GigApp.";
+        if (status === 422) return "GitHub refused the file: " + ((data && data.message) || "unknown reason") + ".";
+        return "GitHub answered " + status + ((data && data.message) ? ": " + data.message : "") + ". Try again in a minute.";
+      }
+
+      // Add the songs that are in the online file but not on this device, so an upload never drops one.
+      // Same number and same title = same song (this device's copy wins). Same number but another
+      // title = two devices gave the same number to different songs: keep both, with a new number.
+      function mergeOnlineSongs(payload) {
+        const list = songsFromPayload(payload) || [];
+        const hiddenOnline = new Set(((payload && payload.setlist && payload.setlist.hidden) || []).map(Number));
+        const titles = new Set(libSongs().map((x) => normTitle(x.title)));
+        const kept = [];
+        list.forEach((raw) => {
+          const r = normalizeSong(raw);
+          if (r.problems.length || r.song.id === DEMO_ID) return;
+          const song = r.song;
+          const t = normTitle(song.title);
+          if (titles.has(t)) return; // already on this device (maybe under another number)
+          const wasHidden = hiddenOnline.has(song.id);
+          if (!song.id || SONGS.some((x) => x.id === song.id)) song.id = nextLocalId();
+          song.src = "band";
+          SONGS.push(song);
+          titles.add(t);
+          store.order = orderedIds().filter((id) => id !== song.id).concat(song.id);
+          if (wasHidden && !store.hidden.includes(song.id)) store.hidden.push(song.id);
+          kept.push(song);
+        });
+        if (kept.length) {
+          SONGS.sort((a, b) => a.id - b.id);
+          saveStore();
+          persistLibrary();
+        }
+        return kept;
+      }
+
+      async function uploadToGitHub() {
+        if (ghBusy) return;
+        const token = ghGet(GH_TOKEN_KEY);
+        const pass = songPass.value || ghGet(PASS_KEY);
+        if (!token) {
+          document.getElementById("ghSetup").open = true;
+          setSongsMsg("Missing step: this device has no GitHub token yet. Follow ⚙ GitHub upload setup (one time), then tap ⬆ Upload to GitHub again.");
+          return;
+        }
+        if (!libSongs().length) {
+          setSongsMsg("There are no band songs on this device yet. Unlock or import them first.");
+          return;
+        }
+        if (!pass) {
+          setSongsMsg("Missing step: type the band passphrase in the box under \"Unlock the band's songs\" first, then tap this again.");
+          return;
+        }
+        if (pass.length < 8) {
+          setSongsMsg("Use a passphrase of at least 8 characters. Longer is safer, for example four random words.");
+          return;
+        }
+        ghBusy = true;
+        const btn = document.getElementById("songUploadGh");
+        btn.disabled = true;
+        try {
+          requireCrypto();
+          const kept = [];
+          for (let attempt = 0; attempt < 2; attempt++) {
+            setSongsMsg("Reading the songs.enc that is online…");
+            const cur = await ghFetch(GH_FILE, token);
+            let sha;
+            let onlineCount = 0;
+            if (cur.status === 404) {
+              sha = undefined; // no songs.enc yet: this upload creates it
+            } else if (!cur.ok) {
+              setSongsMsg(ghError(cur.status, cur.data));
+              return;
+            } else {
+              sha = cur.data && cur.data.sha;
+              let text = cur.data && cur.data.content ? b64ToUtf8(cur.data.content) : "";
+              if (!text && cur.data && cur.data.download_url) {
+                const raw = await fetch(cur.data.download_url, { cache: "no-store" });
+                text = raw.ok ? await raw.text() : "";
+              }
+              let online;
+              try {
+                online = await decryptPayload(text.trim(), pass);
+              } catch (err) {
+                setSongsMsg(
+                  err.message === "WRONGPASS"
+                    ? "The passphrase in the box doesn't open the songs.enc that is online, so nothing was uploaded. Type the band passphrase and try again."
+                    : "The songs.enc online isn't a songs file from this guide, so nothing was uploaded."
+                );
+                return;
+              }
+              onlineCount = (songsFromPayload(online) || []).length;
+              kept.push(...mergeOnlineSongs(online));
+            }
+            setSongsMsg("Encrypting…");
+            const payload = songsPayload();
+            const encText = await encryptPayload(payload, pass);
+            setSongsMsg("Uploading to GitHub…");
+            const n = payload.songs.length;
+            const put = await ghFetch(GH_FILE, token, {
+              method: "PUT",
+              body: Object.assign(
+                { message: `Update songs.enc from the app (${n} song${n === 1 ? "" : "s"})`, content: utf8ToB64(encText) },
+                sha ? { sha } : {}
+              )
+            });
+            if (put.status === 409 && attempt === 0) continue; // changed online meanwhile: read it again and merge
+            if (!put.ok) {
+              setSongsMsg(ghError(put.status, put.data) + (kept.length ? `\n(${kept.length} song${kept.length === 1 ? " that was" : "s that were"} only online ${kept.length === 1 ? "was" : "were"} added to this device.)` : ""));
+              return;
+            }
+            libRev = revOf(encText);
+            persistLibrary();
+            try {
+              localStorage.setItem(GH_UPLOADED_KEY, String(Date.now()));
+            } catch (err) {
+              /* ignore */
+            }
+            if (document.getElementById("songRemember").checked) {
+              try {
+                localStorage.setItem(PASS_KEY, pass);
+              } catch (err) {
+                /* ignore */
+              }
+            }
+            if (kept.length) rebuildAll();
+            refreshSongsModal();
+            const added = Math.max(0, n - onlineCount);
+            setSongsMsg(
+              `✅ Uploaded songs.enc with ${n} song${n === 1 ? "" : "s"}` +
+                (sha ? (added ? ` (${added} more than before).` : ".") : " (new file).") +
+                (kept.length ? `\nKept ${kept.length} song${kept.length === 1 ? "" : "s"} that ${kept.length === 1 ? "was" : "were"} only online, and added ${kept.length === 1 ? "it" : "them"} to this device: ${kept.map((x) => x.title).join(", ")}.` : "") +
+                "\nThe site shows it in about a minute; other devices pick it up the next time they open the guide."
+            );
+            return;
+          }
+          setSongsMsg("songs.enc kept changing on GitHub while uploading. Wait a minute and tap ⬆ Upload to GitHub again.");
+        } catch (err) {
+          setSongsMsg(err instanceof TypeError ? "Couldn't reach GitHub. Check the internet connection and try again." : explainError(err));
+        } finally {
+          ghBusy = false;
+          btn.disabled = false;
+        }
+      }
+
+      document.getElementById("songUploadGh").addEventListener("click", uploadToGitHub);
+      document.getElementById("ghSaveToken").addEventListener("click", () => {
+        const box = document.getElementById("ghToken");
+        const tok = box.value.trim();
+        const repo = document.getElementById("ghRepo").value.trim();
+        if (repo && !/^[\w.-]+\/[\w.-]+$/.test(repo)) {
+          setSongsMsg("The repo should look like owner/repo, for example Ofirish/GigApp.");
+          return;
+        }
+        if (!tok && !ghGet(GH_TOKEN_KEY)) {
+          setSongsMsg("Paste the token from GitHub into the box first.");
+          return;
+        }
+        if (tok && !/^(github_pat_|ghp_)[A-Za-z0-9_]{20,}$/.test(tok)) {
+          setSongsMsg("That doesn't look like a GitHub token. It starts with github_pat_ and is long. Copy it again from GitHub.");
+          return;
+        }
+        try {
+          if (tok) localStorage.setItem(GH_TOKEN_KEY, tok);
+          if (repo) localStorage.setItem(GH_REPO_KEY, repo);
+        } catch (err) {
+          setSongsMsg("This browser can't save the token.");
+          return;
+        }
+        box.value = "";
+        document.getElementById("ghSetup").open = false;
+        ghRefresh();
+        setSongsMsg("Token saved on this device. Now tap ⬆ Upload to GitHub.");
+      });
+      document.getElementById("ghForgetToken").addEventListener("click", () => {
+        try {
+          localStorage.removeItem(GH_TOKEN_KEY);
+        } catch (err) {
+          /* ignore */
+        }
+        ghRefresh();
+        setSongsMsg("GitHub token removed from this device. To cancel it completely, delete it on GitHub (Settings → Developer settings → Personal access tokens).");
+      });
+
       document.getElementById("songExportPlain").addEventListener("click", () => {
         if (!libSongs().length) {
           setSongsMsg("There are no band songs to export yet.");
@@ -8054,6 +8357,10 @@ E|-----------------|-1---1---1---1---|`
           return;
         }
         if (!pass) return;
+        // Right after ⬆ Upload to GitHub the site can still serve the older songs.enc for a few minutes.
+        // This device already has the new songs, so don't load the old file over them.
+        const upAt = Number(localStorage.getItem("bassGigGuideGhUploadedAt")) || 0;
+        if (Date.now() - upAt < 15 * 60 * 1000) return;
         try {
           const res = await fetch("songs.enc", { cache: "no-store" });
           if (!res.ok) return;

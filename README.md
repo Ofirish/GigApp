@@ -16,7 +16,11 @@ A bass setlist and concert-pitch gig guide. This repo holds only the app and one
 Open the guide, tap 🔐, type the passphrase, tap "Unlock from songs.enc". With "Remember" ticked, later changes to `songs.enc` arrive by themselves.
 
 ## Updating songs
-Change songs on your device, tap "Make encrypted file for the band" again, and replace `songs.enc` in the repo.
+Change or add songs on any of your devices, tap 🔐, then ⬆ Upload to GitHub. The app reads the `songs.enc` that is online, keeps every song in it that this device doesn't have (and adds those to the device), encrypts the result with the passphrase and commits it as `songs.enc`. Other devices with the passphrase remembered pick it up the next time they open the guide.
+
+One-time setup on each of your devices: open ⚙ GitHub upload setup under the button and save a fine-grained GitHub token made at github.com/settings/personal-access-tokens/new with Repository access "Only select repositories → GigApp" and Repository permissions "Contents: Read and write". The token stays in that browser only (Forget token removes it).
+
+Without a token: "Other ways to share" → Make encrypted file for the band, and replace `songs.enc` in the repo yourself.
 
 ## Backing track (YouTube)
 In a song's progression tap 🎵 Track, paste a YouTube link, play it and tap "Bar 1 is here" at the song's first bar. Then ▶ Start gives a count-in and starts the video on the downbeat, and the bars follow the video. Needs internet and the https address. Marks, BPM and audio delay are saved per song and travel inside songs.enc.
@@ -64,6 +68,7 @@ Versions up to v3.7 keep their numbers. After that, 3.8 and 3.15 were each used 
 - v3.20: version numbering fixed, this list added
 - v3.21: backup and plain songs files download with the date and time in the name (songs.enc keeps its name)
 - v3.22: backup now holds every song on the device (band and your own) and restores them; new 📂 Restore from a file button
+- v3.23: ⬆ Upload to GitHub commits songs.enc from the app, keeping songs that are only online
 
 ## Notes
 - Your notes, tempos, edits and setlist order stay on each device only (use Backup in the setlist editor).
