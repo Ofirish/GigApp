@@ -2576,7 +2576,7 @@
         </svg>
         <span class="btn-label-desktop" id="setlistCountLabel">Setlist</span>
       </button>
-      <h1 class="brand-title">Bass Gig Guide <span class="brand-sub">• Concert Pitch <span id="appVersion" class="app-version">v3.21</span></span></h1>
+      <h1 class="brand-title">Bass Gig Guide <span class="brand-sub">• Concert Pitch <span id="appVersion" class="app-version">v3.22</span></span></h1>
     </div>
 
     <div class="header-controls">
@@ -2671,7 +2671,7 @@
           <label data-only="mine">Exercise <select class="pr-mine"></select></label>
           <label data-only="mine">Bars <select class="pr-bars"></select></label>
           <label data-only="mine">Pace <select class="pr-pace"><option value="slow">Slow: one note per click</option><option value="written">As written: four 16ths per click</option></select></label>
-          <span class="pr-manage" data-only="mine"><button type="button" class="btn pr-editbtn">✏️ Edit</button><button type="button" class="btn pr-delbtn">🗑 Delete</button><button type="button" class="btn pr-backupbtn" title="Save your exercises and other changes to a file">⬇ Download backup</button></span>
+          <span class="pr-manage" data-only="mine"><button type="button" class="btn pr-editbtn">✏️ Edit</button><button type="button" class="btn pr-delbtn">🗑 Delete</button><button type="button" class="btn pr-backupbtn" title="Save your songs, exercises and other changes to a file">⬇ Download backup</button></span>
           <label data-only="string">Shape starts on <select class="pr-string"><option value="0">E string</option><option value="1">A string</option><option value="2">D string</option><option value="3">G string</option></select></label>
           <label data-only="gen">Direction <select class="pr-dir"><option value="updown">Up and down</option><option value="up">Up</option><option value="down">Down</option></select></label>
         </div>
@@ -2938,7 +2938,7 @@
       <details class="help-sec">
         <summary>💾 What is saved, and backups</summary>
         <p>Setlist order, notes, tempos, edits, transposes, bar fixes and YouTube syncs are saved in this browser on this device only. Clearing the browser's data removes them.</p>
-        <p>To keep them safe or move them to another device: <b>☰ Setlist → 🗂 Edit setlist order → Backup / restore all my changes</b>, then <b>Copy</b> or <b>Download file</b>. On the other device paste it into the same box and tap <b>Restore</b>.</p>
+        <p>To keep them safe or move them to another device: <b>☰ Setlist → 🗂 Edit setlist order → Backup / restore all my changes</b>, then <b>Copy</b> or <b>Download file</b>. The backup also holds every song on the device, including the ones you added. On the other device tap <b>📂 Restore from a file…</b>, or paste it into the same box and tap <b>Restore</b>. Songs in the backup are added or replaced; other songs on that device stay.</p>
       </details>
 
       <details class="help-sec">
@@ -3076,12 +3076,14 @@
       <div id="setlistRows"></div>
       <details class="sl-backup">
         <summary>Backup / restore all my changes</summary>
-        <div class="modal-sub" id="backupInfo">Setlist order, notes, tempos, edited chords, transposes, bar fixes and YouTube syncs are saved in this browser. Copy or download this backup to keep them safe or move them to another device.</div>
+        <div class="modal-sub" id="backupInfo">All the songs on this device (band songs and ones you added), plus setlist order, notes, tempos, edited chords, transposes, bar fixes, exercises and YouTube syncs. Copy or download this backup to keep them safe or move them to another device.</div>
         <textarea id="backupText" rows="5" spellcheck="false"></textarea>
         <div class="row">
           <button id="backupCopy" class="btn" type="button">Copy</button>
           <button id="backupDownload" class="btn" type="button">Download file</button>
           <button id="backupRestore" class="btn btn-primary" type="button">Restore from the box above</button>
+          <button id="backupFileBtn" class="btn" type="button">📂 Restore from a file…</button>
+          <input id="backupFile" type="file" accept=".json,.txt,application/json" hidden />
         </div>
       </details>
     </div>
@@ -7147,7 +7149,7 @@ E|-----------------|-1---1---1---1---|`
 
       function openSetlistModal() {
         renderSetlistRows();
-        backupText.value = JSON.stringify(Object.assign({ app: "bass-gig-guide", version: 1 }, store), null, 1);
+        backupText.value = backupJSON();
         setlistDirty = false;
         setlistModal.hidden = false;
         bodyEl.classList.add("modal-open");
@@ -7304,6 +7306,32 @@ E|-----------------|-1---1---1---1---|`
         const d = new Date(), p = (n) => String(n).padStart(2, "0");
         return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}_${p(d.getHours())}-${p(d.getMinutes())}`;
       }
+      // Full backup: settings plus every song on this device (band and your own)
+      function backupJSON() {
+        const songs = libSongs().map((x) => Object.assign({}, x));
+        return JSON.stringify(Object.assign({ app: "bass-gig-guide", version: 2 }, store, { songs, songsRev: libRev }), null, 1);
+      }
+      // Put the backup's songs back. A song with the same number is replaced; other songs stay.
+      function restoreBackupSongs(list, rev) {
+        if (!Array.isArray(list)) return 0;
+        let n = 0;
+        let band = false;
+        list.forEach((raw) => {
+          const r = normalizeSong(raw);
+          if (r.problems.length || !r.song.id || r.song.id === DEMO_ID) return;
+          r.song.src = raw.src === "local" ? "local" : "band";
+          if (r.song.src === "band") band = true;
+          const i = SONGS.findIndex((x) => x.id === r.song.id);
+          if (i >= 0) SONGS.splice(i, 1);
+          SONGS.push(r.song);
+          n++;
+        });
+        if (!n) return 0;
+        SONGS.sort((a, b) => a.id - b.id);
+        if (band && typeof rev === "string") libRev = rev;
+        persistLibrary();
+        return n;
+      }
       function downloadBackup(text) {
         const blob = new Blob([text], { type: "application/json" });
         const a = document.createElement("a");
@@ -7314,19 +7342,29 @@ E|-----------------|-1---1---1---1---|`
         a.remove();
       }
       document.getElementById("backupDownload").addEventListener("click", () => downloadBackup(backupText.value));
-      document.getElementById("backupRestore").addEventListener("click", () => {
+      function restoreBackupText(text) {
         try {
-          const data = JSON.parse(backupText.value);
+          const data = JSON.parse(text);
           if (!data || data.app !== "bass-gig-guide") throw new Error("not a backup");
           Object.assign(store, { order: [], hidden: [], notes: {}, bpm: {}, edits: {}, sync: {}, forms: {}, ytMute: false, ytHide: false, countIn: 8, progView: "neck", slideMode: "scroll", startSpot: {}, transpose: {}, chartPos: {} });
           mergeStore(data);
           saveStore();
+          const n = restoreBackupSongs(data.songs, data.songsRev);
           setlistDirty = true;
           renderSetlistRows();
-          showToast("Backup restored.");
+          backupText.value = backupJSON();
+          showToast(n ? `Backup restored, with ${n} song${n === 1 ? "" : "s"}.` : "Backup restored. This backup has no songs in it (made before v3.22).");
         } catch (err) {
           showToast("That doesn't look like a backup from this guide.");
         }
+      }
+      document.getElementById("backupRestore").addEventListener("click", () => restoreBackupText(backupText.value));
+      document.getElementById("backupFileBtn").addEventListener("click", () => document.getElementById("backupFile").click());
+      document.getElementById("backupFile").addEventListener("change", async (e) => {
+        const file = e.target.files && e.target.files[0];
+        e.target.value = "";
+        if (!file) return;
+        restoreBackupText(await file.text());
       });
 
       // Per-song notes
@@ -10616,7 +10654,7 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
           return;
         }
         if (e.target.closest(".pr-backupbtn")) {
-          downloadBackup(JSON.stringify(Object.assign({ app: "bass-gig-guide", version: 1 }, store), null, 1));
+          downloadBackup(backupJSON());
           showToast("Backup file downloaded. Restore it in ☰ Setlist → Edit setlist order.");
           return;
         }
