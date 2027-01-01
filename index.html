@@ -1268,10 +1268,12 @@
     .lc-pop-x { float: right; margin: -4px -4px 0 6px; min-width: 40px; }
     /* Undo / Done stay at the bottom of the screen while you edit the chart */
     .lc-dock {
-      position: sticky; bottom: calc(92px + env(safe-area-inset-bottom, 0px)); z-index: 41; display: flex; flex-wrap: wrap; gap: 6px;
+      position: sticky; bottom: calc(var(--stage-h, 84px) + 10px); z-index: 41; display: flex; flex-wrap: wrap; gap: 6px;
       justify-content: flex-start; margin-top: 10px; pointer-events: none;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 15px;
     }
+    .lc-dock .btn { background: var(--bg-surface-elevated); }
+    .lc-dock .btn-primary { background: #fbbf24; border-color: #fbbf24; color: #111827; }
     .lc-dock .btn { pointer-events: auto; min-height: 44px; padding: 6px 14px; font-size: 0.92rem; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55); }
     .lc-head { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 8px; margin-bottom: 0.5em; }
     .lc-head .lc-l { font-size: 0.55em; color: var(--lc-dim); line-height: 1.25; }
@@ -1356,7 +1358,8 @@
     .lc-markchip { border-color: #fbbf24 !important; color: #fbbf24 !important; }
     .lc-ed-row .lc-txtin { flex: 1; min-height: 40px; font: inherit; font-size: 1rem; padding: 6px 9px; border-radius: 8px; border: 1px solid #3b4d75; background: #090d16; color: #f8fafc; }
     .lc-sign { font-weight: 800; }
-    .lc-sign.big { font-size: 1.9em; line-height: 0.7; vertical-align: -0.15em; }
+    .lc-sign.big { font-size: 2.3em; line-height: 0.6; vertical-align: -0.2em; }
+    .lc-noterow .lc-sign.big { font-size: 1.6em; }
     .lc-ed-msg { margin-top: 6px; font-size: 0.85rem; color: #fbbf24; min-height: 1.1em; }
     .lc-textsec { margin: 0.3em 0; }
     @media (max-width: 520px) {
@@ -2621,7 +2624,7 @@
         </svg>
         <span class="btn-label-desktop" id="setlistCountLabel">Setlist</span>
       </button>
-      <h1 class="brand-title">Bass Gig Guide <span class="brand-sub"><span class="brand-sub-text">• Concert Pitch </span><button type="button" id="appVersion" class="app-version" title="Tap to check for a new version">v3.27</button></span></h1>
+      <h1 class="brand-title">Bass Gig Guide <span class="brand-sub"><span class="brand-sub-text">• Concert Pitch </span><button type="button" id="appVersion" class="app-version" title="Tap to check for a new version">v3.28</button></span></h1>
     </div>
 
     <div class="header-controls">
@@ -6354,7 +6357,7 @@ E|-----------------|-1---1---1---1---|`
       // Signs and text in the chart are kept in brackets, like (Segno) or ("Repeat the chorus"),
       // so playback skips them and Transpose leaves the letters in them alone.
       const LC_MARKS = [
-        { t: "(Segno)", label: "𝄋 Segno", show: "§", start: true },
+        { t: "(Segno)", label: "§ Segno", show: "§", start: true },
         { t: "(Coda)", label: "⊕ Coda", show: "⊕", start: true },
         { t: "(To Coda)", label: "To ⊕", show: "To ⊕" },
         { t: "(D.S. al Coda)", label: "D.S. al ⊕", show: "D.S. al ⊕" },
@@ -6889,7 +6892,7 @@ E|-----------------|-1---1---1---1---|`
           const vv = window.visualViewport;
           const topEdge = hdr ? Math.max(0, hdr.getBoundingClientRect().bottom) : 0;
           let botEdge = vv ? vv.height : window.innerHeight;
-          if (stage && stage.offsetParent !== null) botEdge = Math.min(botEdge, stage.getBoundingClientRect().top);
+          if (stage && stage.getClientRects().length) botEdge = Math.min(botEdge, stage.getBoundingClientRect().top);
           let left = ar.left - cr.left - chart.clientLeft;
           left = Math.max(4, Math.min(left, chart.clientWidth - pw - 4));
           const roomBelow = botEdge - ar.bottom;
@@ -6916,7 +6919,7 @@ E|-----------------|-1---1---1---1---|`
         const stage = document.querySelector(".bottom-stage-bar");
         const top = hdr ? Math.max(0, hdr.getBoundingClientRect().bottom) : 0;
         let bot = window.innerHeight;
-        if (stage && stage.offsetParent !== null) bot = Math.min(bot, stage.getBoundingClientRect().top);
+        if (stage && stage.getClientRects().length) bot = Math.min(bot, stage.getBoundingClientRect().top);
         return { top, bot };
       }
       // the song card that fills the middle of the screen
@@ -7028,7 +7031,6 @@ E|-----------------|-1---1---1---1---|`
         html += `<button type="button" class="btn lc-act" data-act="del">🗑 Delete bar</button>`;
         if (hasNext && !groups[gi + 1].brkBefore) html += `<button type="button" class="btn lc-act" data-act="newrow" title="Start a new row of the chart after this bar">↵ New row after</button>`;
         html += `<button type="button" class="btn lc-act" data-act="text">✎ Whole section</button>`;
-        html += `<button type="button" class="btn lc-act" data-act="close">Close</button>`;
         html += `</div>`;
         // signs and text on this bar
         const marks = g.extra.map((t, xi) => ({ t, xi })).filter((x) => x.t.k === "par" && !LC_REP_X.test(x.t.t) && !LC_REP_N.test(x.t.t));
@@ -7113,6 +7115,8 @@ E|-----------------|-1---1---1---1---|`
           grid.classList.toggle("is-chart", chordViewIsChart());
           grid.innerHTML = chordAreaHtml(song);
           if (preview.songId === song.id) previewPaint(false);
+          const stageBar = document.querySelector(".bottom-stage-bar");
+          if (stageBar) document.documentElement.style.setProperty("--stage-h", `${stageBar.getClientRects().length ? Math.round(window.innerHeight - stageBar.getBoundingClientRect().top) : 0}px`);
           if (grid.querySelector(".lc-pop")) {
             placeChartPops(grid, false);
             requestAnimationFrame(() => placeChartPops(grid, true));
