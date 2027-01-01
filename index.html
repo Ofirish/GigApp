@@ -1230,7 +1230,11 @@
     .be-line span.bar { color: var(--accent-amber); font-weight: 800; }
     .be-line span.note { color: var(--accent-green); font-weight: 700; }
     .be-line span.hot { background: var(--accent-amber-bg); }
-    .be-foot { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .be-foot {
+      display: flex; flex-wrap: wrap; gap: 6px; margin: 10px -12px -12px; padding: 10px 12px;
+      position: sticky; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); z-index: 5;
+      background: var(--bg-surface-elevated); border-top: 1px solid var(--accent-amber); border-radius: 0 0 var(--radius-md) var(--radius-md);
+    }
     .be-msg { margin-top: 6px; font-size: 0.82rem; color: var(--accent-amber); min-height: 1.2em; }
     @media print {
       .bars-toggle, .bars-edit { display: none !important; }
@@ -1253,7 +1257,22 @@
       font-family: "Avenir Next Condensed", "Arial Narrow", "Roboto Condensed", "Helvetica Neue", Arial, sans-serif;
       font-size: clamp(15px, 2.6vw, 26px); font-weight: 700;
     }
+    .lead-chart { position: relative; }
     .lead-chart.editing { box-shadow: 0 0 0 2px var(--accent-amber); }
+    /* small floating editor window next to the tapped bar, chord or section name */
+    .lc-ed.lc-pop {
+      position: absolute; z-index: 40; margin: 0; width: min(380px, calc(100% - 8px));
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(251, 191, 36, 0.35);
+    }
+    .lc-ed.lc-pop.wide { width: min(560px, calc(100% - 8px)); }
+    .lc-pop-x { float: right; margin: -4px -4px 0 6px; min-width: 40px; }
+    /* Undo / Done stay at the bottom of the screen while you edit the chart */
+    .lc-dock {
+      position: sticky; bottom: calc(92px + env(safe-area-inset-bottom, 0px)); z-index: 41; display: flex; flex-wrap: wrap; gap: 6px;
+      justify-content: flex-start; margin-top: 10px; pointer-events: none;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 15px;
+    }
+    .lc-dock .btn { pointer-events: auto; min-height: 44px; padding: 6px 14px; font-size: 0.92rem; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55); }
     .lc-head { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 8px; margin-bottom: 0.5em; }
     .lc-head .lc-l { font-size: 0.55em; color: var(--lc-dim); line-height: 1.25; }
     .lc-head .lc-t { font-size: 0.8em; font-weight: 800; text-align: center; line-height: 1.15; }
@@ -1327,6 +1346,17 @@
     .lc-ed-split .lc-gap { min-width: 30px; height: 38px; border: 1px dashed #3b4d75; border-radius: 7px; background: transparent; color: #fbbf24; font-weight: 800; font-size: 1.2rem; cursor: pointer; }
     .lc-ed-split .lc-gap::after { content: "·"; }
     .lc-ed-note { font-size: 0.8rem; color: #94a3b8; margin-top: 6px; }
+    .lead-chart.paging {
+      background-image: linear-gradient(90deg, rgba(56, 189, 248, 0.07) 0 30%, transparent 30% 70%, rgba(56, 189, 248, 0.07) 70%);
+    }
+    .cv-page.on, .cv-pedal.on { border-color: var(--accent-amber); background: var(--accent-amber-bg); color: var(--accent-amber); }
+    .lc-ed-sub { margin: 10px 0 4px; font-size: 0.8rem; font-weight: 700; color: #cbd5e1; border-top: 1px dashed #3b4d75; padding-top: 8px; }
+    .lc-marks { margin-bottom: 6px; }
+    .lc-ed .lc-marks .btn { min-height: 38px; padding: 3px 9px; font-size: 0.84rem; }
+    .lc-markchip { border-color: #fbbf24 !important; color: #fbbf24 !important; }
+    .lc-ed-row .lc-txtin { flex: 1; min-height: 40px; font: inherit; font-size: 1rem; padding: 6px 9px; border-radius: 8px; border: 1px solid #3b4d75; background: #090d16; color: #f8fafc; }
+    .lc-sign { font-weight: 800; }
+    .lc-sign.big { font-size: 1.9em; line-height: 0.7; vertical-align: -0.15em; }
     .lc-ed-msg { margin-top: 6px; font-size: 0.85rem; color: #fbbf24; min-height: 1.1em; }
     .lc-textsec { margin: 0.3em 0; }
     @media (max-width: 520px) {
@@ -1334,7 +1364,7 @@
       .lc-root { font-size: 1.15em; }
     }
     @media print {
-      .chart-toolbar, .lc-ed { display: none !important; }
+      .chart-toolbar, .lc-ed, .lc-dock { display: none !important; }
       .lead-chart { --lc-ink: #000; --lc-dim: #333; --lc-bg: #fff; border: 0; padding: 0; font-size: 15pt; box-shadow: none !important; }
       .lc-notes, .lc-noterow { color: #000; }
       .lc-row, .lc-bar { break-inside: avoid; }
@@ -2591,7 +2621,7 @@
         </svg>
         <span class="btn-label-desktop" id="setlistCountLabel">Setlist</span>
       </button>
-      <h1 class="brand-title">Bass Gig Guide <span class="brand-sub"><span class="brand-sub-text">• Concert Pitch </span><button type="button" id="appVersion" class="app-version" title="Tap to check for a new version">v3.26</button></span></h1>
+      <h1 class="brand-title">Bass Gig Guide <span class="brand-sub"><span class="brand-sub-text">• Concert Pitch </span><button type="button" id="appVersion" class="app-version" title="Tap to check for a new version">v3.27</button></span></h1>
     </div>
 
     <div class="header-controls">
@@ -2858,7 +2888,8 @@
           <li><b>🔊 Pitch &amp; Pulse</b>: plays the starting note and a few beats at the song's tempo.</li>
           <li><b>📝 Note</b>: write your own reminder for the song. It saves as you type and shows above the song.</li>
           <li><b>✏️ Fix bars</b>: fix wrong bar lines (see "Fixing bar lines").</li>
-          <li><b>☰ Rows / ▦ Chart</b> (above the chords): <b>Chart</b> shows the chords as a lead sheet, four bars a row, with section boxes, <b>%</b> for "same as the bar before" and repeat signs. It works for every song and keeps your choice. In the chart, tap <b>✏️ Tap to edit</b>, then tap a bar to change its chords, set <b>%</b>, split it at a dot, join it with the next bar, add or delete a bar, or tap a section name to type it. <b>↶ Undo</b> takes a change back, and changes save like Fix bars.</li>
+          <li><b>☰ Rows / ▦ Chart</b> (above the chords): <b>Chart</b> shows the chords as a lead sheet, four bars a row, with section boxes, <b>%</b> for "same as the bar before" and repeat signs. It works for every song and keeps your choice. In the chart, tap <b>✏️ Tap to edit</b>, then tap a bar: a small window opens right next to it, where you change its chords, set <b>%</b>, split it at a dot, join it with the next bar, add or delete a bar, start a new row, or add signs (<b>𝄋 Segno</b>, <b>⊕ Coda</b>, <b>To ⊕</b>, <b>D.S.</b>, <b>D.C.</b>, <b>Fine</b>, <b>✋ Break</b>) and your own text, on the bar or as a line of its own. Tap a sign in the window to remove it, and tap a text line to change or delete it. Tap a section name to type the whole section. <b>↶ Undo</b> and <b>✓ Done editing</b> stay at the bottom of the screen, and changes save like Fix bars.</li>
+          <li><b>📖 Page turn</b> (in the chart): tap the left or right side of the chart to move a screen back or on; the middle still plays from the bar. A page-turner pedal works too (arrow and page keys); tap <b>🦶 Set pedal</b> and press its two buttons if yours sends other keys. At the end of a song the next page goes to the next song.</li>
         </ul>
       </details>
 
@@ -3294,7 +3325,7 @@ E|-----------------|-1---1---1---1---|`
          3b. SAVED DATA (setlist order, notes, tempos, edited chords) + SETLIST HELPERS
          ---------------------------------------------------------------------- */
       const STORE_KEY = "bassGigGuideData";
-      const store = { order: [], hidden: [], notes: {}, bpm: {}, edits: {}, sync: {}, awake: false, loopRest: false, compact: false, scrollSpeed: 1, writtenTab: false, ytMute: false, ytHide: false, countIn: 8, forms: {}, progView: "neck", slideMode: "scroll", startSpot: {}, transpose: {}, barFixes: {}, chartPos: {}, chordView: "rows", bassNotes: true, coach: { lat: null, grid: 2, deviceId: "" } };
+      const store = { pageTap: false, pedalKeys: null, order: [], hidden: [], notes: {}, bpm: {}, edits: {}, sync: {}, awake: false, loopRest: false, compact: false, scrollSpeed: 1, writtenTab: false, ytMute: false, ytHide: false, countIn: 8, forms: {}, progView: "neck", slideMode: "scroll", startSpot: {}, transpose: {}, barFixes: {}, chartPos: {}, chordView: "rows", bassNotes: true, coach: { lat: null, grid: 2, deviceId: "" } };
       const fixCache = new WeakMap();
       let fixRev = 0;
       let storageWarned = false;
@@ -3324,6 +3355,8 @@ E|-----------------|-1---1---1---1---|`
         if (typeof data.awake === "boolean") store.awake = data.awake;
         if (typeof data.loopRest === "boolean") store.loopRest = data.loopRest;
         if (typeof data.compact === "boolean") store.compact = data.compact;
+        if (typeof data.pageTap === "boolean") store.pageTap = data.pageTap;
+        if (data.pedalKeys && typeof data.pedalKeys.fwd === "string" && typeof data.pedalKeys.back === "string") store.pedalKeys = { fwd: data.pedalKeys.fwd.slice(0, 30), back: data.pedalKeys.back.slice(0, 30) };
         if ([0.5, 0.75, 1, 1.5, 2].includes(data.scrollSpeed)) store.scrollSpeed = data.scrollSpeed;
         if (typeof data.writtenTab === "boolean") store.writtenTab = data.writtenTab;
         if (typeof data.ytMute === "boolean") store.ytMute = data.ytMute;
@@ -3491,8 +3524,8 @@ E|-----------------|-1---1---1---1---|`
         return song.chords
           .map((c) => {
             const formattedSeq = c.seq
-              .split(/(\(STOP\)|\(SKIP E IN SOLO\))/)
-              .map((part, i) => (i % 2 === 1 ? `<span class="cue-stop">${part.slice(1, -1)}</span>` : linkifyChords(part)))
+              .split(new RegExp(`(\\(STOP\\)|\\(SKIP E IN SOLO\\)|${LC_PROTECT.source.slice(1, -1)})`))
+              .map((part, i) => (i % 2 === 1 ? `<span class="cue-stop">${esc(lcMarkShow(part) === part ? part.slice(1, -1) : lcMarkShow(part))}</span>` : linkifyChords(part)))
               .join("");
             return `<div class="chord-row"><span class="section-label">${c.label}:</span><span class="chord-seq">${formattedSeq}</span></div>`;
           })
@@ -4619,7 +4652,7 @@ E|-----------------|-1---1---1---1---|`
         if (!n) return text;
         const re = new RegExp(CHORD_PATTERN.source, "g");
         return text
-          .split(/(\(STOP\)|\(SKIP E IN SOLO\))/)
+          .split(new RegExp(`(\\(STOP\\)|\\(SKIP E IN SOLO\\)|${LC_PROTECT.source.slice(1, -1)})`))
           .map((part, i) => {
             if (i % 2 === 1) return part;
             return part.replace(re, (match, pre, chord, offset, whole) => {
@@ -6318,6 +6351,38 @@ E|-----------------|-1---1---1---1---|`
         return out;
       }
 
+      // Signs and text in the chart are kept in brackets, like (Segno) or ("Repeat the chorus"),
+      // so playback skips them and Transpose leaves the letters in them alone.
+      const LC_MARKS = [
+        { t: "(Segno)", label: "𝄋 Segno", show: "§", start: true },
+        { t: "(Coda)", label: "⊕ Coda", show: "⊕", start: true },
+        { t: "(To Coda)", label: "To ⊕", show: "To ⊕" },
+        { t: "(D.S. al Coda)", label: "D.S. al ⊕", show: "D.S. al ⊕" },
+        { t: "(D.S. al Fine)", label: "D.S. al Fine", show: "D.S. al Fine" },
+        { t: "(D.C. al Coda)", label: "D.C. al ⊕", show: "D.C. al ⊕" },
+        { t: "(D.C. al Fine)", label: "D.C. al Fine", show: "D.C. al Fine" },
+        { t: "(Fine)", label: "Fine", show: "Fine" },
+        { t: "(Break)", label: "✋ Break", show: "BREAK" },
+      ];
+      const LC_PROTECT = /(\((?:"[^"()]*"|Segno|Coda|To Coda|Fine|Break|D\.[SC]\. al (?:Coda|Fine))\))/;
+      function lcMarkShow(t) {
+        const m = LC_MARKS.find((x) => x.t === t);
+        if (m) return m.show;
+        const q = /^\("([^"()]*)"\)$/.exec(t);
+        return q ? q[1] : t;
+      }
+      function lcMarkHtml(parts) {
+        return parts.map((t) => {
+          const m = LC_MARKS.find((x) => x.t === t);
+          if (m) return `<span class="lc-sign${m.show.length <= 2 ? " big" : ""}">${esc(m.show)}</span>`;
+          return esc(lcMarkShow(t));
+        }).join(" ");
+      }
+      function lcTextTok(text) {
+        const clean = String(text || "").replace(/[<>"()|•→]/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
+        return clean ? { k: "par", t: `("${clean}")` } : null;
+      }
+
       function lcJoin(toks) {
         let out = "";
         toks.forEach((tk) => {
@@ -6604,6 +6669,7 @@ E|-----------------|-1---1---1---1---|`
       }
       scrollFab.addEventListener("click", stopAutoScroll);
 
+      let pedalLearn = null; // { step: "fwd" | "back", fwd }
       let placeMode = null; // { songId, sel: { si, gi, ci, chord } | null } while 🎯 Place notes is on
 
       function placeBoxHtml(song) {
@@ -6611,14 +6677,24 @@ E|-----------------|-1---1---1---1---|`
         const sel = placeMode.sel;
         let html = `<div class="cv-placebox">`;
         if (!sel) return html + `<span class="lc-hint">Tap a chord in the chart, then pick where to play it.</span></div>`;
+        return html + `<span class="lc-hint">Pick a spot in the window next to the chord, or tap another chord.</span></div>`;
+      }
+
+      // the small window next to the chord being placed
+      function placePopHtml(song) {
+        const sel = placeMode && placeMode.songId === song.id ? placeMode.sel : null;
+        if (!sel) return "";
+        let html = `<div class="lc-ed lc-pop cv-placepop" data-anchor=".lc-cw.lc-placesel">`;
+        html += `<button type="button" class="btn cv-placeclose lc-pop-x" aria-label="Close">✕</button>`;
         const cur = (chartPositions(song).get(`${sel.si}:${sel.gi}`) || [])[sel.ci];
         const own = store.chartPos[song.id] && store.chartPos[song.id][`${sel.si}:${sel.gi}:${sel.ci}`];
-        html += `<b class="cv-placename">${esc(shownChord(sel.chord))}</b>`;
+        html += `<div class="lc-ed-head"><b class="cv-placename">${esc(shownChord(sel.chord))}</b> · pick where to play it</div><div class="lc-ed-btns">`;
         placeSpots(sel.chord).forEach((p) => {
           const on = cur && cur.string === p.string && cur.fret === p.fret;
           html += `<button type="button" class="btn cv-spot${on ? " on" : ""}" data-s="${p.string}" data-f="${p.fret}">${p.string}-${p.fret}</button>`;
         });
         html += `<button type="button" class="btn cv-spotauto"${own ? "" : " disabled"} title="Let the app choose this one again">↺ Auto</button>`;
+        html += `</div><div class="lc-ed-btns" style="margin-top:8px;"><button type="button" class="btn btn-primary cv-placeclose">✓ Done</button><button type="button" class="btn cv-place" title="Stop choosing spots">Stop placing</button></div>`;
         return html + `</div>`;
       }
 
@@ -6703,7 +6779,7 @@ E|-----------------|-1---1---1---1---|`
         else if (it.rowEnd) cls.push("lc-end");
         if (opts.sel && !opts.sel.note && opts.sel.si === si && opts.sel.gi === it.gi && Boolean(opts.sel.ghost) === Boolean(it.ghost) && (!it.ghost || opts.sel.n === it.n)) cls.push("lc-sel");
         let html = `<div class="${cls.join(" ")}" data-si="${si}" data-gi="${it.gi}"${it.ghost ? ` data-ghost="${it.n}"` : ""}>`;
-        if (it.notes && it.notes.length) html += `<span class="lc-notes">${esc(it.notes.join(" "))}</span>`;
+        if (it.notes && it.notes.length) html += `<span class="lc-notes">${lcMarkHtml(it.notes)}</span>`;
         if (it.repEnd && it.repEnd !== 2) html += `<span class="lc-x">×${it.repEnd}</span>`;
         if (it.pct) html += `<div class="lc-chords"><span class="lc-pct" aria-label="Same as the bar before">%</span></div><div class="lc-chords lc-pctpos">${it.chords.map((c, ci) => lcPosHtml(opts.pos, si, it.gi, ci)).join("")}</div>`;
         else if (it.rest) html += `<div class="lc-chords"><span class="lc-rest">rest</span></div>`;
@@ -6715,7 +6791,7 @@ E|-----------------|-1---1---1---1---|`
         const ed = chartEd && chartEd.songId === song.id ? chartEd : null;
         const opts = { links: false, sel: ed && ed.sel, pos: chartPositions(song), place: !ed && placeMode && placeMode.songId === song.id ? placeMode : null }; // in the chart a tap plays
         const capo = song.capoLabel && song.capoLabel !== "No Capo" ? `<br>${esc(song.capoLabel)}` : "";
-        let html = `<div class="lead-chart${ed ? " editing" : ""}${opts.place ? " placing" : ""}" data-song-id="${song.id}">`;
+        let html = `<div class="lead-chart${ed ? " editing" : ""}${opts.place ? " placing" : ""}${!ed && !opts.place && store.pageTap ? " paging" : ""}" data-song-id="${song.id}">`;
         html += `<div class="lc-head"><div class="lc-l"><span class="lc-bpm">♩</span> = ${esc(effectiveBpm(song.id))}${capo}</div>`;
         html += `<div class="lc-t">${esc(song.title)}${song.hebrew ? `<div class="lc-heb">${esc(song.hebrew)}</div>` : ""}</div>`;
         html += `<div class="lc-r">${esc(song.concertKey)}</div></div>`;
@@ -6726,13 +6802,13 @@ E|-----------------|-1---1---1---1---|`
           if (ed && ed.textSi === si) {
             const base = withFixes(baseSong(song.id));
             const bsec = base && base.chords[si];
-            html += `<div class="lc-ed lc-textsec" data-si="${si}"><div class="lc-ed-head"><b>Type the whole section</b>${transposeOf(song.id) ? " · shown in the original key" : ""}</div>`;
+            html += `<div class="lc-ed lc-textsec lc-pop wide" data-si="${si}" data-anchor='.lc-label[data-si="${si}"]'>`;
+            html += `<button type="button" class="btn lc-textcancel lc-pop-x" aria-label="Close">✕</button>`;
+            html += `<div class="lc-ed-head"><b>Type the whole section</b>${transposeOf(song.id) ? " · shown in the original key" : ""}</div>`;
             html += `<div class="lc-ed-row"><textarea class="lc-textin" spellcheck="false" autocomplete="off">${esc(bsec ? bsec.seq : c.seq)}</textarea></div>`;
             html += `<div class="lc-ed-btns lc-clipbtns"><button type="button" class="btn lc-clip" data-clip="all">☑ Select all</button><button type="button" class="btn lc-clip" data-clip="copy">📄 Copy all</button><button type="button" class="btn lc-clip" data-clip="paste">📥 Paste</button><span class="lc-clipmsg" aria-live="polite"></span></div>`;
             html += `<div class="lc-ed-btns"><button type="button" class="btn btn-primary lc-textsave">Save</button><button type="button" class="btn lc-textcancel">Cancel</button></div>`;
             html += `<div class="lc-ed-note">Use | between bars, (x2) to repeat, (4 bars) to hold a chord.</div><div class="lc-ed-msg">${esc(ed.msg || "")}</div></div>`;
-            html += `</div>`;
-            return;
           }
           const items = lcItems(c.seq);
           // lay out rows of four bars
@@ -6776,11 +6852,12 @@ E|-----------------|-1---1---1---1---|`
           }
           rows.forEach((r) => {
             if (r.note) {
-              html += `<div class="lc-noterow" data-si="${si}" data-gi="${r.note.gi}">${esc(r.note.text)}</div>`;
+              html += `<div class="lc-noterow" data-si="${si}" data-gi="${r.note.gi}">${lcMarkHtml(lcTokens(r.note.text).map((t) => t.t))}</div>`;
               if (ed && ed.sel && ed.sel.si === si && ed.sel.gi === r.note.gi && ed.sel.note) html += lcEditorHtml(song, si, r.note.gi, null);
               return;
             }
             html += `<div class="lc-row">` + r.bars.map((b) => lcBarHtml(b, si, opts)).join("") + `</div>`;
+            if (opts.place && opts.place.sel && opts.place.sel.si === si && r.bars.some((b) => !b.ghost && b.gi === opts.place.sel.gi)) html += placePopHtml(song);
             if (ed && ed.sel && ed.sel.si === si && !ed.sel.note) {
               const hit = r.bars.find((b) => b.gi === ed.sel.gi && Boolean(b.ghost) === Boolean(ed.sel.ghost) && (!b.ghost || b.n === ed.sel.n));
               if (hit) html += lcEditorHtml(song, si, hit.gi, hit);
@@ -6788,8 +6865,132 @@ E|-----------------|-1---1---1---1---|`
           });
           html += `</div>`;
         });
+        if (ed) {
+          html += `<div class="lc-dock"><button type="button" class="btn lc-undo"${ed.undo.length ? "" : " disabled"}>↶ Undo</button><button type="button" class="btn btn-primary lc-edit on">✓ Done editing</button></div>`;
+        } else if (opts.place) {
+          html += `<div class="lc-dock"><button type="button" class="btn btn-primary cv-place on">✓ Done placing</button></div>`;
+        }
         return html + `</div>`;
       }
+
+      // Put each floating editor window right under (or above) the thing that was tapped, inside the chart
+      function placeChartPops(root, scroll) {
+        (root || document).querySelectorAll(".lead-chart .lc-pop").forEach((pop) => {
+          const chart = pop.closest(".lead-chart");
+          const anchor = pop.dataset.anchor && chart.querySelector(pop.dataset.anchor);
+          if (!anchor) return;
+          const cr = chart.getBoundingClientRect();
+          const ar = anchor.getBoundingClientRect();
+          const pw = pop.offsetWidth;
+          const ph = pop.offsetHeight;
+          const gap = 6;
+          const hdr = document.querySelector(".top-header");
+          const stage = document.querySelector(".bottom-stage-bar");
+          const vv = window.visualViewport;
+          const topEdge = hdr ? Math.max(0, hdr.getBoundingClientRect().bottom) : 0;
+          let botEdge = vv ? vv.height : window.innerHeight;
+          if (stage && stage.offsetParent !== null) botEdge = Math.min(botEdge, stage.getBoundingClientRect().top);
+          let left = ar.left - cr.left - chart.clientLeft;
+          left = Math.max(4, Math.min(left, chart.clientWidth - pw - 4));
+          const roomBelow = botEdge - ar.bottom;
+          const roomAbove = ar.top - topEdge;
+          const below = roomBelow >= ph + gap || roomBelow >= roomAbove;
+          const top = below ? ar.bottom - cr.top - chart.clientTop + gap : ar.top - cr.top - chart.clientTop - ph - gap;
+          pop.style.left = `${Math.round(left)}px`;
+          pop.style.top = `${Math.round(top)}px`;
+          pop.classList.toggle("is-above", !below);
+          if (!scroll) return;
+          const pr = pop.getBoundingClientRect();
+          if (pr.bottom > botEdge - 4) window.scrollBy({ top: Math.min(pr.bottom - botEdge + 10, pr.top - topEdge - 10), behavior: "smooth" });
+          else if (pr.top < topEdge + 4) window.scrollBy({ top: pr.top - topEdge - 10, behavior: "smooth" });
+        });
+      }
+      /* ---- Page turn: a screen at a time, by tapping the chart's sides or with a pedal ---- */
+      const PAGE_FWD = ["ArrowRight", "PageDown", "ArrowDown"];
+      const PAGE_BACK = ["ArrowLeft", "PageUp", "ArrowUp"];
+      function keyName(k) {
+        return { ArrowRight: "→", ArrowLeft: "←", ArrowUp: "↑", ArrowDown: "↓", PageDown: "PgDn", PageUp: "PgUp", " ": "Space", Enter: "Enter" }[k] || k;
+      }
+      function pageEdges() {
+        const hdr = document.querySelector(".top-header");
+        const stage = document.querySelector(".bottom-stage-bar");
+        const top = hdr ? Math.max(0, hdr.getBoundingClientRect().bottom) : 0;
+        let bot = window.innerHeight;
+        if (stage && stage.offsetParent !== null) bot = Math.min(bot, stage.getBoundingClientRect().top);
+        return { top, bot };
+      }
+      // the song card that fills the middle of the screen
+      function pageCard() {
+        const { top, bot } = pageEdges();
+        const mid = (top + bot) / 2;
+        let best = null;
+        document.querySelectorAll("#songsContainer .song-card").forEach((c) => {
+          if (c.offsetParent === null) return;
+          const r = c.getBoundingClientRect();
+          if (r.top <= mid && r.bottom >= mid) best = c;
+          else if (!best && r.bottom > top && r.top < bot) best = c;
+        });
+        return best;
+      }
+      function pageTurn(dir) {
+        const { top, bot } = pageEdges();
+        const step = Math.max(120, bot - top - 48); // keep a little of the last page in view
+        const card = pageCard();
+        if (card) {
+          const r = card.getBoundingClientRect();
+          if (dir > 0) {
+            const left = r.bottom - bot;
+            if (left <= 4) return nextSongBtn.click();
+            return window.scrollBy({ top: Math.min(step, left), behavior: "instant" });
+          }
+          const left = top - r.top;
+          if (left <= 4) return prevSongBtn.click();
+          return window.scrollBy({ top: -Math.min(step, left), behavior: "instant" });
+        }
+        window.scrollBy({ top: dir * step, behavior: "instant" });
+      }
+      // pedal keys; they run before the other keyboard shortcuts
+      window.addEventListener("keydown", (e) => {
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        if (pedalLearn) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          if (e.key === "Escape") pedalLearn = null;
+          else if (pedalLearn.step === "fwd") pedalLearn = { step: "back", fwd: e.key };
+          else if (e.key !== pedalLearn.fwd) {
+            store.pedalKeys = { fwd: pedalLearn.fwd, back: e.key };
+            pedalLearn = null;
+            saveStore();
+            showToast(`Pedal set: ${keyName(store.pedalKeys.back)} goes back, ${keyName(store.pedalKeys.fwd)} goes on.`);
+          }
+          document.querySelectorAll("#songsContainer .song-card").forEach((el) => {
+            const s = getSong(Number(el.dataset.songId));
+            if (s) renderChordArea(el, s);
+          });
+          return;
+        }
+        if (!store.pageTap || !chordViewIsChart()) return;
+        if (bodyEl.dataset.view && bodyEl.dataset.view !== "songs") return;
+        const a = document.activeElement;
+        if (a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable)) return;
+        if (document.querySelector(".modal-backdrop:not([hidden])")) return;
+        if (chartEd) return;
+        const pk = store.pedalKeys;
+        const fwd = pk ? e.key === pk.fwd || PAGE_FWD.includes(e.key) : PAGE_FWD.includes(e.key);
+        const back = pk ? e.key === pk.back || PAGE_BACK.includes(e.key) : PAGE_BACK.includes(e.key);
+        if (!fwd && !back) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        if (e.repeat) return;
+        pageTurn(fwd ? 1 : -1);
+      }, true);
+
+      let popW = window.innerWidth;
+      window.addEventListener("resize", () => {
+        if (window.innerWidth === popW) return; // the keyboard opening changes only the height
+        popW = window.innerWidth;
+        placeChartPops(document, false);
+      });
 
       function lcEditorHtml(song, si, gi, bar) {
         const ed = chartEd;
@@ -6797,10 +6998,14 @@ E|-----------------|-1---1---1---1---|`
         const groups = lcGroups(lcTokens(sec.seq));
         const g = groups[gi];
         const barNum = groups.slice(0, gi + 1).filter((x) => x.chords.length || x.rest).length;
-        let html = `<div class="lc-ed" data-si="${si}" data-gi="${gi}">`;
+        const anchor = bar ? `.lc-bar.lc-sel` : `.lc-noterow[data-si="${si}"][data-gi="${gi}"]`;
+        let html = `<div class="lc-ed lc-pop" data-si="${si}" data-gi="${gi}" data-anchor='${anchor}'>`;
+        html += `<button type="button" class="btn lc-act lc-pop-x" data-act="close" aria-label="Close">✕</button>`;
         if (!bar) {
-          html += `<div class="lc-ed-head"><b>${esc(sec.label)}</b> · this line has no chords</div>`;
-          html += `<div class="lc-ed-btns"><button type="button" class="btn lc-act" data-act="text">✎ Type the whole section</button><button type="button" class="btn lc-act" data-act="close">Close</button></div>`;
+          const words = g.toks.map((t) => lcMarkShow(t.t)).join(" ");
+          html += `<div class="lc-ed-head"><b>${esc(sec.label)}</b> · text line</div>`;
+          html += `<div class="lc-ed-row"><input class="lc-in lc-ntin" type="text" value="${esc(words)}" autocomplete="off" spellcheck="false" aria-label="Text of this line"><button type="button" class="btn btn-primary lc-act" data-act="ntsave">Save</button></div>`;
+          html += `<div class="lc-ed-btns"><button type="button" class="btn lc-act" data-act="ntdel">🗑 Delete line</button><button type="button" class="btn lc-act" data-act="text">✎ Whole section</button><button type="button" class="btn lc-act" data-act="close">Close</button></div>`;
           return html + `<div class="lc-ed-msg">${esc(ed.msg || "")}</div></div>`;
         }
         html += `<div class="lc-ed-head"><b>Bar ${barNum}</b> · ${esc(sec.label)}${bar.ghost ? " · this bar repeats the one it comes from, so changes go to that bar" : ""}</div>`;
@@ -6821,10 +7026,24 @@ E|-----------------|-1---1---1---1---|`
         if (hasNext) html += `<button type="button" class="btn lc-act" data-act="join" title="Remove the bar line after this bar">⇥ Join with next</button>`;
         html += `<button type="button" class="btn lc-act" data-act="add" title="Add a bar after this one">＋ Bar after</button>`;
         html += `<button type="button" class="btn lc-act" data-act="del">🗑 Delete bar</button>`;
+        if (hasNext && !groups[gi + 1].brkBefore) html += `<button type="button" class="btn lc-act" data-act="newrow" title="Start a new row of the chart after this bar">↵ New row after</button>`;
         html += `<button type="button" class="btn lc-act" data-act="text">✎ Whole section</button>`;
         html += `<button type="button" class="btn lc-act" data-act="close">Close</button>`;
         html += `</div>`;
-        const kept = g.extra.filter((t) => !(t.k === "w" && /^rest$/i.test(t.c))).map((t) => t.t);
+        // signs and text on this bar
+        const marks = g.extra.map((t, xi) => ({ t, xi })).filter((x) => x.t.k === "par" && !LC_REP_X.test(x.t.t) && !LC_REP_N.test(x.t.t));
+        html += `<div class="lc-ed-sub">Signs and text</div>`;
+        if (marks.length) {
+          html += `<div class="lc-ed-btns lc-marks">`;
+          marks.forEach((x) => { html += `<button type="button" class="btn lc-act lc-markchip" data-act="rmx" data-x="${x.xi}" title="Remove this">${esc(lcMarkShow(x.t.t))} ✕</button>`; });
+          html += `</div>`;
+        }
+        html += `<div class="lc-ed-btns lc-marks">`;
+        LC_MARKS.forEach((m, mi) => { html += `<button type="button" class="btn lc-act" data-act="mark" data-m="${mi}">${esc(m.label)}</button>`; });
+        html += `</div>`;
+        html += `<div class="lc-ed-row"><input class="lc-txtin" type="text" placeholder="Text, e.g. Chorus twice, then out" autocomplete="off" spellcheck="false" aria-label="Text for the chart"></div>`;
+        html += `<div class="lc-ed-btns"><button type="button" class="btn lc-act" data-act="txtbar" title="Show the text on this bar">＋ Text on this bar</button><button type="button" class="btn lc-act" data-act="txtline" title="Put the text on its own line after this bar">＋ Text line after</button></div>`;
+        const kept = g.extra.filter((t) => !(t.k === "w" && /^rest$/i.test(t.c)) && !(t.k === "par" && !LC_REP_X.test(t.t) && !LC_REP_N.test(t.t))).map((t) => t.t);
         html += `<div class="lc-ed-note">Type chords with a space between them for two chords in one bar (Dm7 G7). Type % for the bar before.${kept.length ? ` Kept with this bar: ${esc(kept.join(" "))}.` : ""}${transposeOf(song.id) ? " You are in a transposed key; it's saved back in the original key." : ""}</div>`;
         return html + `<div class="lc-ed-msg">${esc(ed.msg || "")}</div></div>`;
       }
@@ -6849,6 +7068,14 @@ E|-----------------|-1---1---1---1---|`
           const sc = autoScroll && autoScroll.songId === songId;
           html += `<button type="button" class="btn cv-scroll${sc ? " on" : ""}" aria-pressed="${Boolean(sc)}" title="The chart scrolls by itself at the song's tempo and in the Form order, without sound">${sc ? "⏹ Scroll" : "⇣ Scroll"}</button>`;
           if (sc) html += `<button type="button" class="btn cv-scrollspd" data-d="-1" aria-label="Slower">−</button><span class="cv-scrollval">${store.scrollSpeed}×</span><button type="button" class="btn cv-scrollspd" data-d="1" aria-label="Faster">+</button>`;
+        }
+        if (chart && !editing) {
+          html += `<button type="button" class="btn cv-page${store.pageTap ? " on" : ""}" aria-pressed="${store.pageTap}" title="Tap the left or right side of the chart, or use a page-turner pedal, to move a screen at a time">📖 Page turn</button>`;
+          if (store.pageTap) {
+            const pk = store.pedalKeys;
+            html += `<button type="button" class="btn cv-pedal${pedalLearn ? " on" : ""}" title="Teach the app your pedal's two buttons">🦶 ${pedalLearn ? (pedalLearn.step === "fwd" ? "Press the pedal's NEXT button…" : "Now press the BACK button…") : pk ? `Pedal: ${esc(keyName(pk.back))} / ${esc(keyName(pk.fwd))}` : "Set pedal"}</button>`;
+            if (!pedalLearn) html += `<span class="lc-hint">Tap the left or right side of the chart to turn a page.</span>`;
+          }
         }
         if (chart && !editing) {
           const placing = placeMode && placeMode.songId === songId;
@@ -6886,6 +7113,10 @@ E|-----------------|-1---1---1---1---|`
           grid.classList.toggle("is-chart", chordViewIsChart());
           grid.innerHTML = chordAreaHtml(song);
           if (preview.songId === song.id) previewPaint(false);
+          if (grid.querySelector(".lc-pop")) {
+            placeChartPops(grid, false);
+            requestAnimationFrame(() => placeChartPops(grid, true));
+          }
         }
       }
 
@@ -7001,7 +7232,7 @@ E|-----------------|-1---1---1---1---|`
         return null;
       }
 
-      function chartAct(songId, si, gi, act, card) {
+      function chartAct(songId, si, gi, act, card, btn) {
         const ed = chartEd;
         ed.msg = "";
         let res;
@@ -7040,6 +7271,63 @@ E|-----------------|-1---1---1---1---|`
             return toks;
           });
           if (res === null) ed.sel = { si, gi: gi + 1 };
+        } else if (act === "mark") {
+          const m = LC_MARKS[Number(btn.dataset.m)];
+          res = chartEditSection(songId, si, (toks, groups) => {
+            const g = groups[gi];
+            if (g.toks.some((t) => t.t === m.t)) return "That sign is already on this bar.";
+            toks.splice(m.start ? g.start : g.end, 0, { k: "par", t: m.t });
+            return toks;
+          });
+        } else if (act === "rmx") {
+          const xi = Number(btn.dataset.x);
+          res = chartEditSection(songId, si, (toks, groups) => {
+            const g = groups[gi];
+            const tk = g.extra[xi];
+            const at = tk ? toks.indexOf(tk) : -1;
+            if (at < 0) return "That moved. Try again.";
+            toks.splice(at, 1);
+            return toks;
+          });
+        } else if (act === "txtbar" || act === "txtline") {
+          const inp = card.querySelector(".lc-ed .lc-txtin");
+          const tk = lcTextTok(inp && inp.value);
+          if (!tk) res = "Type the text first.";
+          else res = chartEditSection(songId, si, (toks, groups) => {
+            const g = groups[gi];
+            if (act === "txtbar") toks.splice(g.end, 0, tk);
+            else if (g.sepAfter >= 0) toks.splice(g.sepAfter + 1, 0, tk, { k: "bar", t: "|" });
+            else toks.splice(g.end, 0, { k: "bar", t: "|" }, tk);
+            return toks;
+          });
+        } else if (act === "newrow") {
+          res = chartEditSection(songId, si, (toks, groups) => {
+            const g = groups[gi];
+            if (g.sepAfter < 0) return "This is the last bar of the section.";
+            toks[g.sepAfter] = { k: "brk", t: "•" };
+            return toks;
+          });
+          if (res === null) ed.sel = null;
+        } else if (act === "ntsave") {
+          const inp = card.querySelector(".lc-ed .lc-ntin");
+          const tk = lcTextTok(inp && inp.value);
+          if (!tk) res = "Type the text, or use 🗑 Delete line.";
+          else res = chartEditSection(songId, si, (toks, groups) => {
+            const g = groups[gi];
+            const mark = LC_MARKS.find((m) => m.t.slice(1, -1).toLowerCase() === tk.t.slice(2, -2).toLowerCase());
+            toks.splice(g.start, g.end - g.start, mark ? { k: "par", t: mark.t } : tk);
+            return toks;
+          });
+          if (res === null) ed.sel = null;
+        } else if (act === "ntdel") {
+          res = chartEditSection(songId, si, (toks, groups) => {
+            const g = groups[gi];
+            if (groups.length < 2) return "This is the only line here. Use ✎ Whole section to change it.";
+            if (g.sepAfter >= 0) toks.splice(g.start, g.sepAfter - g.start + 1);
+            else toks.splice(groups[gi - 1].sepAfter, g.end - groups[gi - 1].sepAfter);
+            return toks;
+          });
+          if (res === null) ed.sel = null;
         } else if (act === "del") {
           res = chartEditSection(songId, si, (toks, groups) => {
             const g = groups[gi];
@@ -7165,7 +7453,7 @@ E|-----------------|-1---1---1---1---|`
             return;
           }
           const act = e.target.closest(".lc-act");
-          if (act) chartAct(songId, si, gi, act.dataset.act, card);
+          if (act) chartAct(songId, si, gi, act.dataset.act, card, act);
           return;
         }
         const label = e.target.closest(".lc-label");
@@ -7190,10 +7478,23 @@ E|-----------------|-1---1---1---1---|`
         }
       });
 
+      document.addEventListener("keydown", (e) => {
+        if (e.key !== "Escape") return;
+        if (chartEd && (chartEd.sel || chartEd.textSi != null)) {
+          chartEd.sel = null;
+          chartEd.textSi = null;
+          chartEd.msg = "";
+          refreshChordArea(chartEd.songId);
+        } else if (placeMode && placeMode.sel) {
+          placeMode.sel = null;
+          refreshChordArea(placeMode.songId);
+        }
+      });
+
       songsContainer.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" && e.target.classList && e.target.classList.contains("lc-in")) {
+        if (e.key === "Enter" && e.target.classList && (e.target.classList.contains("lc-in") || e.target.classList.contains("lc-txtin"))) {
           e.preventDefault();
-          const btn = e.target.closest(".lc-ed").querySelector('.lc-act[data-act="save"]');
+          const btn = e.target.closest(".lc-ed").querySelector(e.target.classList.contains("lc-txtin") ? '.lc-act[data-act="txtbar"]' : e.target.classList.contains("lc-ntin") ? '.lc-act[data-act="ntsave"]' : '.lc-act[data-act="save"]');
           if (btn) btn.click();
         }
       });
@@ -11710,6 +12011,22 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
           showToast(store.bassNotes ? "Showing bass notes only (Bm7 → B, A/C# → C#)." : "Showing full chords.");
           return;
         }
+        if (e.target.closest(".cv-page")) {
+          store.pageTap = !store.pageTap;
+          pedalLearn = null;
+          saveStore();
+          document.querySelectorAll("#songsContainer .song-card").forEach((el) => {
+            const s = getSong(Number(el.dataset.songId));
+            if (s) renderChordArea(el, s);
+          });
+          return;
+        }
+        if (e.target.closest(".cv-pedal")) {
+          pedalLearn = pedalLearn ? null : { step: "fwd" };
+          if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+          refreshChordArea(songId);
+          return;
+        }
         if (e.target.closest(".cv-compact")) {
           stopPreview();
           store.compact = !store.compact;
@@ -11755,6 +12072,11 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
             if (st) playToneSequence([st.hz * Math.pow(2, f / 12)], 0.5);
             return;
           }
+          if (e.target.closest(".cv-placeclose")) {
+            placeMode.sel = null;
+            refreshChordArea(songId);
+            return;
+          }
           if (e.target.closest(".cv-spotauto") && sel) {
             if (store.chartPos[songId]) delete store.chartPos[songId][`${sel.si}:${sel.gi}:${sel.ci}`];
             saveStore();
@@ -11777,6 +12099,15 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
           stopPreview();
           setRangePick(rangePick && rangePick.songId === songId ? null : { songId, from: null });
           return;
+        }
+        const pageChart = store.pageTap && !(rangePick && rangePick.songId === songId) && e.target.closest(".lead-chart.paging");
+        if (pageChart) {
+          const r = pageChart.getBoundingClientRect();
+          const x = (e.clientX - r.left) / r.width;
+          if (x < 0.3 || x > 0.7) {
+            pageTurn(x < 0.3 ? -1 : 1);
+            return;
+          }
         }
         const el = e.target.closest(".lead-chart:not(.editing) .lc-bar");
         if (!el) return;

@@ -72,6 +72,7 @@ Versions up to v3.7 keep their numbers. After that, 3.8 and 3.15 were each used 
 - v3.24: tap the version number at the top to check for a new version now
 - v3.25: clearer token steps in ⚙ GitHub upload setup (pick Contents under Permissions)
 - v3.26: ♪ Bass notes switch (on by default) shows each chord as the note the bass plays (Bm7 → B, A/C# → C#); songs.enc keeps the full chords
+- v3.27: chart editors open in a small window next to the tapped bar, chord or section name; Undo and Done stay at the bottom of the screen; Segno, Coda, To Coda, D.S., D.C., Fine, Break and your own text in the chart; new row after a bar; 📖 Page turn by tapping the chart's sides or with a pedal (🦶 Set pedal to teach it other keys)
 
 ## Notes
 - Your notes, tempos, edits and setlist order stay on each device only (use Backup in the setlist editor).
