@@ -2627,7 +2627,7 @@
         </svg>
         <span class="btn-label-desktop" id="setlistCountLabel">Setlist</span>
       </button>
-      <h1 class="brand-title">Bass Gig Guide <span class="brand-sub"><span class="brand-sub-text">• Concert Pitch </span><button type="button" id="appVersion" class="app-version" title="Tap to check for a new version">v3.35</button></span></h1>
+      <h1 class="brand-title">Bass Gig Guide <span class="brand-sub"><span class="brand-sub-text">• Concert Pitch </span><button type="button" id="appVersion" class="app-version" title="Tap to check for a new version">v3.36</button></span></h1>
     </div>
 
     <div class="header-controls">
@@ -3331,7 +3331,7 @@ E|-----------------|-1---1---1---1---|`
          3b. SAVED DATA (setlist order, notes, tempos, edited chords) + SETLIST HELPERS
          ---------------------------------------------------------------------- */
       const STORE_KEY = "bassGigGuideData";
-      const store = { pageTap: false, pedalKeys: null, order: [], hidden: [], notes: {}, bpm: {}, edits: {}, sync: {}, awake: false, loopRest: false, compact: false, scrollSpeed: 1, scrollMode: "glide", fitChart: false, writtenTab: false, ytMute: false, ytHide: false, countIn: 8, forms: {}, progView: "neck", slideMode: "scroll", startSpot: {}, transpose: {}, barFixes: {}, chartPos: {}, chordView: "rows", bassNotes: true, coach: { lat: null, grid: 2, deviceId: "" } };
+      const store = { pageTap: false, pedalKeys: null, order: [], hidden: [], notes: {}, bpm: {}, edits: {}, sync: {}, awake: false, loopRest: false, compact: false, scrollSpeed: 1, scrollMode: "glide", fitChart: false, faceNext: "puff", writtenTab: false, ytMute: false, ytHide: false, countIn: 8, forms: {}, progView: "neck", slideMode: "scroll", startSpot: {}, transpose: {}, barFixes: {}, chartPos: {}, chordView: "rows", bassNotes: true, coach: { lat: null, grid: 2, deviceId: "" } };
       const fixCache = new WeakMap();
       let fixRev = 0;
       let storageWarned = false;
@@ -3364,6 +3364,7 @@ E|-----------------|-1---1---1---1---|`
         if (typeof data.pageTap === "boolean") store.pageTap = data.pageTap;
         if (data.pedalKeys && typeof data.pedalKeys.fwd === "string" && typeof data.pedalKeys.back === "string") store.pedalKeys = { fwd: data.pedalKeys.fwd.slice(0, 30), back: data.pedalKeys.back.slice(0, 30) };
         if ([0.5, 0.75, 1, 1.5, 2].includes(data.scrollSpeed)) store.scrollSpeed = data.scrollSpeed;
+        if (["puff", "brows", "side"].includes(data.faceNext)) store.faceNext = data.faceNext;
         if (typeof data.fitChart === "boolean") store.fitChart = data.fitChart;
         if (data.scrollMode === "glide" || data.scrollMode === "page") store.scrollMode = data.scrollMode;
         if (typeof data.writtenTab === "boolean") store.writtenTab = data.writtenTab;
@@ -7024,7 +7025,7 @@ E|-----------------|-1---1---1---1---|`
         }
         animateScrollBy(dir * step);
       }
-      /* ---- Face control: tongue out turns to the next page, a kissy face to the one before (front camera) ---- */
+      /* ---- Face control: a chosen face (puffed cheeks by default) turns to the next page, a kissy face to the one before (front camera) ---- */
       const FACE_BASE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
       const FACE_MODEL = "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
       const face = { on: false, busy: false, lm: null, stream: null, video: null, raf: 0, last: 0, held: { next: 0, prev: 0 }, armed: true, coolUntil: 0 };
@@ -7035,8 +7036,9 @@ E|-----------------|-1---1---1---1---|`
         });
       }
       // one reading of the face: scores 0..1 for the tongue and for puckered lips; true/false for a gesture held long enough
+      const FACE_NEXT = { puff: { label: "😤 Cheeks puffed", T: 0.5 }, brows: { label: "🤨 Eyebrows up", T: 0.6 }, side: { label: "😏 Mouth to one side", T: 0.5 } };
       function faceFeed(tongue, pucker, now) {
-        const T = 0.5;
+        const T = FACE_NEXT[store.faceNext].T;
         const P = 0.6;
         const rel = tongue < T * 0.5 && pucker < P * 0.5;
         if (rel) face.armed = true;
@@ -7059,7 +7061,8 @@ E|-----------------|-1---1---1---1---|`
         const cats = res && res.faceBlendshapes && res.faceBlendshapes[0] ? res.faceBlendshapes[0].categories : null;
         if (!cats) { face.held.next = face.held.prev = 0; return; }
         const sc = (n) => { const c = cats.find((x) => x.categoryName === n); return c ? c.score : 0; };
-        const dir = faceFeed(sc("tongueOut"), sc("mouthPucker"), now);
+        const nx = store.faceNext === "brows" ? Math.min(sc("browInnerUp"), (sc("browOuterUpLeft") + sc("browOuterUpRight")) / 2 + 0.15) : store.faceNext === "side" ? Math.max(sc("mouthLeft"), sc("mouthRight")) : sc("cheekPuff");
+        const dir = faceFeed(nx, sc("mouthPucker"), now);
         if (dir) pageTurn(dir);
       }
       async function faceStart() {
@@ -7099,7 +7102,7 @@ E|-----------------|-1---1---1---1---|`
         face.held.next = face.held.prev = 0;
         face.raf = requestAnimationFrame(faceLoop);
         faceRerender();
-        showToast("Face control on: tongue out = next page, kissy face = back.");
+        showToast(`Face control on: ${FACE_NEXT[store.faceNext].label} = next page, kissy face = back.`);
       }
       function faceStop() {
         face.on = false;
@@ -7270,7 +7273,8 @@ E|-----------------|-1---1---1---1---|`
           if (store.pageTap) {
             const pk = store.pedalKeys;
             html += `<button type="button" class="btn cv-pedal${pedalLearn ? " on" : ""}" title="Teach the app your pedal's two buttons">🦶 ${pedalLearn ? (pedalLearn.step === "fwd" ? "Press the pedal's NEXT button…" : "Now press the BACK button…") : pk ? `Pedal: ${esc(keyName(pk.back))} / ${esc(keyName(pk.fwd))}` : "Set pedal"}</button>`;
-            html += `<button type="button" class="btn cv-face${face.on ? " on" : ""}" aria-pressed="${face.on}" title="Tongue out turns to the next page, a kissy face to the one before. Uses the front camera"${face.busy ? " disabled" : ""}>${face.busy ? "😛 Loading…" : `😛 Face turn: ${face.on ? "On" : "Off"}`}</button>`;
+            html += `<button type="button" class="btn cv-face${face.on ? " on" : ""}" aria-pressed="${face.on}" title="Your chosen face turns to the next page, a kissy face to the one before. Uses the front camera"${face.busy ? " disabled" : ""}>${face.busy ? "😛 Loading…" : `😛 Face turn: ${face.on ? "On" : "Off"}`}</button>`;
+            html += `<button type="button" class="btn cv-facenext" title="Which face means next page. Tap to change">Next: ${FACE_NEXT[store.faceNext].label}</button>`;
             if (!pedalLearn) html += `<span class="lc-hint">Tap the left or right side of the chart to turn a page.</span>`;
           }
         }
@@ -12230,6 +12234,13 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
             if (s) renderChordArea(el, s);
           });
           showToast(store.bassNotes ? "Showing bass notes only (Bm7 → B, A/C# → C#)." : "Showing full chords.");
+          return;
+        }
+        if (e.target.closest(".cv-facenext")) {
+          const ks = Object.keys(FACE_NEXT);
+          store.faceNext = ks[(ks.indexOf(store.faceNext) + 1) % ks.length];
+          saveStore();
+          faceRerender();
           return;
         }
         if (e.target.closest(".cv-face")) {

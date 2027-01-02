@@ -74,6 +74,7 @@ Versions up to v3.7 keep their numbers. After that, 3.8 and 3.15 were each used 
 - v3.26: ♪ Bass notes switch (on by default) shows each chord as the note the bass plays (Bm7 → B, A/C# → C#); songs.enc keeps the full chords
 - v3.27: chart editors open in a small window next to the tapped bar, chord or section name; Undo and Done stay at the bottom of the screen; Segno, Coda, To Coda, D.S., D.C., Fine, Break and your own text in the chart; new row after a bar; 📖 Page turn by tapping the chart's sides or with a pedal (🦶 Set pedal to teach it other keys)
 - v3.28: the floating editor windows stay clear of the bottom bar, Undo/Done are easier to read, bigger § and ⊕ signs
+- v3.36: Face turn: the "next" face is now puffed cheeks (tongue out did not register); tap "Next:" to switch to eyebrows up or mouth to one side
 - v3.35: Face turn (tongue out = next page, kissy face = back, front camera) and a Fit button that shrinks the chart to one screen
 - v3.34: removed Sound turn (a noisy stage would set it off)
 - v3.33: page turn is a slide-and-fade flip; Place notes is now part of the chart edit window
