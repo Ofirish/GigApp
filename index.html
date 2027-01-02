@@ -1423,6 +1423,7 @@
     .lc-bar.pv-range { box-shadow: inset 0 -5px 0 #38bdf8; background: rgba(56, 189, 248, 0.14); }
     .lc-bar.pv-wait { outline: 3px dashed #d97706; outline-offset: -3px; }
     .cv-scroll.on { border-color: var(--accent-red); color: var(--accent-red); }
+    .cv-edspot.on, .cv-edchord.on { border-color: var(--accent-amber); background: var(--accent-amber-bg); color: var(--accent-amber); }
     .cv-scrollmode { min-width: 56px; padding: 4px 10px; }
     .cv-scrollspd { min-width: 40px; padding: 4px 10px; }
     .cv-scrollval { font-weight: 800; min-width: 2.4em; text-align: center; }
@@ -2625,7 +2626,7 @@
         </svg>
         <span class="btn-label-desktop" id="setlistCountLabel">Setlist</span>
       </button>
-      <h1 class="brand-title">Bass Gig Guide <span class="brand-sub"><span class="brand-sub-text">• Concert Pitch </span><button type="button" id="appVersion" class="app-version" title="Tap to check for a new version">v3.32</button></span></h1>
+      <h1 class="brand-title">Bass Gig Guide <span class="brand-sub"><span class="brand-sub-text">• Concert Pitch </span><button type="button" id="appVersion" class="app-version" title="Tap to check for a new version">v3.33</button></span></h1>
     </div>
 
     <div class="header-controls">
@@ -6673,7 +6674,7 @@ E|-----------------|-1---1---1---1---|`
               const isLast = vis.length > 1 && vis[vis.length - 1] === cur;
               if (!inView || (isLast && goesDown && p >= 0.5)) {
                 a.turned = now;
-                animateScrollBy(cr.top - top - 6, 260);
+                flipScrollBy(cr.top - top - 6, 1, cur.closest(".song-card"));
               }
             }
             a.raf = requestAnimationFrame(tick);
@@ -6981,6 +6982,23 @@ E|-----------------|-1---1---1---1---|`
           return r.height > 0 && r.top >= top - 2 && r.bottom <= bot + 2;
         });
       }
+      // turn the page with a quick slide-and-fade of the chart, then show it where the next page starts
+      function flipScrollBy(dy, dir, card) {
+        const chart = card && card.querySelector(".lead-chart");
+        const jump = () => window.scrollBy({ top: dy, behavior: "instant" });
+        if (!chart || !chart.animate || Math.abs(dy) < 1) return jump();
+        cancelAnimationFrame(pageAnim);
+        const d = Math.sign(dy) || dir;
+        const out = chart.animate([{ transform: "translateX(0)", opacity: 1 }, { transform: `translateX(${-d * 48}px)`, opacity: 0 }], { duration: 110, easing: "ease-in", fill: "forwards" });
+        const finish = () => {
+          jump();
+          const inn = chart.animate([{ transform: `translateX(${d * 48}px)`, opacity: 0 }, { transform: "translateX(0)", opacity: 1 }], { duration: 160, easing: "ease-out" });
+          out.cancel();
+          return inn;
+        };
+        if (out.finished) out.finished.then(finish, finish);
+        else out.onfinish = finish;
+      }
       function pageTurn(dir) {
         const { top, bot } = pageEdges();
         const step = Math.max(120, bot - top - 48);
@@ -6995,14 +7013,14 @@ E|-----------------|-1---1---1---1---|`
             let dy = Math.min(step, left);
             const last = lines[lines.length - 1];
             if (last && lines.length > 1) dy = Math.min(last.getBoundingClientRect().top - top - 6, left);
-            return animateScrollBy(Math.max(dy, Math.min(60, left)));
+            return flipScrollBy(Math.max(dy, Math.min(60, left)), 1, card);
           }
           const left = top - r.top;
           if (left <= 4) return prevSongBtn.click();
           let dy = Math.min(step, left);
           const first = lines[0];
           if (first && lines.length > 1) dy = Math.min(bot - first.getBoundingClientRect().bottom - 6, left);
-          return animateScrollBy(-Math.max(dy, Math.min(60, left)));
+          return flipScrollBy(-Math.max(dy, Math.min(60, left)), -1, card);
         }
         animateScrollBy(dir * step);
       }
@@ -7207,6 +7225,25 @@ E|-----------------|-1---1---1---1---|`
         }
         const val = g.rest ? "rest" : g.chords.join(" ");
         html += `<div class="lc-ed-row"><input class="lc-in" type="text" value="${esc(val)}" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Chords in this bar"><button type="button" class="btn btn-primary lc-act" data-act="save">Save</button></div>`;
+        // where to play each chord (this used to be the separate 🎯 Place notes mode)
+        if (!bar.ghost && g.chords.length && !g.rest) {
+          const pci = Math.min(ed.placeCi || 0, g.chords.length - 1);
+          const posList = chartPositions(song).get(`${si}:${gi}`) || [];
+          const cur = posList[pci];
+          const own = store.chartPos[song.id] && store.chartPos[song.id][`${si}:${gi}:${pci}`];
+          html += `<div class="lc-ed-sub">🎯 Where to play it</div>`;
+          if (g.chords.length > 1) {
+            html += `<div class="lc-ed-btns">`;
+            g.chords.forEach((c, k) => { html += `<button type="button" class="btn cv-edchord${k === pci ? " on" : ""}" data-ci="${k}">${esc(shownChord(c))}</button>`; });
+            html += `</div>`;
+          }
+          html += `<div class="lc-ed-btns">`;
+          placeSpots(g.chords[pci]).forEach((pp) => {
+            const on = cur && cur.string === pp.string && cur.fret === pp.fret;
+            html += `<button type="button" class="btn cv-edspot${on ? " on" : ""}" data-s="${pp.string}" data-f="${pp.fret}" data-ci="${pci}" data-chord="${esc(g.chords[pci])}">${pp.string}-${pp.fret}</button>`;
+          });
+          html += `<button type="button" class="btn cv-edspotauto" data-ci="${pci}"${own ? "" : " disabled"} title="Let the app choose this one again">↺ Auto</button></div>`;
+        }
         const hasPrev = groups.slice(0, gi).some((x) => x.chords.length);
         const hasNext = g.sepAfter >= 0;
         html += `<div class="lc-ed-btns">`;
@@ -7270,10 +7307,6 @@ E|-----------------|-1---1---1---1---|`
             }
             if (!pedalLearn) html += `<span class="lc-hint">Tap the left or right side of the chart to turn a page.</span>`;
           }
-        }
-        if (chart && !editing) {
-          const placing = placeMode && placeMode.songId === songId;
-          html += `<button type="button" class="btn cv-place${placing ? " on" : ""}" aria-pressed="${Boolean(placing)}" title="Choose the string and fret for each chord">🎯 Place notes</button>`;
         }
         if (chart && !editing) {
           const picking = rangePick && rangePick.songId === songId;
@@ -7629,6 +7662,30 @@ E|-----------------|-1---1---1---1---|`
         if (edBox) {
           const si = Number(edBox.dataset.si);
           const gi = Number(edBox.dataset.gi);
+          const edChord = e.target.closest(".cv-edchord");
+          if (edChord) {
+            ed.placeCi = Number(edChord.dataset.ci);
+            refreshChordArea(songId);
+            return;
+          }
+          const edSpot = e.target.closest(".cv-edspot");
+          if (edSpot) {
+            const k = `${si}:${gi}:${edSpot.dataset.ci}`;
+            if (!store.chartPos[songId]) store.chartPos[songId] = {};
+            store.chartPos[songId][k] = { string: edSpot.dataset.s, fret: Number(edSpot.dataset.f), chord: edSpot.dataset.chord };
+            saveStore();
+            refreshChordArea(songId);
+            const st = NECK_STRINGS.find((x) => x.name === edSpot.dataset.s);
+            if (st) playToneSequence([st.hz * Math.pow(2, Number(edSpot.dataset.f) / 12)], 0.5);
+            return;
+          }
+          const edAuto = e.target.closest(".cv-edspotauto");
+          if (edAuto) {
+            if (store.chartPos[songId]) delete store.chartPos[songId][`${si}:${gi}:${edAuto.dataset.ci}`];
+            saveStore();
+            refreshChordArea(songId);
+            return;
+          }
           const gap = e.target.closest(".lc-gap");
           if (gap) {
             const k = Number(gap.dataset.k);
@@ -7668,6 +7725,7 @@ E|-----------------|-1---1---1---1---|`
           const note = barEl.classList.contains("lc-noterow");
           const same = ed.sel && ed.sel.si === si && ed.sel.gi === gi && Boolean(ed.sel.ghost) === Boolean(ghost) && (ed.sel.n || 0) === ghost && Boolean(ed.sel.note) === note;
           ed.sel = same ? null : { si, gi, ghost: Boolean(ghost), n: ghost || 0, note };
+          ed.placeCi = 0;
           ed.textSi = null;
           ed.msg = "";
           refreshChordArea(songId);
