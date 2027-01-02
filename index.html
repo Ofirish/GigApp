@@ -1423,6 +1423,7 @@
     .lc-bar.pv-range { box-shadow: inset 0 -5px 0 #38bdf8; background: rgba(56, 189, 248, 0.14); }
     .lc-bar.pv-wait { outline: 3px dashed #d97706; outline-offset: -3px; }
     .cv-scroll.on { border-color: var(--accent-red); color: var(--accent-red); }
+    .cv-scrollmode { min-width: 56px; padding: 4px 10px; }
     .cv-scrollspd { min-width: 40px; padding: 4px 10px; }
     .cv-scrollval { font-weight: 800; min-width: 2.4em; text-align: center; }
     .sc-fab { position: fixed; right: 14px; bottom: calc(86px + env(safe-area-inset-bottom, 0px)); z-index: 45; min-height: 56px; padding: 10px 22px; border-radius: 30px; border: 2px solid var(--accent-red); background: var(--bg-card, #111827); color: var(--accent-red); font-weight: 800; box-shadow: 0 4px 16px rgba(0,0,0,.45); }
@@ -2624,7 +2625,7 @@
         </svg>
         <span class="btn-label-desktop" id="setlistCountLabel">Setlist</span>
       </button>
-      <h1 class="brand-title">Bass Gig Guide <span class="brand-sub"><span class="brand-sub-text">• Concert Pitch </span><button type="button" id="appVersion" class="app-version" title="Tap to check for a new version">v3.29</button></span></h1>
+      <h1 class="brand-title">Bass Gig Guide <span class="brand-sub"><span class="brand-sub-text">• Concert Pitch </span><button type="button" id="appVersion" class="app-version" title="Tap to check for a new version">v3.30</button></span></h1>
     </div>
 
     <div class="header-controls">
@@ -3328,7 +3329,7 @@ E|-----------------|-1---1---1---1---|`
          3b. SAVED DATA (setlist order, notes, tempos, edited chords) + SETLIST HELPERS
          ---------------------------------------------------------------------- */
       const STORE_KEY = "bassGigGuideData";
-      const store = { pageTap: false, pedalKeys: null, order: [], hidden: [], notes: {}, bpm: {}, edits: {}, sync: {}, awake: false, loopRest: false, compact: false, scrollSpeed: 1, writtenTab: false, ytMute: false, ytHide: false, countIn: 8, forms: {}, progView: "neck", slideMode: "scroll", startSpot: {}, transpose: {}, barFixes: {}, chartPos: {}, chordView: "rows", bassNotes: true, coach: { lat: null, grid: 2, deviceId: "" } };
+      const store = { pageTap: false, pedalKeys: null, order: [], hidden: [], notes: {}, bpm: {}, edits: {}, sync: {}, awake: false, loopRest: false, compact: false, scrollSpeed: 1, scrollMode: "glide", writtenTab: false, ytMute: false, ytHide: false, countIn: 8, forms: {}, progView: "neck", slideMode: "scroll", startSpot: {}, transpose: {}, barFixes: {}, chartPos: {}, chordView: "rows", bassNotes: true, coach: { lat: null, grid: 2, deviceId: "" } };
       const fixCache = new WeakMap();
       let fixRev = 0;
       let storageWarned = false;
@@ -3361,6 +3362,7 @@ E|-----------------|-1---1---1---1---|`
         if (typeof data.pageTap === "boolean") store.pageTap = data.pageTap;
         if (data.pedalKeys && typeof data.pedalKeys.fwd === "string" && typeof data.pedalKeys.back === "string") store.pedalKeys = { fwd: data.pedalKeys.fwd.slice(0, 30), back: data.pedalKeys.back.slice(0, 30) };
         if ([0.5, 0.75, 1, 1.5, 2].includes(data.scrollSpeed)) store.scrollSpeed = data.scrollSpeed;
+        if (data.scrollMode === "glide" || data.scrollMode === "page") store.scrollMode = data.scrollMode;
         if (typeof data.writtenTab === "boolean") store.writtenTab = data.writtenTab;
         if (typeof data.ytMute === "boolean") store.ytMute = data.ytMute;
         if (typeof data.ytHide === "boolean") store.ytHide = data.ytHide;
@@ -6659,6 +6661,22 @@ E|-----------------|-1---1---1---1---|`
           // a line that is played again (a repeat) stays put until the form moves on
           const ri = runs.indexOf(run);
           const goesDown = runs[ri + 1] ? runs[ri + 1].idx === run.idx + 1 && run.end - run.start <= cur.querySelectorAll(".lc-bar").length * BEATS_PER_BAR + 0.01 : false;
+          if (store.scrollMode === "page") {
+            // whole pages: when the music is in the last line on screen, turn so that line comes first
+            if (now - (a.turned || 0) > 700) {
+              const { top, bot } = pageEdges();
+              const cr = cur.getBoundingClientRect();
+              const inView = cr.top >= top - 2 && cr.bottom <= bot + 2;
+              const vis = visibleLines(cur.closest(".song-card"));
+              const isLast = vis.length > 1 && vis[vis.length - 1] === cur;
+              if (!inView || (isLast && goesDown && p >= 0.5)) {
+                a.turned = now;
+                animateScrollBy(cr.top - top - 6, 260);
+              }
+            }
+            a.raf = requestAnimationFrame(tick);
+            return;
+          }
           const y1 = goesDown && below ? rowY(below) : y0;
           const want = y0 + (y1 - y0) * p;
           // if the person moved the page themselves, carry on from where they left it
@@ -6935,22 +6953,56 @@ E|-----------------|-1---1---1---1---|`
         });
         return best;
       }
+      // a quick animated scroll (about a quarter of a second) instead of a jump
+      let pageAnim = 0;
+      function animateScrollBy(dy, ms) {
+        cancelAnimationFrame(pageAnim);
+        const start = window.scrollY;
+        const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        const target = Math.max(0, Math.min(max, start + dy));
+        if (Math.abs(target - start) < 1) return;
+        const t0 = performance.now();
+        const dur = ms || 240;
+        const step = (now) => {
+          const k = Math.min(1, (now - t0) / dur);
+          const e = 1 - Math.pow(1 - k, 3);
+          window.scrollTo({ top: start + (target - start) * e, behavior: "instant" });
+          if (k < 1) pageAnim = requestAnimationFrame(step);
+        };
+        pageAnim = requestAnimationFrame(step);
+      }
+      // the chart lines that are fully on screen, top to bottom
+      function visibleLines(card) {
+        const { top, bot } = pageEdges();
+        return Array.from(card.querySelectorAll(".lead-chart .lc-row")).filter((el) => {
+          const r = el.getBoundingClientRect();
+          return r.height > 0 && r.top >= top - 2 && r.bottom <= bot + 2;
+        });
+      }
       function pageTurn(dir) {
         const { top, bot } = pageEdges();
-        const step = Math.max(120, bot - top - 48); // keep a little of the last page in view
+        const step = Math.max(120, bot - top - 48);
         const card = pageCard();
         if (card) {
           const r = card.getBoundingClientRect();
+          // the last line of this page becomes the first line of the next (and the reverse going back)
+          const lines = visibleLines(card);
           if (dir > 0) {
             const left = r.bottom - bot;
             if (left <= 4) return nextSongBtn.click();
-            return window.scrollBy({ top: Math.min(step, left), behavior: "instant" });
+            let dy = Math.min(step, left);
+            const last = lines[lines.length - 1];
+            if (last && lines.length > 1) dy = Math.min(last.getBoundingClientRect().top - top - 6, left);
+            return animateScrollBy(Math.max(dy, Math.min(60, left)));
           }
           const left = top - r.top;
           if (left <= 4) return prevSongBtn.click();
-          return window.scrollBy({ top: -Math.min(step, left), behavior: "instant" });
+          let dy = Math.min(step, left);
+          const first = lines[0];
+          if (first && lines.length > 1) dy = Math.min(bot - first.getBoundingClientRect().bottom - 6, left);
+          return animateScrollBy(-Math.max(dy, Math.min(60, left)));
         }
-        window.scrollBy({ top: dir * step, behavior: "instant" });
+        animateScrollBy(dir * step);
       }
       // pedal keys; they run before the other keyboard shortcuts
       window.addEventListener("keydown", (e) => {
@@ -7069,6 +7121,7 @@ E|-----------------|-1---1---1---1---|`
         if (chart && !editing) {
           const sc = autoScroll && autoScroll.songId === songId;
           html += `<button type="button" class="btn cv-scroll${sc ? " on" : ""}" aria-pressed="${Boolean(sc)}" title="The chart scrolls by itself at the song's tempo and in the Form order, without sound">${sc ? "⏹ Scroll" : "⇣ Scroll"}</button>`;
+          html += `<button type="button" class="btn cv-scrollmode" title="Glide: the chart moves smoothly with the tempo. Pages: it turns a page at the right moment, the last line becoming the first">${store.scrollMode === "page" ? "Pages" : "Glide"}</button>`;
           if (sc) html += `<button type="button" class="btn cv-scrollspd" data-d="-1" aria-label="Slower">−</button><span class="cv-scrollval">${store.scrollSpeed}×</span><button type="button" class="btn cv-scrollspd" data-d="1" aria-label="Faster">+</button>`;
         }
         if (chart && !editing) {
@@ -12045,6 +12098,12 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
         if (e.target.closest(".cv-scroll")) {
           if (autoScroll && autoScroll.songId === songId) stopAutoScroll();
           else startAutoScroll(songId);
+          return;
+        }
+        if (e.target.closest(".cv-scrollmode")) {
+          store.scrollMode = store.scrollMode === "page" ? "glide" : "page";
+          saveStore();
+          refreshChordArea(songId);
           return;
         }
         const spd = e.target.closest(".cv-scrollspd");
