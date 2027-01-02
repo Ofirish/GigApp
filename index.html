@@ -2626,7 +2626,7 @@
         </svg>
         <span class="btn-label-desktop" id="setlistCountLabel">Setlist</span>
       </button>
-      <h1 class="brand-title">Bass Gig Guide <span class="brand-sub"><span class="brand-sub-text">• Concert Pitch </span><button type="button" id="appVersion" class="app-version" title="Tap to check for a new version">v3.33</button></span></h1>
+      <h1 class="brand-title">Bass Gig Guide <span class="brand-sub"><span class="brand-sub-text">• Concert Pitch </span><button type="button" id="appVersion" class="app-version" title="Tap to check for a new version">v3.34</button></span></h1>
     </div>
 
     <div class="header-controls">
@@ -3330,7 +3330,7 @@ E|-----------------|-1---1---1---1---|`
          3b. SAVED DATA (setlist order, notes, tempos, edited chords) + SETLIST HELPERS
          ---------------------------------------------------------------------- */
       const STORE_KEY = "bassGigGuideData";
-      const store = { pageTap: false, pedalKeys: null, order: [], hidden: [], notes: {}, bpm: {}, edits: {}, sync: {}, awake: false, loopRest: false, compact: false, scrollSpeed: 1, scrollMode: "glide", soundProfile: null, soundSens: 5, writtenTab: false, ytMute: false, ytHide: false, countIn: 8, forms: {}, progView: "neck", slideMode: "scroll", startSpot: {}, transpose: {}, barFixes: {}, chartPos: {}, chordView: "rows", bassNotes: true, coach: { lat: null, grid: 2, deviceId: "" } };
+      const store = { pageTap: false, pedalKeys: null, order: [], hidden: [], notes: {}, bpm: {}, edits: {}, sync: {}, awake: false, loopRest: false, compact: false, scrollSpeed: 1, scrollMode: "glide", writtenTab: false, ytMute: false, ytHide: false, countIn: 8, forms: {}, progView: "neck", slideMode: "scroll", startSpot: {}, transpose: {}, barFixes: {}, chartPos: {}, chordView: "rows", bassNotes: true, coach: { lat: null, grid: 2, deviceId: "" } };
       const fixCache = new WeakMap();
       let fixRev = 0;
       let storageWarned = false;
@@ -3363,8 +3363,6 @@ E|-----------------|-1---1---1---1---|`
         if (typeof data.pageTap === "boolean") store.pageTap = data.pageTap;
         if (data.pedalKeys && typeof data.pedalKeys.fwd === "string" && typeof data.pedalKeys.back === "string") store.pedalKeys = { fwd: data.pedalKeys.fwd.slice(0, 30), back: data.pedalKeys.back.slice(0, 30) };
         if ([0.5, 0.75, 1, 1.5, 2].includes(data.scrollSpeed)) store.scrollSpeed = data.scrollSpeed;
-        if (data.soundProfile && Array.isArray(data.soundProfile.vec) && data.soundProfile.vec.length === 11 && data.soundProfile.vec.every((n) => typeof n === "number" && isFinite(n)) && typeof data.soundProfile.thr === "number") store.soundProfile = { vec: data.soundProfile.vec, thr: Math.max(0.5, Math.min(0.95, data.soundProfile.thr)) };
-        if (Number.isInteger(data.soundSens) && data.soundSens >= 1 && data.soundSens <= 9) store.soundSens = data.soundSens;
         if (data.scrollMode === "glide" || data.scrollMode === "page") store.scrollMode = data.scrollMode;
         if (typeof data.writtenTab === "boolean") store.writtenTab = data.writtenTab;
         if (typeof data.ytMute === "boolean") store.ytMute = data.ytMute;
@@ -7024,137 +7022,6 @@ E|-----------------|-1---1---1---1---|`
         }
         animateScrollBy(dir * step);
       }
-      /* ---- Sound turn: a tongue click or finger snap turns the page (the tablet's mic, learned from a few samples) ---- */
-      const SND_EDGES = [150, 300, 600, 1000, 1500, 2200, 3000, 4000, 5500, 7500, 10000, 14000];
-      const snd = { listening: false, teach: null, ctx: null, stream: null, an: null, raf: 0, td: null, fd: null, floor: 0.004, prev: 0, lastOnset: 0, cap: null, lastTurn: 0 };
-      function sndNorm(v) {
-        const n = Math.sqrt(v.reduce((a, x) => a + x * x, 0)) || 1;
-        return v.map((x) => x / n);
-      }
-      function sndCos(a, b) {
-        let d = 0;
-        for (let i = 0; i < a.length; i++) d += a[i] * b[i];
-        return d;
-      }
-      function sndRerender() {
-        document.querySelectorAll("#songsContainer .song-card").forEach((el) => {
-          const sg = getSong(Number(el.dataset.songId));
-          if (sg) renderChordArea(el, sg);
-        });
-      }
-      // one frame of the listener: rms loudness and the 11-band spectrum; true when a sound should turn the page
-      function sndFeed(rms, vec, now) {
-        let fire = false;
-        const k = 5.5 - 0.4 * store.soundSens;
-        const onset = rms > 0.015 && rms > snd.floor * k && rms > snd.prev * 1.8 && now - snd.lastOnset > 300;
-        if (!onset && !snd.cap) snd.floor = Math.max(0.002, snd.floor * 0.97 + rms * 0.03);
-        snd.prev = rms;
-        if (onset && !snd.cap) {
-          snd.lastOnset = now;
-          snd.cap = { n: 0, sum: new Array(11).fill(0) };
-        }
-        if (snd.cap) {
-          for (let i = 0; i < 11; i++) snd.cap.sum[i] += vec[i];
-          snd.cap.n++;
-          if (snd.cap.n >= 3) {
-            const v = sndNorm(snd.cap.sum);
-            snd.cap = null;
-            fire = sndHeard(v, now);
-          }
-        }
-        return fire;
-      }
-      function sndHeard(v, now) {
-        if (snd.teach) {
-          snd.teach.push(v);
-          if (snd.teach.length < 6) {
-            showToast(`Sound ${snd.teach.length} of 6 — once more…`);
-            sndRerender();
-            return false;
-          }
-          const mean = sndNorm(snd.teach.reduce((a, x) => a.map((y, i) => y + x[i]), new Array(11).fill(0)));
-          const sims = snd.teach.map((x) => sndCos(x, mean));
-          store.soundProfile = { vec: mean, thr: Math.max(0.72, Math.min(0.92, Math.min(...sims) - 0.06)) };
-          snd.teach = null;
-          saveStore();
-          showToast("Learned. Make the sound to turn a page.");
-          sndRerender();
-          return false;
-        }
-        const pr = store.soundProfile;
-        if (!pr) return false;
-        const thr = pr.thr - (store.soundSens - 5) * 0.02;
-        if (sndCos(v, pr.vec) >= thr && now - snd.lastTurn > 1200) {
-          snd.lastTurn = now;
-          return true;
-        }
-        return false;
-      }
-      function sndFrame(now) {
-        if (!snd.listening) return;
-        snd.an.getFloatTimeDomainData(snd.td);
-        let e = 0;
-        for (let i = 0; i < snd.td.length; i++) e += snd.td[i] * snd.td[i];
-        const rms = Math.sqrt(e / snd.td.length);
-        snd.an.getByteFrequencyData(snd.fd);
-        const hz = snd.ctx.sampleRate / snd.an.fftSize;
-        const vec = new Array(11).fill(0);
-        for (let b = 0; b < 11; b++) {
-          const i0 = Math.max(1, Math.round(SND_EDGES[b] / hz));
-          const i1 = Math.max(i0 + 1, Math.round(SND_EDGES[b + 1] / hz));
-          let sum = 0;
-          for (let i = i0; i < i1 && i < snd.fd.length; i++) sum += (snd.fd[i] / 255) ** 2;
-          vec[b] = sum / (i1 - i0);
-        }
-        if (sndFeed(rms, vec, now)) pageTurn(1);
-        snd.raf = requestAnimationFrame(sndFrame);
-      }
-      async function sndStart(teach) {
-        if (snd.listening) {
-          snd.teach = teach ? [] : snd.teach;
-          if (teach) sndRerender();
-          return;
-        }
-        if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          showToast("This needs the app opened from its https address, with microphone allowed.");
-          return;
-        }
-        try {
-          snd.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
-          snd.ctx = new (window.AudioContext || window.webkitAudioContext)();
-          if (snd.ctx.state === "suspended") await snd.ctx.resume();
-          const src = snd.ctx.createMediaStreamSource(snd.stream);
-          snd.an = snd.ctx.createAnalyser();
-          snd.an.fftSize = 1024;
-          snd.an.smoothingTimeConstant = 0;
-          src.connect(snd.an);
-          snd.td = new Float32Array(snd.an.fftSize);
-          snd.fd = new Uint8Array(snd.an.frequencyBinCount);
-        } catch (err) {
-          sndStop();
-          showToast("The microphone isn't available. Allow it for this page and try again.");
-          return;
-        }
-        snd.floor = 0.004;
-        snd.prev = 0;
-        snd.cap = null;
-        snd.teach = teach ? [] : null;
-        snd.listening = true;
-        snd.raf = requestAnimationFrame(sndFrame);
-        if (teach) showToast("Make your click or snap 6 times, about a second apart.");
-        sndRerender();
-      }
-      function sndStop() {
-        snd.listening = false;
-        snd.teach = null;
-        snd.cap = null;
-        cancelAnimationFrame(snd.raf);
-        if (snd.stream) snd.stream.getTracks().forEach((t) => t.stop());
-        if (snd.ctx) { try { snd.ctx.close(); } catch (err) { /* already closed */ } }
-        snd.stream = null;
-        snd.ctx = null;
-        sndRerender();
-      }
       // pedal keys; they run before the other keyboard shortcuts
       window.addEventListener("keydown", (e) => {
         if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -7299,12 +7166,6 @@ E|-----------------|-1---1---1---1---|`
           if (store.pageTap) {
             const pk = store.pedalKeys;
             html += `<button type="button" class="btn cv-pedal${pedalLearn ? " on" : ""}" title="Teach the app your pedal's two buttons">🦶 ${pedalLearn ? (pedalLearn.step === "fwd" ? "Press the pedal's NEXT button…" : "Now press the BACK button…") : pk ? `Pedal: ${esc(keyName(pk.back))} / ${esc(keyName(pk.fwd))}` : "Set pedal"}</button>`;
-            if (snd.teach) html += `<button type="button" class="btn cv-snd on" title="Stop teaching">👏 Make your sound… ${snd.teach.length}/6</button>`;
-            else {
-              html += `<button type="button" class="btn cv-snd${snd.listening ? " on" : ""}" aria-pressed="${snd.listening}" title="A tongue click or finger snap, heard by the tablet's mic, turns the page">👏 Sound turn: ${snd.listening ? "On" : "Off"}</button>`;
-              html += `<button type="button" class="btn cv-sndteach" title="Teach the app your click or snap (6 times)">${store.soundProfile ? "Re-teach" : "Teach sound"}</button>`;
-              if (snd.listening && store.soundProfile) html += `<button type="button" class="btn cv-sndsens" data-d="-1" aria-label="Less sensitive">−</button><span class="cv-scrollval" title="Sensitivity">${store.soundSens}</span><button type="button" class="btn cv-sndsens" data-d="1" aria-label="More sensitive">+</button>`;
-            }
             if (!pedalLearn) html += `<span class="lc-hint">Tap the left or right side of the chart to turn a page.</span>`;
           }
         }
@@ -12263,22 +12124,6 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
             if (s) renderChordArea(el, s);
           });
           showToast(store.bassNotes ? "Showing bass notes only (Bm7 → B, A/C# → C#)." : "Showing full chords.");
-          return;
-        }
-        if (e.target.closest(".cv-sndsens")) {
-          store.soundSens = Math.max(1, Math.min(9, store.soundSens + Number(e.target.closest(".cv-sndsens").dataset.d)));
-          saveStore();
-          sndRerender();
-          return;
-        }
-        if (e.target.closest(".cv-sndteach")) {
-          sndStart(true);
-          return;
-        }
-        if (e.target.closest(".cv-snd")) {
-          if (snd.teach) { snd.teach = null; sndRerender(); }
-          else if (snd.listening) sndStop();
-          else sndStart(!store.soundProfile);
           return;
         }
         if (e.target.closest(".cv-page")) {
