@@ -2627,7 +2627,7 @@
         </svg>
         <span class="btn-label-desktop" id="setlistCountLabel">Setlist</span>
       </button>
-      <h1 class="brand-title">Bass Gig Guide <span class="brand-sub"><span class="brand-sub-text">• Concert Pitch </span><button type="button" id="appVersion" class="app-version" title="Tap to check for a new version">v3.38</button></span></h1>
+      <h1 class="brand-title">Bass Gig Guide <span class="brand-sub"><span class="brand-sub-text">• Concert Pitch </span><button type="button" id="appVersion" class="app-version" title="Tap to check for a new version">v3.39</button></span></h1>
     </div>
 
     <div class="header-controls">
@@ -3331,7 +3331,7 @@ E|-----------------|-1---1---1---1---|`
          3b. SAVED DATA (setlist order, notes, tempos, edited chords) + SETLIST HELPERS
          ---------------------------------------------------------------------- */
       const STORE_KEY = "bassGigGuideData";
-      const store = { pageTap: false, pedalKeys: null, order: [], hidden: [], notes: {}, bpm: {}, edits: {}, sync: {}, awake: false, loopRest: false, compact: false, scrollSpeed: 1, scrollMode: "glide", fitChart: false, facePrev: "side", writtenTab: false, ytMute: false, ytHide: false, countIn: 8, forms: {}, progView: "neck", slideMode: "scroll", startSpot: {}, transpose: {}, barFixes: {}, chartPos: {}, chordView: "rows", bassNotes: true, coach: { lat: null, grid: 2, deviceId: "" } };
+      const store = { pageTap: false, pedalKeys: null, order: [], hidden: [], notes: {}, bpm: {}, edits: {}, sync: {}, awake: false, loopRest: false, compact: false, scrollSpeed: 1, scrollMode: "glide", fitChart: false, facePrev: "side", faceFlip: false, writtenTab: false, ytMute: false, ytHide: false, countIn: 8, forms: {}, progView: "neck", slideMode: "scroll", startSpot: {}, transpose: {}, barFixes: {}, chartPos: {}, chordView: "rows", bassNotes: true, coach: { lat: null, grid: 2, deviceId: "" } };
       const fixCache = new WeakMap();
       let fixRev = 0;
       let storageWarned = false;
@@ -3365,6 +3365,7 @@ E|-----------------|-1---1---1---1---|`
         if (data.pedalKeys && typeof data.pedalKeys.fwd === "string" && typeof data.pedalKeys.back === "string") store.pedalKeys = { fwd: data.pedalKeys.fwd.slice(0, 30), back: data.pedalKeys.back.slice(0, 30) };
         if ([0.5, 0.75, 1, 1.5, 2].includes(data.scrollSpeed)) store.scrollSpeed = data.scrollSpeed;
         if (["puff", "brows", "side"].includes(data.facePrev)) store.facePrev = data.facePrev;
+        if (typeof data.faceFlip === "boolean") store.faceFlip = data.faceFlip;
         if (typeof data.fitChart === "boolean") store.fitChart = data.fitChart;
         if (data.scrollMode === "glide" || data.scrollMode === "page") store.scrollMode = data.scrollMode;
         if (typeof data.writtenTab === "boolean") store.writtenTab = data.writtenTab;
@@ -7036,7 +7037,7 @@ E|-----------------|-1---1---1---1---|`
         });
       }
       // one reading of the face: scores 0..1 for the tongue and for puckered lips; true/false for a gesture held long enough
-      const FACE_NEXT = { puff: { label: "😤 Cheeks puffed", T: 0.5 }, brows: { label: "🤨 Eyebrows up", T: 0.6 }, side: { label: "😏 Mouth to one side", T: 0.5 } };
+      const FACE_NEXT = { puff: { label: "😤 Cheeks puffed", T: 0.5 }, brows: { label: "🤨 Eyebrows up", T: 0.6 }, side: { label: "😏 Right-side smirk", T: 0.45 } };
       function faceFeed(tongue, pucker, now) {
         const T = FACE_NEXT[store.facePrev].T;
         const P = 0.6;
@@ -7061,7 +7062,7 @@ E|-----------------|-1---1---1---1---|`
         const cats = res && res.faceBlendshapes && res.faceBlendshapes[0] ? res.faceBlendshapes[0].categories : null;
         if (!cats) { face.held.next = face.held.prev = 0; return; }
         const sc = (n) => { const c = cats.find((x) => x.categoryName === n); return c ? c.score : 0; };
-        const nx = store.facePrev === "brows" ? Math.min(sc("browInnerUp"), (sc("browOuterUpLeft") + sc("browOuterUpRight")) / 2 + 0.15) : store.facePrev === "side" ? Math.max(sc("mouthLeft"), sc("mouthRight")) : sc("cheekPuff");
+        const nx = store.facePrev === "brows" ? Math.min(sc("browInnerUp"), (sc("browOuterUpLeft") + sc("browOuterUpRight")) / 2 + 0.15) : store.facePrev === "side" ? Math.max(0, sc(store.faceFlip ? "mouthRight" : "mouthLeft") - 0.6 * sc(store.faceFlip ? "mouthLeft" : "mouthRight")) : sc("cheekPuff");
         const dir = faceFeed(nx, sc("mouthPucker"), now);
         if (dir) pageTurn(dir);
       }
@@ -7275,6 +7276,7 @@ E|-----------------|-1---1---1---1---|`
             html += `<button type="button" class="btn cv-pedal${pedalLearn ? " on" : ""}" title="Teach the app your pedal's two buttons">🦶 ${pedalLearn ? (pedalLearn.step === "fwd" ? "Press the pedal's NEXT button…" : "Now press the BACK button…") : pk ? `Pedal: ${esc(keyName(pk.back))} / ${esc(keyName(pk.fwd))}` : "Set pedal"}</button>`;
             html += `<button type="button" class="btn cv-face${face.on ? " on" : ""}" aria-pressed="${face.on}" title="A kissy face turns to the next page, your chosen face to the one before. Uses the front camera"${face.busy ? " disabled" : ""}>${face.busy ? "😛 Loading…" : `😛 Face turn: ${face.on ? "On" : "Off"}`}</button>`;
             html += `<button type="button" class="btn cv-facenext" title="Which face means the page before. Tap to change">Back: ${FACE_NEXT[store.facePrev].label}</button>`;
+            if (store.facePrev === "side") html += `<button type="button" class="btn cv-faceflip" title="If a smirk on your LEFT turns the page back, tap this to swap the sides">⇄ Swap side</button>`;
             if (!pedalLearn) html += `<span class="lc-hint">Tap the left or right side of the chart to turn a page.</span>`;
           }
         }
@@ -12234,6 +12236,12 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
             if (s) renderChordArea(el, s);
           });
           showToast(store.bassNotes ? "Showing bass notes only (Bm7 → B, A/C# → C#)." : "Showing full chords.");
+          return;
+        }
+        if (e.target.closest(".cv-faceflip")) {
+          store.faceFlip = !store.faceFlip;
+          saveStore();
+          showToast("Sides swapped. Smirk on your right to go back.");
           return;
         }
         if (e.target.closest(".cv-facenext")) {
