@@ -2625,7 +2625,7 @@
         </svg>
         <span class="btn-label-desktop" id="setlistCountLabel">Setlist</span>
       </button>
-      <h1 class="brand-title">Bass Gig Guide <span class="brand-sub"><span class="brand-sub-text">• Concert Pitch </span><button type="button" id="appVersion" class="app-version" title="Tap to check for a new version">v3.31</button></span></h1>
+      <h1 class="brand-title">Bass Gig Guide <span class="brand-sub"><span class="brand-sub-text">• Concert Pitch </span><button type="button" id="appVersion" class="app-version" title="Tap to check for a new version">v3.32</button></span></h1>
     </div>
 
     <div class="header-controls">
@@ -12337,6 +12337,8 @@ registerProcessor("gig-bass-tap", GigBassTap);`;
           startPreview(songId, from, bar);
           return;
         }
+        // a tap while the chart is playing stops it, instead of restarting from the tapped bar
+        if (preview.songId === songId) return stopPreview();
         startPreview(songId, bar);
       });
 
